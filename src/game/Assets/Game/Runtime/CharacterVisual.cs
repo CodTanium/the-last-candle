@@ -188,11 +188,13 @@ namespace TypeO
             if (_walk == 0f) { var i = GetComponent<ModelInfo>(); float h = Height(gameObject); _walk = -1f; if (i != null && i.Walk > 0.05f && h > 0.2f) { _tall = _size > 0f ? _size : h; _walk = i.Walk * _tall; _run = Mathf.Max(i.Run * _tall, _walk * 1.2f); _walkAt = i.WalkAt; _runAt = i.RunAt; if (i.Steps.Length > 1) { _steps = new float[i.Steps.Length]; for (int k = 0; k < _steps.Length; k++) _steps[k] = Mathf.Max(i.Steps[k] * _tall, k > 0 ? _steps[k - 1] * 1.01f : 0.05f); _walk = _steps[0]; _run = _steps[_steps.Length - 1]; } } }
             if (_walk < 0f) { Speed(v); return; }
             float real = v; v /= Pace; float blend, rate; if (v < 0.12f) { blend = 0f; rate = 1f; } else if (v <= _walk) { blend = _walkAt; rate = v / _walk; } else if (v < _run) { float m = (v - _walk) / (_run - _walk); if (_steps != null) for (int k = 1; k < _steps.Length; k++) if (v <= _steps[k]) { m = (k - 1 + (v - _steps[k - 1]) / (_steps[k] - _steps[k - 1])) / (_steps.Length - 1); break; } blend = Mathf.Lerp(_walkAt, _runAt, m); rate = 1f; } else { blend = _runAt; rate = v / _run; }
-            rate = Mathf.Clamp(rate * Pace, 0.45f, 5f); if (v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
+            rate = Mathf.Clamp(rate * Pace, 0.45f, 5f); float shorter = 1f;
+            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = Mathf.Max(Mathf.Lerp(1.05f, Quick, Mathf.InverseLerp(2.6f, 6f, real)), real / _run); shorter = Mathf.Clamp(real / (_run * rate), 0.45f, 1f); }   // the hero runs with the pure run clip: quick steps, each a little shorter
+            if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
             Legs(real); Animator.SetFloat(SpeedId, blend, Pace > 1f ? 0.035f : 0.06f, Time.deltaTime); _rate = Mathf.MoveTowards(_rate, rate, 14f * Time.deltaTime); Animator.SetFloat(MoveRateId, _rate);
         }
         /// <summary>Above 1: shorter and quicker steps at the same speed over the ground (the hero), so running looks like running and not like gliding.</summary>
-        public float Pace = 1f;
+        public float Pace = 1f; public static float Quick = 1.42f; FootLock _feet;
         /// <summary>The legs keep running while the arms strike, cast or drink: a second layer that only moves the legs (AgentScripts/Kit.cs Legs).</summary>
         void Legs(float v)
         {

@@ -8,10 +8,10 @@ float nf(float2 p) { return nn(p)*.5 + nn(p*2.03+7.1)*.25 + nn(p*4.11+3.7)*.125 
 // a round window between the camera and the hero, with a soft dotted rim
 void HeroWindow(float3 ws, float2 px)
 {
-    if (_NGHero.w <= 0) return; float3 c = normalize(GetCameraPositionWS() - _NGHero.xyz), d = ws - _NGHero.xyz; float t = dot(d, c); if (t < 1.2 || t > 26) return;
+    if (_NGHero.w <= 0) return; float3 c = normalize(GetCameraPositionWS() - _NGHero.xyz), d = ws - _NGHero.xyz; float t = dot(d, c); if (t < 1.2 || t > 45) return;
     float r = length(d - c * t) / _NGHero.w; const float4x4 b = float4x4(0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5) / 16.0; uint2 q = uint2(px) % 4; clip(saturate((r - .55) * 2.4) - b[q.x][q.y] - .02);
 }
-float _NGNight, _NGWet, _NGRain, _NGSnow; static float _ngPuddle = 0, _ngDry = 0; static half3 _ngShine = 0;   // set by Runtime/Ambience.cs; _ngPuddle: 1 where water can stand (Land sets it)
+float _NGNight, _NGWet, _NGRain, _NGSnow; static float _ngPuddle = 0, _ngDry = 0; static half3 _ngShine = 0; static half _ngMetal = 0;   // set by Runtime/Ambience.cs; _ngPuddle: 1 where water can stand (Land sets it)
 float2 Ring(float2 p, float s) { float2 i = floor(p), f = frac(p) - .5; float h = nh(i + s), t = frac(_Time.y * 1.4 + h); f += (float2(nh(i + 3 + s), nh(i + 9 + s)) - .5) * .5; float r = length(f); return f / max(r, .01) * sin((r - t * .45) * 42) * smoothstep(.07, 0, abs(r - t * .45)) * (1 - t); }
 // rain darkens and polishes, water stands on paving and earth and shows the rings of the drops; snow lies on everything that looks up
 void Sodden(float3 ws, inout float3 n, inout half3 alb, inout half smooth)
@@ -22,6 +22,6 @@ void Sodden(float3 ws, inout float3 n, inout half3 alb, inout half smooth)
 half3 LitScene(float3 ws, float3 n, half3 alb, half smooth, half occ, float4 pcs, half3 emi)
 {
     Sodden(ws, n, alb, smooth); InputData d = (InputData)0; d.positionWS = ws; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(ws); d.shadowCoord = TransformWorldToShadowCoord(ws); d.bakedGI = SampleSH(n); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(pcs); d.shadowMask = 1;
-    SurfaceData s = (SurfaceData)0; s.albedo = alb; s.smoothness = smooth; s.occlusion = occ; s.alpha = 1; s.emission = emi + _ngShine; return UniversalFragmentPBR(d, s).rgb;
+    SurfaceData s = (SurfaceData)0; s.albedo = alb; s.metallic = _ngMetal; s.smoothness = smooth; s.occlusion = occ; s.alpha = 1; s.emission = emi + _ngShine; return UniversalFragmentPBR(d, s).rgb;
 }
 #endif

@@ -45,6 +45,6 @@ Material:
     - _Wind: 0
     - _Window: 1
     m_Colors:
-    - _BaseColor: {r: 0.35313788, g: 0.62507963, b: 0, a: 1}
+    - _BaseColor: {r: 0.26132202, g: 0.41255257, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

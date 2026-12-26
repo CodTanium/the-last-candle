@@ -14,6 +14,10 @@ namespace TypeO
         /// <summary>Character snapshot waiting for the next scene's player (null = fresh character).</summary>
         public static SaveData Carry;
         public static int DungeonSeed = 1;
+        /// <summary>The hero's own floor while a portal of the candle leads to another one (0 = no detour). Back in the village it counts again.</summary>
+        public static int Detour;
+        static int Number(SaveData d, string key, int none) { foreach (var l in d.Pack) if (l.StartsWith(key) && int.TryParse(l.Substring(2), out var n)) return n; return none; }
+        public static int DetourOf(SaveData d) => Number(d, "r|", 0);
         public static string ReturnScene = "World";
         public static string SavePath => Path.Combine(Application.persistentDataPath, "save.txt");
 
@@ -33,7 +37,7 @@ namespace TypeO
             var pc = PlayerController.Instance; if (pc == null) return false;
             var d = SaveData.ReadFile(SavePath, out var src, out var err);
             if (d == null) { Hud.Toast("No valid save" + (err != "" ? $" ({err})" : "")); return false; }
-            if (DungeonRun.Current != null || Village.Current != null) { Carry = d; SceneManager.LoadScene(d.Map == "Village" ? "Village" : "Dungeon"); return true; }   // the saved floor may be another one
+            if (DungeonRun.Current != null || Village.Current != null || Fortress.Current != null) { Carry = d; SceneManager.LoadScene(d.Map is "Village" or "Fortress" ? d.Map : "Dungeon"); return true; }   // the saved floor may be another one
             pc.ApplySave(d);
             Hud.Toast(src == "backup" ? "Save was damaged: loaded the backup." : "Game loaded.");
             return true;

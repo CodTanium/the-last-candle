@@ -19,7 +19,7 @@ namespace TypeO
         float _comboUntil, _stamWait, _chainT, _parryT, _riposteT, _ghostT; int _level; bool _guard; readonly HashSet<Actor> _cut = new HashSet<Actor>(); ItemDef _dash;
 
         void Awake() { _pc = GetComponent<PlayerController>(); }
-        void Start() { A.Guard = Guarded; Leveled(); Mana = MaxMana; Stamina = MaxStamina; }
+        void Start() { if (!Bag.HomeGift) { Bag.HomeGift = true; Bag.Add("scroll_home", 3); } A.Guard = Guarded; Leveled(); Mana = MaxMana; Stamina = MaxStamina; }
         public float Buff(string k) => Buffs.TryGetValue(k, out var b) ? b.amount : 0f;
         public string Class => Bag.Weapon?.Def.@class ?? ""; public static int Rank(int kills) { int r = 0; while (r < 20 && kills >= 6 * (r + 1) * (r + 2) / 2) r++; return r; } public int MasteryRank => Mastery.TryGetValue(Class, out var k) ? Rank(k) : 0;
         public bool Guarding => _guard && _parryT <= 0f; public bool Parrying => _parryT > 0f;
@@ -104,6 +104,7 @@ namespace TypeO
             var s = Bag.Bag[i]; if (s == null || !A.Alive) return false; var d = s.Def;
             if (d.type == "potion") { if ((d.heal <= 0f || A.Health.Fraction >= 0.999f) && (d.mana <= 0f || Mana >= MaxMana - 0.5f) && d.stamina <= 0f) return false; A.Health.Heal(d.heal * (1f + 0.04f * _level)); Restore(d.mana, d.stamina); _pc.Visual?.Potion(); Sfx.Play("potion", transform.position); var c = d.heal > 0f ? new Color(0.9f, 0.1f, 0.1f, 0.6f) : new Color(0.2f, 0.4f, 1f, 0.6f); Fx.Ring(transform.position, 1.6f, c); Strike.Ghost(_pc.Visual?.gameObject, c * 0.8f, 0.7f); Bag.Take(i); return true; }
             if (d.type != "scroll" || d.boost == "") return false;
+            if (d.boost == "home") { if (!HomeScroll.Read(_pc)) return false; Bag.Take(i); return true; }
             if (d.boost == "portal") { if (!Passage.Read(_pc)) return false; Bag.Take(i); return true; }
             Buffs[d.boost] = (d.amount, d.dur, d.dur, d.name, d.icon); Buffed(); var t = d.tint != null && d.tint.Length == 3 ? new Color(d.tint[0], d.tint[1], d.tint[2]) : Steel; Strike.Shock(transform.position, 3f, new Color(t.r, t.g, t.b, 0.7f), 0.04f, 0.7f); Strike.Ghost(_pc.Visual?.gameObject, t, 0.9f); Hud.Toast($"{d.name}  -  {d.dur:0} s"); Sfx.Play("key", transform.position, 0.7f, 0.8f); Bag.Take(i); return true;
         }
@@ -132,6 +133,7 @@ namespace TypeO
         HitSpec _dashHit; public Vector3? SimAim; public int SimCast;
 
         int _wish; float _wishAt;   // a spell pressed a moment too early still comes out
+        void UseHome() { int i = System.Array.FindIndex(Bag.Bag, s => s?.Def.boost == "home"); if (i >= 0) Use(i); else Hud.Toast("No Scroll of Home Town (Odile and Bram sell it)"); }
         void UsePassage() { int i = System.Array.FindIndex(Bag.Bag, s => s?.Def.boost == "portal"); if (i >= 0) Use(i); else Hud.Toast("No Scroll of Passage"); }
         void Update()
         {
@@ -150,7 +152,7 @@ namespace TypeO
             if (!Hud.PanelOpen || BackpackUi.Open)
             {
                 bool talk = Npc.All.Any(n => (n.transform.position - transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near); if (!BackpackUi.Open) { if (kb.qKey.wasPressedThisFrame) Cast(0, _pc.Cursor()); if (kb.eKey.wasPressedThisFrame && !talk) Cast(1, _pc.Cursor()); if (kb.rKey.wasPressedThisFrame) Cast(2, _pc.Cursor()); if (kb.leftShiftKey.wasPressedThisFrame) Raise(); }
-                if (kb.digit3Key.wasPressedThisFrame) Quick(false); if (kb.digit4Key.wasPressedThisFrame) Quick(true); if (kb.tKey.wasPressedThisFrame) UsePassage();
+                if (kb.digit3Key.wasPressedThisFrame) Quick(false); if (kb.digit4Key.wasPressedThisFrame) Quick(true); if (kb.tKey.wasPressedThisFrame) UsePassage(); if (kb.hKey.wasPressedThisFrame) UseHome();
             }
             if (!kb.leftShiftKey.isPressed && _parryT <= 0f) _guard = false;
         }

@@ -7,6 +7,8 @@ namespace TypeO
     public static class Settings
     {
         public static bool Fullscreen, VSync = true, ScreenShake = true, DamageNumbers = true;
+        /// <summary>Off (normal): things on the floor are picked up with a click. On: they fly to the hero.</summary>
+        public static bool AutoLoot;
         public static int Hard = 1; public static readonly string[] HardNames = { "Pilgrim", "Warden", "Martyr", "Nightmare" };
         public static int FpsCap = 120;          // 0 = unlimited
         public static float Volume = 0.8f, UiScale = 0.8f, WeatherAmount = 1f, Zoom = 1f;   // Zoom: camera distance factor (mouse wheel)   // weather 0 = off (slow PCs)
@@ -16,7 +18,7 @@ namespace TypeO
         {
             if (_loaded) return; _loaded = true;
             Fullscreen = PlayerPrefs.GetInt("fullscreen", 0) == 1; VSync = PlayerPrefs.GetInt("vsync", 1) == 1;
-            ScreenShake = PlayerPrefs.GetInt("shake", 1) == 1; DamageNumbers = PlayerPrefs.GetInt("dmgnums", 1) == 1;
+            ScreenShake = PlayerPrefs.GetInt("shake", 1) == 1; DamageNumbers = PlayerPrefs.GetInt("dmgnums", 1) == 1; AutoLoot = PlayerPrefs.GetInt("autoloot", 0) == 1;
             FpsCap = PlayerPrefs.GetInt("fpscap", 120); Hard = Mathf.Clamp(PlayerPrefs.GetInt("hard", 1), 0, 3); Volume = PlayerPrefs.GetFloat("volume", 0.8f); UiScale = PlayerPrefs.GetFloat("uiscale2", 0.8f); Zoom = PlayerPrefs.GetFloat("zoom", 1f); WeatherAmount = PlayerPrefs.GetFloat("weather", 1f); UiSize.Load();
             Apply();
         }
@@ -29,7 +31,7 @@ namespace TypeO
             if (Screen.fullScreen != Fullscreen) Screen.fullScreenMode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             PlayerPrefs.SetInt("fullscreen", Fullscreen ? 1 : 0); PlayerPrefs.SetInt("vsync", VSync ? 1 : 0);
             PlayerPrefs.SetInt("shake", ScreenShake ? 1 : 0); PlayerPrefs.SetInt("dmgnums", DamageNumbers ? 1 : 0);
-            PlayerPrefs.SetInt("fpscap", FpsCap); PlayerPrefs.SetInt("hard", Hard); PlayerPrefs.SetFloat("volume", Volume); PlayerPrefs.SetFloat("uiscale2", UiScale); PlayerPrefs.SetFloat("zoom", Zoom); PlayerPrefs.SetFloat("weather", WeatherAmount); UiSize.Save();
+            PlayerPrefs.SetInt("fpscap", FpsCap); if (!Session.NoFiles) PlayerPrefs.SetInt("autoloot", AutoLoot ? 1 : 0); PlayerPrefs.SetInt("hard", Hard); PlayerPrefs.SetFloat("volume", Volume); PlayerPrefs.SetFloat("uiscale2", UiScale); PlayerPrefs.SetFloat("zoom", Zoom); PlayerPrefs.SetFloat("weather", WeatherAmount); UiSize.Save();
             PlayerPrefs.Save();
         }
     }

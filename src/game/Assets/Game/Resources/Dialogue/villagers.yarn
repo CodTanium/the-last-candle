@@ -228,3 +228,53 @@ I see everything from here. Your left boot is loose.
 -> Thank you.
     That was a joke about the boot. Now you looked. Everybody looks.
 ===
+title: dragon
+---
+<<if knows("dragon_met")>>
+    You again. The one who smells of candle wax. What now?
+<<else>>
+    A mouse walked over my bridge. A mouse with a sword. I have not laughed in ninety winters.
+    <<remember "dragon_met">>
+    You have no fear in you. That is brave, or it is stupid. Both taste the same.
+    Here. Two coins from my bed. They wake the other gates round your candle.
+    <<give "candle_coin" 2>>
+<<endif>>
+-> Who are you?
+    I am Vharoth. This mountain grew around me while I slept.
+    What you see is my face. The rest of me is under your village. I try not to turn over.
+    -> Under the village?
+        Your cellar walls are warm in winter. You are welcome.
+    -> Are you going to eat me?
+        You are one bite. I would have to wash afterwards.
+-> Why do your guards attack everyone?
+    I told them to keep out the noise. They think that everything is noise.
+-> What do you know about the last candle?
+    I lit it.
+    -> You?
+        One breath, very careful. A child asked me to. Nobody had asked me for anything before.
+        When it goes out, the ones below come up. Then even I will not sleep.
+    -> Then help us keep it burning.
+        I am helping. I am staying awake. Now go, and take the noise with you.
+-> Goodbye.
+    Walk softly. And do not touch the gold on the way out. I count it.
+===
+title: messenger
+---
+Nine were sent. Eight have spoken. I am the ninth, and I am early.
+-> What is your message?
+    It is not for you. Not yet. It has your name on it, but the ink is wet.
+    -> Who wrote it?
+        You are writing it now. Every time you go below, you add a line.
+-> What happened to the other eight?
+    They said their words and the lanterns on my belt were lit. One lantern is dark. That one is mine.
+-> Are you Death?
+    Death is busy. I only carry the post.
+    -> That does not calm me.
+        It calms nobody. The baker gave me bread anyway. I keep it. I do not know what it is for.
+-> Why do you stand by the candle?
+    To see if it goes out. If it does, I read my message aloud, and everyone hears it.
+    -> And if it never goes out?
+        Then I stand here for ever. The view is good. The children climb on my robe.
+-> Farewell.
+    We will speak again. Everyone speaks with me twice.
+===

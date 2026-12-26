@@ -10,7 +10,8 @@ namespace TypeO
         public static Village Current { get; private set; } public Light Sun; float _shadow; static readonly int Hero = Shader.PropertyToID("_NGHero"); UniversalRenderPipelineAsset _rp;
         void Awake() { Current = this; _rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (_rp != null) { _shadow = _rp.shadowDistance; _rp.shadowDistance = 80f; } DynamicGI.UpdateEnvironment(); }
         void OnDestroy() { if (Current == this) Current = null; if (_rp != null && _shadow > 0) _rp.shadowDistance = _shadow; Shader.SetGlobalVector(Hero, Vector4.zero); CameraRig.Scenic(0, 1, 0); }
-        void Start() { gameObject.AddComponent<Ambience>(); if (!Title.Open) Hud.Banner("Candlepeak"); }
+        void Start() { gameObject.AddComponent<Ambience>(); gameObject.AddComponent<DaySwitch>(); if (!Title.Open) Hud.Banner("Candlepeak"); }
+        bool _met; void Update() { if (_met || PlayerController.Instance == null || CameraRig.Instance == null) return; _met = true; HomeScroll.Arrive(); }
         /// <summary>What to do next, in this order: the first quest, a reward that waits here, the way down, something to do in the village, the door.</summary>
         public string Objective => Next(out _);
         /// <summary>Where the gold marker points (null = the player has to search).</summary>
@@ -27,10 +28,10 @@ namespace TypeO
         /// <summary>The place of a person or a gate by its id; nothing for hidden things.</summary>
         static Vector3? Spot(string id) { foreach (var n in Npc.All) if (n.Id == id) return n.transform.position; foreach (var g in WorldGate.All) if (g.Key == id) return g.transform.position; return null; }
         static bool Here(TypeO.Core.Objective o) { if (o.Kind == TypeO.Core.ObjectiveKind.Reach) return o.Target == "village_chest" || o.Target.StartsWith("gate_"); if (o.Kind != TypeO.Core.ObjectiveKind.Talk) return false; foreach (var n in Npc.All) if (n.Id == o.Target) return true; return false; }
-        static readonly (Vector3 at, float r, float pitch, float dist, float fov)[] Views = { (new Vector3(29, 0, 29), 8f, 9f, 0.9f, 54f), (new Vector3(31, 0, 1), 14f, 31f, 1.05f, 40f), (new Vector3(17, 0, 36), 6f, 26f, 1f, 44f), (new Vector3(-10, 0, 33), 8f, 30f, 1f, 38f) };
+        static readonly (Vector3 at, float r, float pitch, float dist, float fov)[] Views = { (new Vector3(29, 0, 29), 8f, 9f, 0.9f, 54f), (new Vector3(33, 0, 1), 10f, 36f, 1.9f, 27f), (new Vector3(17, 0, 36), 6f, 26f, 1f, 44f), (new Vector3(-10, 0, 32), 10f, 37f, 2.15f, 27f) };
         void LateUpdate()
         {
-            var pc = PlayerController.Instance; if (pc == null) return; var p = pc.transform.position; Shader.SetGlobalVector(Hero, new Vector4(p.x, p.y + 1.1f, p.z, 2.7f)); if (Title.Open) { CameraRig.Scenic(13f, 1.5f, 52f); return; } float pitch = 40f, dist = 1.05f, fov = 36f; foreach (var v in Views) { float k = Mathf.SmoothStep(0, 1, 1.6f - (p - v.at).WithY(0).magnitude / v.r); pitch = Mathf.Lerp(pitch, v.pitch, k); dist = Mathf.Lerp(dist, v.dist, k); fov = Mathf.Lerp(fov, v.fov, k); } if (House.Now != null) { pitch = 47f; dist = 0.92f; fov = 36f; } CameraRig.Scenic(pitch, dist, fov);
+            var pc = PlayerController.Instance; if (pc == null) return; var p = pc.transform.position; Shader.SetGlobalVector(Hero, new Vector4(p.x, p.y + 1.1f, p.z, 2.7f)); if (Title.Open) { CameraRig.Scenic(13f, 1.5f, 52f); return; } float pitch = 42f, dist = 2.05f, fov = 24f; foreach (var v in Views) { float k = Mathf.SmoothStep(0, 1, 1.6f - (p - v.at).WithY(0).magnitude / v.r); pitch = Mathf.Lerp(pitch, v.pitch, k); dist = Mathf.Lerp(dist, v.dist, k); fov = Mathf.Lerp(fov, v.fov, k); } if (House.Now != null) { pitch = 47f; dist = 1.45f; fov = 24f; } CameraRig.Scenic(pitch, dist, fov);
         }
     }
 }

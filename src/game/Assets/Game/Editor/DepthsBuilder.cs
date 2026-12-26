@@ -18,7 +18,7 @@ namespace TypeO.EditorTools
 
         static void Depths(GameObject level, Material trim, Material grime)
         {
-            _lv = level; _trimM = trim; _grimeM = grime; _trim = new Mesher(); _grimes = new Mesher();
+            _lv = level; _trimM = trim; _grimeM = grime; _trim = new Mesher(); _grimes = new Mesher(); _doorsAt.Clear(); _doorsAt.Add(new Vector3(0, 0, -HZ));
             _iron = Lit("DungeonIron", new Color(0.16f, 0.15f, 0.15f), 0.45f); _iron.SetFloat("_Metallic", 0.8f); _wood = Lit("DungeonWood", new Color(0.13f, 0.085f, 0.05f), 0.2f);
             var cm = new Mesher(); cm.Prism(Vector3.zero, 0.5f, 0.5f, 1f, 12); var cy = cm.Save(level, "Cylinder", _iron, false); _cyl = cy.GetComponent<MeshFilter>().sharedMesh; Object.DestroyImmediate(cy.gameObject);
             var blood = Glow("BloodMark", Splat("BloodTex", 11f, 0.75f), new Color(0.085f, 0.006f, 0.005f, 0.88f), true, false); var burn = Glow("ScorchMark", BlobTexture(), new Color(0.01f, 0.008f, 0.006f, 0.85f), true, false);
@@ -43,6 +43,7 @@ namespace TypeO.EditorTools
             // ---------------------------------------------------------------- the sealed gate to the crypt
             Corridor(RR(-2.2f, 2.2f, -32, -17), true, cF, cW); run.Gate = SealGate(new Vector3(0, 0, -27.5f)); Torch(level, _trim, new Vector3(-2.25f, 2.3f, -28.4f)); Torch(level, _trim, new Vector3(2.25f, 2.3f, -28.4f));
 
+            OldHalls(rooms.Prepend(A).Append(RR(-HX, HX, -HZ, HZ)), A, D, E);
             _trim.Save(level, "Depths trim", _trimM); _grimes.Save(level, "Depths grime", _grimeM, false);
             foreach (var r in rooms.Prepend(A)) { var air = new GameObject("Air").AddComponent<CryptAtmosphere>(); air.transform.position = new Vector3(r.center.x, 0, r.center.y); air.Size = new Vector3(r.width, 4.5f, r.height); if (r == E) { air.Dust = new Color(1f, 0.45f, 0.12f, 0.9f); air.Mist = new Color(0.5f, 0.25f, 0.15f, 0.045f); } else if (r == D) { air.Dust = new Color(1f, 0.7f, 0.4f, 0.5f); air.Mist = new Color(0.45f, 0.35f, 0.28f, 0.04f); } else if (r == C) air.Mist = new Color(0.35f, 0.65f, 0.65f, 0.07f); }
         }
@@ -144,7 +145,7 @@ namespace TypeO.EditorTools
         }
 
         static RoomZone Zone(string title, Rect r, Color sky, Color fog, float moon, bool seal = false)
-        { var z = new GameObject("Zone " + title).AddComponent<RoomZone>(); z.transform.position = new Vector3(r.center.x, 0, r.center.y); z.Title = title; z.Size = r.size; z.Sky = sky; z.Fog = fog; z.Moon = moon; z.HasSeal = seal; return z; }
+        { var z = new GameObject("Zone " + title).AddComponent<RoomZone>(); z.transform.position = new Vector3(r.center.x, 0, r.center.y); z.Title = title; z.Size = r.size; z.Sky = Color.Lerp(sky, new Color(0.27f, 0.23f, 0.18f) * (0.5f + sky.maxColorComponent * 2f), 0.6f); z.Fog = Color.Lerp(fog, new Color(0.05f, 0.036f, 0.022f), 0.55f); z.Moon = moon * 1.5f; z.HasSeal = seal; return z; }
         static void Pack(RoomZone z, string id, int count, float x, float zz, float spread, bool elite = false, bool guardian = false) => z.Packs.Add(new RoomZone.Pack { Id = id, Count = count, At = new Vector3(x, 0, zz), Spread = spread, Elite = elite, Guardian = guardian });
 
         static void FloorOf(string name, Rect r, Material mat, params Rect[] holes)
@@ -168,6 +169,7 @@ namespace TypeO.EditorTools
 
         static void Shell(string name, Rect r, Material floor, Material wall, Door[] doors, params Rect[] holes)
         {
+            foreach (var d in doors) _doorsAt.Add(d.Side == 'N' ? new Vector3(d.At, 0, r.yMax) : d.Side == 'S' ? new Vector3(d.At, 0, r.yMin) : d.Side == 'E' ? new Vector3(r.xMax, 0, d.At) : new Vector3(r.xMin, 0, d.At));
             FloorOf(name, r, floor, holes); var low = new Mesher();
             foreach (var side in "NESW")
             {

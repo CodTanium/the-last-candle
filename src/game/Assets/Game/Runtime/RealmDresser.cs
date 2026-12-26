@@ -19,6 +19,11 @@ namespace TypeO
                 if (m == null) return m; if (copy.TryGetValue(m, out var c)) return c; c = m; string sh = m.shader.name;
                 if (sh == "NewGame/Water") { c = new Material(m); c.SetColor("_Deep", _r.Deep); c.SetColor("_Light", _r.Water); } else if (sh == "NewGame/Lava") { c = new Material(m); c.SetColor("_Hot", _r.Hot); c.SetColor("_Crust", _r.Crust); }
                 else if (sh.EndsWith("/Lit") && m.HasProperty("_BaseColor")) { c = new Material(m); var b = m.GetColor("_BaseColor"); var t = Color.Lerp(b, b.maxColorComponent * 1.15f * _r.Stone, _r.Tint * 1.2f); t.a = b.a; c.SetColor("_BaseColor", t); if (_r.Key == "frost") c.SetFloat("_Smoothness", Mathf.Max(m.GetFloat("_Smoothness"), 0.72f)); if (_r.Key == "brass") c.SetFloat("_Metallic", 0.35f); }
+                else if (sh == "NewGame/Carved")
+                {
+                    c = new Material(m); foreach (var id in new[] { "_Tint", "_Tint2" }) { var b = m.GetColor(id); c.SetColor(id, m.GetColor("_Glow").a > 0 ? Color.Lerp(b, _r.Flame, 0.8f) : Color.Lerp(b, b.maxColorComponent * 1.1f * _r.Stone, _r.Tint)); }
+                    if (_r.Key != "elder") c.SetFloat("_Moss", 0f); if (_r.Key == "frost") c.SetFloat("_Smooth", Mathf.Max(m.GetFloat("_Smooth"), 0.5f)); if (_r.Key == "brass" && m.GetTexture("_Map") != null) c.SetFloat("_Smooth", 0.4f);
+                }
                 if (c != m) Retinted++; return copy[m] = c;
             }
             foreach (var r in level.GetComponentsInChildren<Renderer>(true)) if (!(r is ParticleSystemRenderer) && r.GetComponentInParent<Npc>() == null) r.sharedMaterials = r.sharedMaterials.Select(Dressed).ToArray();

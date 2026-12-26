@@ -28,6 +28,8 @@ namespace TypeO
         [System.NonSerialized] public RoomZone Pack;
         float _wanderAt;
         public bool IsElite => Affixes != null && Affixes.Length > 0;
+        /// <summary>How far its blows reach; a boss is twice as big and reaches further.</summary>
+        float Range => Def.AttackRange * (IsBoss ? 1.6f : 1f);
         public bool IsBoss => Def != null && Def.Role == EnemyRole.Boss;
         public static event System.Action<EnemyBrain, int> BossPhaseChanged;
         public static event System.Action<EnemyBrain> Killed;
@@ -54,7 +56,7 @@ namespace TypeO
             Actor.Init(stats);
             Actor.Team = Team.Enemy; Actor.DisplayName = IsElite ? $"{Def.Name} ({string.Join(", ", Affixes)})" : Def.Name;
             Actor.XpValue = Def.Xp * 1.9f * (1f + 0.35f * (CryptRoom.Depth - 1)) * (IsElite ? 3f : 1f);
-            Actor.Radius = Def.Role == EnemyRole.Boss ? 1.4f : Def.Role == EnemyRole.Brute ? 0.8f : 0.45f;
+            Actor.Radius = Def.Role == EnemyRole.Boss ? 2.3f : Def.Role == EnemyRole.Brute ? 0.8f : 0.45f;
             if (IsElite) { var ec = EliteColor(Affixes[0]); Actor.SetTint(ec * 0.09f); var aura = new GameObject("aura").AddComponent<Light>(); aura.transform.SetParent(transform, false); aura.transform.localPosition = Vector3.up * 0.7f; aura.type = LightType.Point; aura.color = ec; aura.range = 4.5f; aura.intensity = 5f; aura.shadows = LightShadows.None; }
             if (Small) { stats.Add(new StatMod(StatId.MaxHealth, 0f, -0.65f, "small")); stats.Add(new StatMod(StatId.Damage, -0.4f, 0f, "small")); transform.localScale = Vector3.one * 0.68f; Actor.Health.Revive(1f); }
             if (Has(EliteAffix.Shielded)) Actor.Guard = Ward; if (Buried) foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
@@ -62,8 +64,8 @@ namespace TypeO
             Actor.OnDeath += OnDeath;
             _agent.speed = stats[StatId.MoveSpeed];
             _agent.acceleration = 30f; _agent.angularSpeed = 720f;
-            _agent.stoppingDistance = Def.KeepDistance > 0 ? Def.KeepDistance : Def.AttackRange * 0.8f;
-            _agent.radius = Actor.Radius;
+            _agent.stoppingDistance = Def.KeepDistance > 0 ? Def.KeepDistance : Range * 0.8f;
+            _agent.radius = Mathf.Min(1.4f, Actor.Radius);
             _agent.avoidancePriority = Def.Role == EnemyRole.Boss ? 10 : Def.Role == EnemyRole.Brute ? 30 : 50 + Random.Range(0, 20);
             _attackCd = Random.Range(0.2f, 1f);
             _strafeSign = Random.value < 0.5f ? -1f : 1f;
@@ -217,7 +219,7 @@ namespace TypeO
             if (ranged && dist < Def.KeepDistance * 0.6f && _attackCd > -1.2f) { Enter(AiState.Reposition); return; }   // cornered for over a second: shoot instead
             // gap closer: the bigger ones run you down in a straight, marked line
             if (!ranged && !IsBoss && dist > 3.6f && dist < 7.5f && _attackCd <= 0f && Def.Role != EnemyRole.Swarm && Random.value < 0.5f * Time.deltaTime * 2f && !NavMesh.Raycast(transform.position, tp, out _, NavMesh.AllAreas)) { BeginCharge(tp); return; }
-            bool inRange = dist <= Def.AttackRange;
+            bool inRange = dist <= Range;
             if (inRange && _attackCd <= 0f && (ranged || IsBoss || TryTakeToken())) { BeginAttack(); return; }
 
             if (!_agent.isOnNavMesh) return;
@@ -226,7 +228,7 @@ namespace TypeO
             {
                 // no token: circle at the edge instead of pushing into the player (readable crowds)
                 var side = Vector3.Cross(Vector3.up, Flat(transform.position - tp).normalized) * _strafeSign;
-                if (_repath <= 0f) { _agent.SetDestination(tp + Flat(transform.position - tp).normalized * (Def.AttackRange + 1.2f) + side * 1.5f); _repath = 0.5f; }
+                if (_repath <= 0f) { _agent.SetDestination(tp + Flat(transform.position - tp).normalized * (Range + 1.2f) + side * 1.5f); _repath = 0.5f; }
                 return;
             }
             if (_repath <= 0f) { _agent.SetDestination(tp); _repath = 0.2f; }
@@ -259,9 +261,9 @@ namespace TypeO
             _teleFwd = Flat(tp - transform.position).normalized;
             if (_teleFwd.sqrMagnitude < 0.01f) _teleFwd = transform.forward;
             float windup = Def.Windup / Actor.Stats[StatId.AttackSpeed];
-            _attackKind = "swing"; _telePos = transform.position; _teleRadius = Def.AttackRange + 0.4f; _teleArc = 110f;
+            _attackKind = "swing"; _telePos = transform.position; _teleRadius = Range + 0.4f; _teleArc = 110f;
             if (Def.KeepDistance > 0f) { _attackKind = "shoot"; _teleRadius = 0f; }
-            else if (Def.Role == EnemyRole.Brute) { _teleArc = 70f; _teleRadius = Def.AttackRange + 0.8f; }
+            else if (Def.Role == EnemyRole.Brute) { _teleArc = 70f; _teleRadius = Range + 0.8f; }
             else if (IsBoss) PickBossAttack(tp, ref windup);
             if (_teleRadius > 0f && (Def.Role != EnemyRole.Swarm)) _tele = Telegraph.Show(_telePos, _teleFwd, _teleRadius, _teleArc, windup);
             if (Visual != null) { if (Def.Role == EnemyRole.Brute || IsBoss) Visual.Heavy(windup); else if (_attackKind == "shoot") Visual.Shout(windup); else Visual.Attack(9f, windup); }
@@ -290,12 +292,12 @@ namespace TypeO
         {
             float r = Random.value;
             if (BossPhase >= 2 && _summonCd <= 0f) { _attackKind = "summon"; _teleRadius = 0f; windup = 0.8f; _summonCd = 12f; return; }
-            if (BossPhase >= 3 && r < 0.3f) { _attackKind = "nova"; _telePos = transform.position; _teleRadius = 7f; _teleArc = 360f; windup = 1.4f; return; }
+            if (BossPhase >= 3 && r < 0.3f) { _attackKind = "nova"; _telePos = transform.position; _teleRadius = 9f; _teleArc = 360f; windup = 1.4f; return; }
             if (r > 0.88f || (BossPhase >= 2 && r > 0.8f)) { _attackKind = "sign"; _teleRadius = 0f; windup = 0.9f; return; }
             if (r > 0.74f) { _attackKind = "barrage"; _teleRadius = 0f; windup = 0.75f; return; }
             if (BossPhase >= 2 && r > 0.58f && _rainLeft <= 0) { _attackKind = "rain"; _teleRadius = 0f; windup = 0.8f; return; }
-            if (r < 0.42f) { _attackKind = "slam"; _telePos = tp; _teleRadius = 3.2f; _teleArc = 360f; windup = 1.0f / Actor.Stats[StatId.AttackSpeed]; return; }
-            _attackKind = "sweep"; _telePos = transform.position; _teleRadius = 5.5f; _teleArc = 160f;
+            if (r < 0.42f) { _attackKind = "slam"; _telePos = tp; _teleRadius = 4.4f; _teleArc = 360f; windup = 1.0f / Actor.Stats[StatId.AttackSpeed]; return; }
+            _attackKind = "sweep"; _telePos = transform.position; _teleRadius = 8f; _teleArc = 160f;
         }
 
         void Windup()

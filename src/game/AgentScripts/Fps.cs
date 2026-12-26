@@ -1,0 +1,4 @@
+using UnityEditor; using UnityEngine; using System.IO; using TypeO;
+/// Speed in the open scene while the game plays: Fps.Go starts, Fps.Read gives the result after 6 s.  (Editor speed; the built game is faster.)
+public static class Fps { static int _n; static float _t; public static string Go(){ if(!Application.isPlaying||PlayerController.Instance==null) return "wait"; QualitySettings.vSyncCount=0; Application.targetFrameRate=-1; _n=Time.frameCount; _t=Time.realtimeSinceStartup; SessionState.SetInt("fn",_n); SessionState.SetFloat("ft",_t); return "fps on"; }
+  public static string Read(){ float d=Time.realtimeSinceStartup-SessionState.GetFloat("ft",0); return $"fps {(Time.frameCount-SessionState.GetInt("fn",0))/d:F0} tris {UnityStats.triangles/1000}k batches {UnityStats.batches} setpass {UnityStats.setPassCalls} hour {Ambience.Hour:F1}"; } }

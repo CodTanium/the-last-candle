@@ -177,6 +177,7 @@ namespace TypeO
         /// <summary>All living actors of the other team inside an arc/circle (ground plane).</summary>
         public static List<Actor> Query(Vector3 origin, Vector3 forward, float range, float arcDeg, Team notTeam)
         {
+            if (notTeam == Team.Player && GreatDragon.Current != null) GreatDragon.Current.Struck(origin, forward, range, arcDeg);   // every blow and spell of the hero asks here
             var list = new List<Actor>();
             foreach (var a in All)
             {

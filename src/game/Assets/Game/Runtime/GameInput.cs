@@ -5,7 +5,7 @@ namespace TypeO
 {
     /// <summary>
     /// All controls built in code (no .inputactions asset to break). Keyboard+mouse and gamepad.
-    /// LMB = move / attack under cursor (hold to keep moving), RMB = Sunder, 1..4 = skills, Space = dodge, WASD = direct move.
+    /// LMB = strike, pick up or talk to what is under the cursor, walk when the keys are not used (hold to go on), RMB = Sunder, 1..4 = skills, Space = dodge, WASD = direct move.
     /// Tests drive the game through the Simulated* fields instead of devices.
     /// </summary>
     public sealed class GameInput
@@ -44,6 +44,7 @@ namespace TypeO
         public bool DodgeDown => SimDodge || (!Pad.Block && Dodge.WasPressedThisFrame());
         public int SkillDown => SimSkill != 0 ? SimSkill : Pad.Leap ? 1 : Pad.Shout ? 2 : Skill1.WasPressedThisFrame() ? 1 : Skill2.WasPressedThisFrame() ? 2 : Skill3.WasPressedThisFrame() ? 3 : Skill4.WasPressedThisFrame() ? 4 : 0;
 
+        public Ray Ray(Camera cam) => cam == null ? new Ray(Vector3.up * 999f, Vector3.up) : cam.ScreenPointToRay(Point.ReadValue<Vector2>());
         public void ClearSim() { SimMove = null; SimPrimary = SimSecondary = SimDodge = false; SimSkill = 0; }
 
         /// <summary>Cursor -> ground point (raycast on Ground layer, else the y=height plane).</summary>

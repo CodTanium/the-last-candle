@@ -48,7 +48,7 @@ namespace TypeO
                 Sfx.Play("footstep", at, 0.2f, 1.5f); return;
             }
             Sfx.Play(Realm.Now.Key == "frost" ? "step_snow" : "footstep", at, 0.12f + 0.1f * k, side == 0 ? 0.96f : 1.05f);
-            Dust(at, back, 3 + (int)(4 * k), 0.4f + 0.35f * k, 1.6f * k); if (k > 0.6f) Bits(at, back, 4);
+            Dust(at, back, 3 + (int)(3 * k), 0.25f + 0.2f * k, 1.4f * k); if (k > 0.6f) Bits(at, back, 4);
             Prints++; var p = new ParticleSystem.EmitParams { position = at + Vector3.up * 0.035f, startSize3D = new Vector3(0.24f, 0.46f, 1f), velocity = Vector3.zero, rotation3D = new Vector3(0f, 0f, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), startColor = Realm.Now.Key == "frost" ? new Color(0.25f, 0.35f, 0.5f, 0.55f) : new Color(0.05f, 0.04f, 0.03f, House.Now != null ? 0.35f : 0.8f), startLifetime = 5f }; PrintSys.Emit(p, 1);
         }
 
@@ -69,7 +69,7 @@ namespace TypeO
             float f = _pc.Fury.Value / Mathf.Max(1f, _pc.Fury.Max); if (f > 0.5f && _pc.Actor.Alive && (_ember -= dt) <= 0f) { _ember = Mathf.Lerp(0.12f, 0.018f, (f - 0.5f) * 2f); Embers++; var r = Random.insideUnitCircle * 0.42f; var e = new ParticleSystem.EmitParams { position = here + new Vector3(r.x, Random.Range(0.1f, 1.3f), r.y), velocity = new Vector3(r.x * 0.5f, Random.Range(0.4f, 1.2f), r.y * 0.5f) + v * 0.35f, startSize = Random.Range(0.06f, 0.13f), startColor = Color.Lerp(new Color(1f, 0.25f, 0.05f), new Color(1f, 0.75f, 0.25f), Random.value) }; EmberSys.Emit(e, 1); }
             // lean into speed, starts, stops and turns
             var t = _pc.transform; float fwd = Vector3.Dot(v, t.forward), push = Vector3.Dot(_acc, t.forward), turn = Vector3.Dot(_acc, t.right); bool free = !_pc.Runner.Busy && !_pc.Dodging && _pc.Actor.Alive;
-            var want = free ? new Vector2(Mathf.Clamp(fwd * 1.1f + push * 0.35f, -12f, 17f), Mathf.Clamp(turn * 0.4f, -13f, 13f)) : Vector2.zero; _pc.Visual.Lean = Vector2.Lerp(_pc.Visual.Lean, want, 1f - Mathf.Exp(-12f * dt)); if (_pc.Visual.Lean.sqrMagnitude < 0.01f) _pc.Visual.Lean = Vector2.zero;
+            var want = free ? new Vector2(Mathf.Clamp(fwd * -1.3f + push * 0.12f, -11f, 5f), Mathf.Clamp(turn * 0.15f, -5f, 5f)) : Vector2.zero; _pc.Visual.Lean = Vector2.Lerp(_pc.Visual.Lean, want, 1f - Mathf.Exp(-12f * dt)); if (_pc.Visual.Lean.sqrMagnitude < 0.01f) _pc.Visual.Lean = Vector2.zero;
         }
     }
 }

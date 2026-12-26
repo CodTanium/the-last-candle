@@ -10,7 +10,9 @@ namespace TypeO
     /// </summary>
     public sealed class Npc : MonoBehaviour
     {
-        public string Merchant = "", Service = "", Look = ""; public string Id = "elder", DisplayName = "Elder Maren", Role = "elder";
+        public string Merchant = "", Service = "", Look = ""; /// <summary>How near the hero must stand to talk. Look "none" = this one has its own body (the dragon).</summary>
+        public float Reach = 3f; /// <summary>Giants: the body to photograph for the talk window, the point to look at and where the camera stands (local).</summary>
+        public Transform Big; public Vector3 FaceAt, FaceFrom; bool Own => Look == "none"; public string Id = "elder", DisplayName = "Elder Maren", Role = "elder";
         [TextArea] public string Idle = "These are dark days, traveller.";
         public static Npc Talking { get; private set; }
         public static readonly System.Collections.Generic.List<Npc> All = new System.Collections.Generic.List<Npc>();
@@ -22,6 +24,7 @@ namespace TypeO
 
         void Start()
         {
+            if (Own) return;
             _body = new GameObject("Body").transform; _body.SetParent(transform, false);
             if (Look != "") _visual = Folk.Wear(_body, Look); else _visual = CharacterVisual.Attach(_body, Role == "healer" ? "villager_f" : "villager_m", 1f, Role == "healer" ? new Color(0.5f, 0.7f, 0.5f) : Role == "smith" ? new Color(0.6f, 0.45f, 0.35f) : new Color(0.7f, 0.65f, 0.55f), false);   // villagers: no weapon
             if (_visual == null) { var c = GameObject.CreatePrimitive(PrimitiveType.Capsule); c.transform.SetParent(_body, false); c.transform.localPosition = Vector3.up; }
@@ -31,15 +34,15 @@ namespace TypeO
         void Update()
         {
             var pc = PlayerController.Instance; if (pc == null) return;
-            var d = pc.transform.position - transform.position; if (Mathf.Abs(d.y) > 1.8f) { if (Talking == this) Talking = null; return; } d.y = 0f;   // not through a ceiling
-            if (d.magnitude < 6f && d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4f);
+            var d = pc.transform.position - transform.position; if (Mathf.Abs(d.y) > (Own ? 9f : 1.8f)) { if (Talking == this) Talking = null; return; } d.y = 0f;   // not through a ceiling
+            if (!Own && d.magnitude < 6f && d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4f);
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (d.magnitude < 3f && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use) && !Hud.PanelOpen && !PauseMenu.Open) { if (Talking == this) { if (!Pad.Active) { if (Chat.Waiting) Chat.Next(); else Close(); } } else if (Talking == null) Talk(); }
+            if (d.magnitude < Reach && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use) && !Hud.PanelOpen && !PauseMenu.Open) { if (Talking == this) { if (!Pad.Active) { if (Chat.Waiting) Chat.Next(); else Close(); } } else if (Talking == null) Talk(); }
             if (Talking == this && Pad.Back && !PauseMenu.Open) Close();
-            if (Talking == this && d.magnitude > 5f) Close();
+            if (Talking == this && d.magnitude > Reach + 2f) Close();
         }
 
-        void OnMouseDown() { var pc = PlayerController.Instance; if (pc != null && Vector3.Distance(pc.transform.position, transform.position) < 4f) Talk(); }
+        void OnMouseDown() { var pc = PlayerController.Instance; if (pc != null && Vector3.Distance(pc.transform.position, transform.position) < Reach + 1f) Talk(); }
 
         public void Talk() { Talking = this; Talks++; QuestBook.Event(ObjectiveKind.Talk, Id); Sfx.Play("ui", transform.position); }
         public static void Close() { Chat.Stop(); Talking = null; }
@@ -58,6 +61,7 @@ namespace TypeO
             if (chat) { if (Kit.Button(new Rect(w.xMax - 162, by, 130, 40), "Leave")) Close(); Kit.End(keep); return; }
             if (turnIn != null) { if (B("Complete quest", 190)) QuestBook.TurnIn(turnIn.Id); } else if (offer != null && B("Accept", 150)) { QuestBook.Accept(offer.Id); Juice.Quest(false); Hud.Toast("New quest: " + offer.Title); }
             if (Merchant != "" && B("Trade", 120)) { Close(); BackpackUi.Show(BackpackUi.Mode.Shop, Merchant); } else if (Service == "smith" && B("Enchant", 140)) { Close(); BackpackUi.Show(BackpackUi.Mode.Enchant); }
+            if (Merchant == "" && !Own && turnIn == null && B("Sell", 90)) { Close(); BackpackUi.Buyer(DisplayName); }
             if (Role == "healer" && pc != null && B("Heal and refill", 180)) { pc.Potions.Refill(pc.Potions.Max); pc.Actor.Health.Heal(9999f); Hud.Toast("Healed, flasks refilled"); }
             if (Kit.Button(new Rect(w.xMax - 162, by, 130, 40), Pad.Active ? "Leave (B)" : "Leave (E)")) Close(); Kit.End(keep);
         }

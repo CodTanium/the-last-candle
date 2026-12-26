@@ -7,6 +7,8 @@ namespace TypeO
     /// <summary>Builds actors at runtime from data (placeholder bodies until real models are imported).</summary>
     public static class Spawner
     {
+        /// <summary>Bosses tower over the hero: twice the size of their model height.</summary>
+        public const float BossSize = 2f;
         static Material _actorMat;
         static Material ActorMat
         {
@@ -81,6 +83,7 @@ namespace TypeO
             if (def.TintR + def.TintG + def.TintB > 0f) { c = new Color(def.TintR, def.TintG, def.TintB) * 0.6f; acc = c * 1.3f; }
             var realm = Realm.Now; if (Realm.Index > 0) { c = Color.Lerp(c, realm.Mob * 0.6f, 0.65f); acc = Color.Lerp(acc, realm.Mob, 0.6f); }
             if (def.Height > 0f) { w *= def.Height / h; h = def.Height; }
+            if (def.Role == EnemyRole.Boss) { h *= BossSize; w *= BossSize; }
             var col = go.AddComponent<CapsuleCollider>(); col.height = h; col.radius = w * 0.45f; col.center = new Vector3(0, h * 0.5f, 0);
             var agent = go.AddComponent<NavMeshAgent>();
             agent.height = h; agent.baseOffset = 0f;
