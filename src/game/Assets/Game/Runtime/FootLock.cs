@@ -1,0 +1,47 @@
+using UnityEngine;
+
+namespace TypeO
+{
+    /// <summary>
+    /// A foot that touches the ground stays where it is until the clip lifts it: two-bone leg solve on top of any animation.
+    /// Works on every skeleton with foot, calf and thigh; it only moves the foot sideways, never up or down.
+    /// </summary>
+    public sealed class FootLock : MonoBehaviour
+    {
+        sealed class Leg { public Transform Foot, Knee, Hip; public float Low = float.MaxValue, W; public bool Down; public Vector3 At, Off; }
+        Leg[] _legs; float _tall, _len; Transform _root; Vector3 _was; public static int Holds;
+        /// <summary>A foot has just come down: where, and which one (0 left, 1 right). For dust, prints and sound.</summary>
+        public System.Action<Vector3, int> Planted;
+
+        public static void Add(CharacterVisual v, Transform root, float tall)
+        {
+            var feet = Feet(v); if (feet == null) return; var f = v.gameObject.AddComponent<FootLock>(); f._root = root; f._tall = tall; f._legs = new Leg[feet.Length]; for (int i = 0; i < feet.Length; i++) f._legs[i] = new Leg { Foot = feet[i], Knee = feet[i].parent, Hip = feet[i].parent.parent };
+        }
+        static Transform[] Feet(CharacterVisual v)
+        {
+            var a = v.Animator; if (a == null) return null; if (a.isHuman) { var l = a.GetBoneTransform(HumanBodyBones.LeftFoot); var r = a.GetBoneTransform(HumanBodyBones.RightFoot); return l != null && r != null ? new[] { l, r } : null; }
+            Transform lf = null, rf = null; foreach (var s in v.GetComponentsInChildren<SkinnedMeshRenderer>()) foreach (var b in s.bones) { if (b == null || b.parent == null || b.parent.parent == null) continue; var n = b.name.ToLowerInvariant(); if (!n.EndsWith("foot") && n != "foot.l" && n != "foot.r") continue; if (n.EndsWith(".l") || n.Contains("left") || n.Contains(" l ")) lf = b; else if (n.EndsWith(".r") || n.Contains("right") || n.Contains(" r ")) rf = b; }
+            return lf != null && rf != null && lf != rf ? new[] { lf, rf } : null;
+        }
+
+        void LateUpdate()
+        {
+            float dt = Time.deltaTime; if (dt <= 0f || _legs == null || _root == null) return; var pos = _root.position; var v = (pos - _was) / dt; _was = pos; v.y = 0f; float speed = v.magnitude; bool walks = speed > 0.25f && speed < 12f;
+            for (int n = 0; n < _legs.Length; n++)
+            {
+                var g = _legs[n]; if (g.Foot == null) continue; var p = g.Foot.position; float h = p.y - pos.y; if (walks) g.Low = Mathf.Min(g.Low + 0.03f * _tall * dt, h); float lift = h - g.Low; bool near = walks && g.Low < 1e6f && lift < (g.Down ? 0.05f : 0.03f) * _tall;
+                if (near && !g.Down) { g.Down = true; g.At = p + g.Off * Mathf.SmoothStep(0f, 1f, g.W); Holds++; Planted?.Invoke(p, n); } else if (!near) g.Down = false; if (g.Down) { var o = g.At - p; o.y = 0f; float max = 0.2f * _tall; if (o.magnitude > max) { g.Down = false; o = o.normalized * max; } g.Off = o; g.W = 1f; } else { g.W = Mathf.MoveTowards(g.W, 0f, dt * 7f); }
+                if (g.W > 0.001f) Reach(g, p + g.Off * Mathf.SmoothStep(0f, 1f, g.W));
+            }
+        }
+
+        /// <summary>Bend knee and turn the hip so the foot reaches the goal; the foot keeps its own angle.</summary>
+        static void Reach(Leg g, Vector3 to)
+        {
+            var keep = g.Foot.rotation; Vector3 a = g.Hip.position, b = g.Knee.position, c = g.Foot.position; float ab = (b - a).magnitude, bc = (c - b).magnitude; if (ab < 1e-4f || bc < 1e-4f) return; float ac = Mathf.Clamp((to - a).magnitude, Mathf.Abs(ab - bc) + 0.001f, (ab + bc) * 0.9995f);
+            var axis = Vector3.Cross(c - a, b - a); if (axis.sqrMagnitude < 1e-8f) axis = g.Hip.right; axis.Normalize(); float now = Vector3.Angle(a - b, c - b), want = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - ac * ac) / (2f * ab * bc), -1f, 1f)) * Mathf.Rad2Deg; g.Knee.rotation = Quaternion.AngleAxis(now - want, axis) * g.Knee.rotation;
+            float err = (g.Foot.position - a).magnitude; if (Mathf.Abs(err - ac) > 0.02f * ab) { g.Knee.rotation = Quaternion.AngleAxis(2f * (want - now), axis) * g.Knee.rotation; if (Mathf.Abs((g.Foot.position - a).magnitude - ac) > Mathf.Abs(err - ac)) g.Knee.rotation = Quaternion.AngleAxis(2f * (now - want), axis) * g.Knee.rotation; }
+            g.Hip.rotation = Quaternion.FromToRotation(g.Foot.position - a, to - a) * g.Hip.rotation; g.Foot.rotation = keep;
+        }
+    }
+}

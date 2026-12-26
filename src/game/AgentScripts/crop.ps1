@@ -1,0 +1,5 @@
+param([string]$Pick="1,2,3,4,5,13",[string]$Pre="s_",[string]$Out="zoom.jpg",[double]$X=.28,[double]$Y=.02,[double]$CW=.5,[double]$CH=.62,[int]$W=620,[int]$Cols=3)
+Add-Type -AssemblyName System.Drawing; $d=(Resolve-Path "$PSScriptRoot\..\Temp\shots").Path; $f=@(Get-ChildItem "$d\$Pre*.png" | Sort-Object Name); $ids=$Pick.Split(',')|%{[int]$_}
+$i0=[Drawing.Image]::FromFile($f[0].FullName); $sw=$i0.Width;$sh=$i0.Height;$i0.Dispose(); $H=[int]($W*($sh*$CH)/($sw*$CW)); $rows=[math]::Ceiling($ids.Count/$Cols); $b=New-Object Drawing.Bitmap ($W*$Cols),($H*$rows); $g=[Drawing.Graphics]::FromImage($b); $n=0
+foreach($i in $ids){ $im=[Drawing.Image]::FromFile($f[$i].FullName); $dst=New-Object Drawing.Rectangle (($n%$Cols)*$W),([math]::Floor($n/$Cols)*$H),$W,$H; $src=New-Object Drawing.Rectangle ([int]($sw*$X)),([int]($sh*$Y)),([int]($sw*$CW)),([int]($sh*$CH)); $g.DrawImage($im,$dst,$src,[Drawing.GraphicsUnit]::Pixel); $im.Dispose(); $n++ }
+$b.Save("$d\$Out",[Drawing.Imaging.ImageFormat]::Jpeg); "$sw x $sh ok"

@@ -1,0 +1,6 @@
+using UnityEngine; using UnityEditor; using System.Linq;
+/// <summary>Makes the three sword prefabs (hero, archer, warden of ash) from free CC0 models.</summary>
+public static class FreeSwords{
+  public static string Go(){ string o=""; foreach(var (n,src) in new[]{("Warden_Weapon","Assets/ThirdParty/kaykit-dungeon-1.0/Models/fbx/sword_rare.fbx"),("archer_Weapon","Assets/ThirdParty/quaternius-fantasy-props/Exports/FBX/Sword_Bronze.fbx"),("warden_of_ash_Weapon","Assets/ThirdParty/kaykit-dungeon-1.0/Models/fbx/sword_rare.fbx")}){
+      string p=$"Assets/Game/Resources/Characters/{n}.prefab"; var old=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Resources/Characters/W_axe.prefab"); var m=AssetDatabase.LoadAssetAtPath<GameObject>(src); if(m==null){ o+=n+" NO MODEL\n"; continue; }
+      var g=(GameObject)PrefabUtility.InstantiatePrefab(m); PrefabUtility.UnpackPrefabInstance(g,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction); g.name=n; foreach(var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c); PrefabUtility.SaveAsPrefabAsset(g,p); var r=g.GetComponentsInChildren<Renderer>(); o+=$"{n}: {string.Join(",",r.SelectMany(x=>x.sharedMaterials).Select(x=>x==null?"none":x.name+"/"+x.shader.name))} size {r[0].bounds.size}\n"; Object.DestroyImmediate(g); } AssetDatabase.SaveAssets(); return o; } }

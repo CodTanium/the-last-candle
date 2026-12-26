@@ -1,0 +1,230 @@
+title: maren
+---
+<<declare $maren_gift = false>>
+You carry the light well. What troubles you?
+-> What is the last candle?
+    When the king drowned his own halls, every flame in the land went out. All but one.
+    We built the village around it. As long as it burns, the dead stay below.
+    -> And if it goes out?
+        Then nobody will be left to ask that question.
+    -> Who lit it?
+        Nobody remembers. The wax never gets shorter. That frightens me more than the dark.
+-> Who waits below?
+    An abbot who prayed until his god answered. It was not his god.
+    Deeper there are others. Frost, root, star and brass. Each one has its own court.
+    They change places. Do not trust what the last traveller told you.
+-> Do you have anything for me? <<if $maren_gift == false>>
+    <<set $maren_gift to true>>
+    Coin from the offering bowl. The candle does not need it. You do.
+    <<gold 40>>
+-> Nothing. Rest well.
+    Rest is for later. Go in light.
+===
+title: hald
+---
+Sit, sit! The stew is hot and the news is cold.
+-> What news is there?
+    Someone rang the bell on the west road last night. Asta swears it was not her.
+    -> Then who was it?
+        Something tall, says Finn. But everything is tall to Finn.
+-> A drink, please. (5 gold) <<if gold() >= 5>>
+    <<gold -5>>
+    <<drink>>
+    That is dark honey. It mends what a sword breaks.
+-> Later, Hald.
+    The door is never locked.
+===
+title: berta
+---
+Mind the floor, it is wet. What can I do for you?
+-> It smells good in here.
+    Mushrooms from the Rooted Halls. Anwen checks them first. Mostly.
+    -> Mostly?
+        Joss ate the ones she had not checked. He is upstairs in the clinic. Talking to a chair.
+-> How long have you been here?
+    Since the year without summer. I came for one night.
+===
+title: corvin
+---
+Another one who walks toward the dark. We should drink together.
+-> Where have you travelled?
+    Frost, then roots. I turned around where the books started to fly.
+    -> Any advice?
+        In the frozen halls, watch your feet. In the rooted halls, watch the flowers.
+        And the thing with the lantern head wants you to come closer. Do not come closer.
+-> Why did you stop?
+    I counted my fingers one morning. I like the number I have.
+===
+title: osric
+---
+Stand straight. Good. You could hold a wall.
+-> Teach me something.
+    -> About shields
+        A shield held up is a wall. A shield raised just before the blow is a door, slammed in their face.
+    -> About crowds
+        Back to a corner, wide swings. The small ones die first and the big one trips over them.
+    -> About bosses
+        The floor turns red where the blow lands. Leave. Then come back while it breathes.
+-> You fought below?
+    Forty of us went down. I carry their names in my boots, so I never sit too long.
+===
+title: yrsa
+---
+I start my watch tomorrow! Do I look frightening?
+-> Very.
+    Ha! Osric says I look like a wet cat with a sword.
+-> Honestly? No.
+    Hm. I will practise my scowl.
+    -> Try it now.
+        ...
+        Was that it? Asta laughed at that one too.
+===
+title: milo
+---
+Bread is out in an hour. Everything good takes an hour.
+-> May I taste something?
+    Here. Careful, it is hot.
+    <<drink>>
+-> Is baking hard?
+    Flour, water, salt, and no hurry. The no hurry is the hard part.
+===
+title: ragna
+---
+Quiet. You walk like a cart.
+-> What do you hunt?
+    Wolves, mostly. Lately they stand on two legs. That is not an improvement.
+    -> How do you fight those?
+        They leap at where you were. So be somewhere else.
+-> Sorry. I will be quiet.
+    Better.
+===
+title: ottilie
+---
+Peace on you. Is it the body or the soul?
+-> The body.
+    Hold still. This stings.
+    <<drink>>
+-> The soul.
+    Then sit by the candle a while. It listens better than I do, and it never gives advice.
+-> Neither. How is Joss?
+    He calls the chair "captain" now. We think that is progress.
+===
+title: bastian
+---
+Shh. I am counting pages. They keep adding themselves.
+-> What do you read?
+    A list of monsters. It had thirty pages when I bought it. Now it has more than a hundred.
+    -> Who writes them?
+        I sat up one night to find out. The pen moved. I went to bed.
+-> Have you read about the bosses?
+    Twenty courts, twenty thrones. Five halls, and then the same halls again, with other rulers.
+===
+title: quill
+---
+Do not touch the telescope. Look through it, but do not touch it.
+-> What do you see?
+    Stars, and one hole where a star should be. It moved a finger's width since autumn.
+    -> Toward us?
+        I would rather not finish that sum.
+-> What is beyond the storm gate?
+    The Rift Halls. Up is only a suggestion there. Bring something heavy.
+===
+title: perrin
+---
+A song for a coin? Or a coin for silence? Both are fair trades.
+-> A song. (3 gold) <<if gold() >= 3>>
+    <<gold -3>>
+    "One candle on the mountain, one shadow on the stair..."
+    "One hero down the dungeon, and who will comb their hair?"
+    -> That is terrible.
+        Nobody asks for their money back, though!
+    -> Beautiful.
+        At last. An ear with a person attached.
+-> Silence. (3 gold) <<if gold() >= 3>>
+    <<gold -3>>
+    ...
+-> No coin today.
+    Then you get the first line only. "One candle on the mountain..."
+===
+title: lorcan
+---
+The fish here have no eyes. They bite all the same.
+-> How can fish live on a mountain?
+    The stream runs down into the halls and comes back up somewhere else. I do not ask.
+-> Any luck today?
+    Caught a boot, a coin and a hand. Threw one of them back.
+    -> Which one?
+        The boot. It was not my size.
+===
+title: vigdis
+---
+Halt. Oh, it is you. Halt anyway, I need the practice.
+-> Anything on the wall tonight?
+    Snow, owls, and one goblin who thinks a barrel makes him invisible.
+    -> Shall I deal with him?
+        Leave him. Pim feeds him. He guards the barrel now.
+-> I go down. Open the way.
+    It is always open. Closing it is what we never managed.
+===
+title: asta
+---
+One ring for noon, two for fire, three for the dead. Please do not ask about four.
+-> What about four?
+    ...
+    You had to ask.
+    Four is for the day the candle goes out. The rope for it is brand new. Nobody ever hung it up.
+-> It is a beautiful bell.
+    She has a crack on the left side. That is why she sounds kind.
+===
+title: greta
+---
+Mind the pumpkins! The big one is for the feast.
+-> What feast?
+    The one we hold when you come back alive. So do not be late.
+-> That scarecrow moved.
+    Of course it did. How else would it scare them?
+===
+title: aldous
+---
+I drew the halls eleven times. Eleven different maps.
+-> So the maps are wrong?
+    The maps are right. The halls are wrong.
+    The rooms stay, but who lives in them changes. Look before you walk in.
+-> Can I buy one?
+    Press M, friend. The first one is free.
+===
+title: joss
+---
+Captain, we have a visitor.
+-> Hello, Joss.
+    The captain says hello back. The captain has four legs and very good manners.
+-> What did you see down there?
+    Mushrooms with faces. Then faces with mushrooms.
+    They were very polite. It is the polite ones you have to watch.
+===
+title: finn
+---
+Bet I can spit further than you!
+-> I bet you cannot.
+    Ha! Over the edge and gone. It lands on a cloud. I am winning since spring.
+-> Did you see something at night?
+    A tall man with a cage on his head. He looked sad. I waved. He waved back.
+===
+title: gunnar
+---
+Good stone under this village. Good stone and bad echoes.
+-> Bad echoes?
+    I knock three times. Four knocks come back.
+    -> And then?
+        Then I eat my lunch upstairs.
+-> Need any help digging?
+    Dig here and you dig into somebody's ceiling. They get upset. Then they get up.
+===
+title: siv
+---
+I see everything from here. Your left boot is loose.
+-> See any monsters?
+    Two at the frost gate. They do not come in. They only look at the candle, like moths.
+-> Thank you.
+    That was a joke about the boot. Now you looked. Everybody looks.
+===

@@ -1,0 +1,3 @@
+using UnityEngine; using TypeO; using System.Reflection;
+public static class Inside { static string D(object o){ string s=""; for(var t=o.GetType();t!=null&&t!=typeof(MonoBehaviour)&&t!=typeof(object);t=t.BaseType) foreach(var f in t.GetFields(BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.DeclaredOnly)){ var v=f.GetValue(o); if(v is float||v is bool||v is int||v is System.Enum||v is Vector3||v==null) s+=f.Name.Replace("k__BackingField","")+"="+(v??"null")+" "; } return s; }
+ public static string Look(){ var p=PlayerController.Instance; return $"time {Time.time} PC: {D(p)}\nRUN: {D(p.Runner)}\nSTATUS: {D(p.Actor.Status)}\nPOWER: {D(p.Power)}\nHP: {D(p.Actor.Health)}"; } }

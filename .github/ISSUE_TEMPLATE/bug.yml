@@ -1,0 +1,11 @@
+name: Bug
+description: Something in the game does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened?, description: What did you do, what happened, and what did you expect? Pictures help.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version, placeholder: "0.1.0"}
+  - type: input
+    attributes: {label: Graphics card and Windows version}

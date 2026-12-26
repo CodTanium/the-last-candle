@@ -1,0 +1,2 @@
+using UnityEditor;
+public static class YarnFix { public static string Go(){ AssetDatabase.Refresh(); var p=(PluginImporter)AssetImporter.GetAtPath("Assets/Plugins/YarnFix/System.Runtime.CompilerServices.Unsafe.dll"); p.SetCompatibleWithAnyPlatform(false); p.SetCompatibleWithEditor(false); p.SetCompatibleWithPlatform(BuildTarget.StandaloneWindows64,true); p.SaveAndReimport(); PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone, ManagedStrippingLevel.Minimal); AssetDatabase.SaveAssets(); return "fixed"; } }

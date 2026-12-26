@@ -1,0 +1,4 @@
+param([string]$Pattern="t_*.png",[string]$Out="sheet.jpg",[int]$W=640,[int]$Cols=3,[double]$Crop=1)
+Add-Type -AssemblyName System.Drawing; $d=(Resolve-Path "$PSScriptRoot\..\Temp\shots").Path; $f=@(Get-ChildItem "$d\$Pattern" | Sort-Object Name); $i0=[Drawing.Image]::FromFile($f[0].FullName); $H=[int]($W*$i0.Height/$i0.Width); $i0.Dispose()
+$b=New-Object Drawing.Bitmap ($W*$Cols),($H*[Math]::Ceiling($f.Count/$Cols)); $g=[Drawing.Graphics]::FromImage($b); $g.InterpolationMode="HighQualityBicubic"; $k=0
+foreach($x in $f){ $i=[Drawing.Image]::FromFile($x.FullName); $cw=$i.Width*$Crop; $ch=$i.Height*$Crop; $g.DrawImage($i,(New-Object Drawing.RectangleF (($k%$Cols)*$W),([Math]::Floor($k/$Cols)*$H),$W,$H),(New-Object Drawing.RectangleF (($i.Width-$cw)/2),(($i.Height-$ch)/2),$cw,$ch),[Drawing.GraphicsUnit]::Pixel); $i.Dispose(); $k++ }; $b.Save("$d\$Out",[Drawing.Imaging.ImageFormat]::Jpeg); "$($f.Count) pictures -> $d\$Out"

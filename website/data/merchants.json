@@ -1,0 +1,407 @@
+{
+"merchants": [
+{
+"name": "Tinker Bram",
+"markup": 1.8,
+"sells": [
+"oil_tonic",
+"potion_red",
+"potion_green",
+"piston_maul",
+"brass_helm",
+"scroll_portal"
+],
+"buys": [
+{
+"what": "material",
+"rate": 0.7
+},
+{
+"what": "trophy",
+"rate": 0.6
+}
+]
+},
+{
+"name": "Torvik the Carver",
+"markup": 1.8,
+"sells": [
+"thaw_draught",
+"potion_red",
+"potion_green",
+"tusk_lance",
+"furclad_hood"
+],
+"buys": [
+{
+"what": "material",
+"rate": 0.7
+},
+{
+"what": "trophy",
+"rate": 0.6
+}
+]
+},
+{
+"name": "Kesh the Tracker",
+"markup": 1.8,
+"sells": [
+"elder_salve",
+"potion_red",
+"potion_green",
+"fang_spear",
+"mammoth_cloak"
+],
+"buys": [
+{
+"what": "material",
+"rate": 0.7
+},
+{
+"what": "trophy",
+"rate": 0.6
+}
+]
+},
+{
+"name": "Unit Q-7",
+"markup": 1.8,
+"sells": [
+"nano_medkit",
+"cell_tonic",
+"potion_red",
+"potion_blue",
+"ion_pike",
+"pulse_hammer",
+"visor_helm",
+"nanoweave_chest"
+],
+"buys": [
+{
+"what": "material",
+"rate": 0.7
+},
+{
+"what": "trophy",
+"rate": 0.5
+},
+{
+"what": "weapon",
+"rate": 0.5
+}
+]
+},
+{
+"name": "Odile the Chandler",
+"markup": 2.0,
+"sells": [
+"potion_red",
+"potion_blue",
+"potion_green",
+"potion_great",
+"food_bread",
+"food_fish",
+"ankh_return",
+"scroll_portal",
+"hunter_head",
+"hunter_chest",
+"hunter_hands",
+"hunter_legs"
+],
+"buys": [
+{
+"what": "trophy",
+"rate": 0.5
+},
+{
+"what": "material",
+"rate": 0.6
+},
+{
+"what": "potion",
+"rate": 0.5
+}
+]
+},
+{
+"name": "Brenn Halloway",
+"markup": 2.0,
+"sells": [
+"watch_sabre",
+"woodsman_hatchet",
+"iron_cudgel",
+"hunting_spear",
+"thief_shiv",
+"serpent_blade",
+"barbarian_axe",
+"morningstar",
+"emberbrand",
+"halfmoon_axe"
+],
+"buys": [
+{
+"what": "weapon",
+"rate": 0.6
+}
+]
+},
+{
+"name": "Mistress Vey",
+"markup": 2.0,
+"sells": [
+"ringmail_head",
+"ringmail_chest",
+"ringmail_hands",
+"ringmail_legs",
+"bronze_head",
+"bronze_chest",
+"bronze_hands",
+"bronze_legs",
+"might_ring"
+],
+"buys": [
+{
+"what": "head",
+"rate": 0.6
+},
+{
+"what": "chest",
+"rate": 0.6
+},
+{
+"what": "hands",
+"rate": 0.6
+},
+{
+"what": "legs",
+"rate": 0.6
+},
+{
+"what": "ring",
+"rate": 0.5
+}
+]
+},
+{
+"name": "Nim the Alchemist",
+"markup": 1.8,
+"sells": [
+"potion_red",
+"potion_blue",
+"potion_great",
+"potion_great_mana",
+"potion_spirit",
+"sapphire_loop"
+],
+"buys": [
+{
+"what": "trophy",
+"rate": 1.0
+},
+{
+"what": "grave_candle",
+"rate": 1.4
+},
+{
+"what": "imp_skull",
+"rate": 1.3
+},
+{
+"what": "bloom_petal",
+"rate": 1.5
+}
+]
+},
+{
+"name": "Tamsin the Tailor",
+"markup": 2.0,
+"sells": [
+"starwoven_hands",
+"hunter_chest",
+"ringmail_hands"
+],
+"buys": [
+{
+"what": "zealot_sash",
+"rate": 2.0
+},
+{
+"what": "wraith_veil",
+"rate": 1.6
+},
+{
+"what": "dust_essence",
+"rate": 1.2
+},
+{
+"what": "chest",
+"rate": 0.5
+}
+]
+},
+{
+"name": "Sahra the Nomad",
+"markup": 2.2,
+"sells": [
+"food_dates",
+"potion_great",
+"potion_spirit",
+"garnet_band",
+"viper_stiletto",
+"steel_head",
+"steel_chest",
+"steel_hands",
+"steel_legs"
+],
+"buys": [
+{
+"what": "trophy",
+"rate": 0.9
+},
+{
+"what": "hound_fang",
+"rate": 1.4
+},
+{
+"what": "sand_sinew",
+"rate": 1.4
+},
+{
+"what": "drake_scale",
+"rate": 1.5
+},
+{
+"what": "star_shard",
+"rate": 1.3
+}
+]
+},
+{
+"name": "Dagna Ironwake",
+"markup": 2.0,
+"sells": [
+"frost_rapier",
+"ember_waraxe",
+"crystal_mace",
+"bonecrusher",
+"viper_stiletto",
+"saint_longblade",
+"giants_edge",
+"headsman_greataxe"
+],
+"buys": [
+{
+"what": "weapon",
+"rate": 0.75
+}
+]
+},
+{
+"name": "Corin Mallet",
+"markup": 2.0,
+"sells": [
+"steel_head",
+"steel_chest",
+"steel_hands",
+"steel_legs",
+"tidesteel_head",
+"tidesteel_chest",
+"tidesteel_hands",
+"tidesteel_legs",
+"lantern_head",
+"lantern_hands"
+],
+"buys": [
+{
+"what": "head",
+"rate": 0.7
+},
+{
+"what": "chest",
+"rate": 0.7
+},
+{
+"what": "hands",
+"rate": 0.7
+},
+{
+"what": "legs",
+"rate": 0.7
+}
+]
+},
+{
+"name": "Rook the Fence",
+"markup": 2.6,
+"sells": [
+"garnet_band",
+"amethyst_seal",
+"blood_ankh",
+"azure_ankh",
+"starshard_kris",
+"ankh_return",
+"potion_ultimate"
+],
+"buys": [
+{
+"what": "trophy",
+"rate": 1.5
+},
+{
+"what": "ring",
+"rate": 0.9
+},
+{
+"what": "amulet",
+"rate": 0.9
+},
+{
+"what": "material",
+"rate": 1.0
+}
+]
+},
+{
+"name": "Astronomer Quill",
+"markup": 2.0,
+"sells": [
+"potion_spirit",
+"potion_ultimate",
+"starwoven_head",
+"starwoven_chest",
+"starwoven_hands",
+"starwoven_legs",
+"stormcaller",
+"thunderbite",
+"starheart_charm"
+],
+"buys": [
+{
+"what": "void_crystal",
+"rate": 1.6
+},
+{
+"what": "star_dust",
+"rate": 1.6
+},
+{
+"what": "meteor_iron",
+"rate": 1.6
+},
+{
+"what": "seraph_feather",
+"rate": 1.5
+},
+{
+"what": "star_shard",
+"rate": 1.5
+},
+{
+"what": "trophy",
+"rate": 0.8
+}
+]
+}
+]
+}

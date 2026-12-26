@@ -1,0 +1,24 @@
+# secrets
+.env
+*.env
+private/
+*.db
+
+# made again on every PC
+node_modules/
+bin/
+obj/
+dist/
+__pycache__/
+work/forge/
+/src/game/Library/
+/src/game/Temp/
+/src/game/Logs/
+/src/game/UserSettings/
+/src/game/*.csproj
+/src/game/*.sln
+/src/game/*.slnx
+
+# Asset Store packs may never be in this public repo
+/src/game/Assets/ThirdParty/Store/
+/src/game/Assets/ThirdParty/Store.meta

@@ -1,0 +1,10 @@
+{
+"version":3,
+"commands":[
+{"yarnName":"drink","definitionName":"lambda expression","fileName":"TheLastCandle\\Assets\\Game\\Runtime\\Chat.cs","language":"csharp","async":false,"containsErrors":false,"errorCodes":["YS1021"],"location":{"start":{"line":28,"character":44},"end":{"line":28,"character":206}},"parameters":[]},
+{"yarnName":"gold","definitionName":"lambda expression","fileName":"TheLastCandle\\Assets\\Game\\Runtime\\Chat.cs","language":"csharp","async":false,"containsErrors":false,"errorCodes":["YS1021"],"location":{"start":{"line":27,"character":48},"end":{"line":27,"character":210}},"parameters":[{"name":"n","isParamsArray":false,"type":"number"}]}
+],
+"functions":[
+{"yarnName":"gold","definitionName":"lambda expression","fileName":"TheLastCandle\\Assets\\Game\\Runtime\\Chat.cs","language":"csharp","async":false,"containsErrors":false,"errorCodes":["YS1021","YS1025"],"location":{"start":{"line":29,"character":37},"end":{"line":29,"character":118}},"parameters":[],"return":{"type":"number"}}
+]
+}

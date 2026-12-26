@@ -1,0 +1,99 @@
+# One line = one monster. Read by the game (Core/Bestiary.cs) and by Blender (tools/blender/table.py).
+# id | name | role S swarm M melee R ranged B brute X boss | realm | build | skin kind:colour | head | eyes | gear | extras | weapon | element
+crypt_rat|Crypt Gnawer|S|crypt|tiny|fur:ash|rat|red|rags:brown|tail|dagger|physical
+candle_imp|Candle Imp|S|crypt|tiny|wax:cream|candle|orange|none|candles|none|fire
+drowned_one|Drowned One|M|crypt|norm|flesh:drowned|ghoul|cyan|rags:teal|weeds|none|cold
+bloated_dead|Bloated Dead|B|crypt|fat|flesh:sick|ghoul|yellow|rags:brown|boils|cleaver|poison
+crypt_monk|Silent Monk|M|crypt|norm|bone:bone|skull|white|robe:brown,hood:brown,mantle:brown|candles|club|physical
+bell_ringer|Bell Ringer|B|crypt|big|flesh:ash|sack|orange|rags:grey,leather:brown|chains|hammer|physical
+plague_doctor|Plague Doctor|R|crypt|tall|flesh:pale|crow|green|robe:black,mantle:black|flasks|staff|poison
+tomb_guard|Tomb Guard|M|crypt|norm|bone:bone|helm|blue|plate:iron,cape:navy|none|spear|physical
+grave_robber|Grave Robber|S|crypt|thin|flesh:pale|sack|yellow|leather:brown,rags:green|flasks|dagger|physical
+wax_saint|Melted Saint|B|crypt|big|wax:cream|candle|orange|mantle:red|candles,halo|hammer|fire
+gallows_shade|Gallows Shade|R|crypt|tall|flesh:shadow|cage|blue|robe:black|chains|staff|cold
+bone_archer|Bone Bowman|R|crypt|thin|bone:bone|skull|green|leather:brown,rags:grey|quills|bow|physical
+crypt_bat|Night Flitter|S|crypt|tiny|fur:brown|bat|red|none|wings|none|physical
+chained_convict|Chained Convict|M|crypt|big|flesh:pale|cage|red|rags:grey|chains|none|physical
+eel_priest|Eel Priest|R|crypt|norm|scale:teal|fish|cyan|robe:teal,mantle:navy|weeds|staff|poison
+coffin_bearer|Coffin Bearer|B|crypt|hulk|flesh:ash|skull|orange|leather:black,rags:brown|coffin|none|physical
+ice_ghoul|Ice Ghoul|M|frost|thin|flesh:frost|ghoul|cyan|rags:navy|crystals|none|cold
+snow_goblin|Snow Goblin|S|frost|tiny|flesh:frost|goblin|cyan|furs:white|none|spear|cold
+frost_wolfkin|Winter Wolfkin|M|frost|big|fur:white|wolf|cyan|rags:navy|tail|none|cold
+rime_knight|Rime Knight|M|frost|big|ice:ice|helm|cyan|plate:silver,cape:navy|crystals|sword|cold
+yeti|Hall Yeti|B|frost|hulk|fur:white|ape|cyan|none|horns|none|cold
+icicle_hag|Icicle Hag|R|frost|thin|flesh:frost|goblin|white|robe:navy,mantle:white|crystals|staff|cold
+frozen_monk|Frozen Pilgrim|M|frost|norm|ice:ice|mask|cyan|robe:grey,hood:grey|crystals|club|cold
+mammoth_rider|Tuskborn|B|frost|hulk|fur:brown|mammoth|yellow|furs:brown,leather:brown|none|hammer|physical
+snow_owl|Owl Augur|R|frost|norm|fur:white|owl|yellow|mantle:white,robe:grey|feathers|staff|cold
+glacier_golem|Glacier Golem|B|frost|hulk|ice:ice|stone|cyan|none|crystals|none|cold
+pale_huntress|Pale Huntress|R|frost|thin|flesh:frost|deer|cyan|leather:navy,furs:white|quills|bow|cold
+frostbite_imp|Frostbite Imp|S|frost|tiny|ice:ice|imp|white|none|wings|none|cold
+sled_thief|Sled Thief|S|frost|thin|flesh:pale|sack|cyan|furs:brown|none|dagger|physical
+ram_guard|Ram Guard|M|frost|big|fur:grey|ram|yellow|plate:silver,rags:navy|none|axe|physical
+ice_mite|Ice Mite|S|frost|tiny|shell:ice|insect|cyan|none|spikes|none|cold
+white_widow|White Widow|R|frost|tall|flesh:frost|spider|red|robe:white|legs|none|poison
+moss_walker|Moss Walker|M|elder|norm|bark:moss|plant|green|none|moss,shrooms|club|poison
+sporeling|Sporeling|S|elder|tiny|flesh:cream|mushroom|yellow|none|shrooms|none|poison
+cap_brute|Great Cap|B|elder|fat|flesh:cream|mushroom|red|rags:green|shrooms|club|poison
+thorn_stalker|Thorn Stalker|M|elder|thin|bark:brown|plant|red|none|quills|none|poison
+swamp_lizard|Fen Lizard|M|elder|norm|scale:green|lizard|yellow|leather:brown|tail,spikes|spear|physical
+frog_shaman|Frog Shaman|R|elder|fat|scale:moss|frog|yellow|rags:brown,mantle:green|feathers|staff|poison
+mantis_blade|Mantis Blade|M|elder|thin|shell:green|insect|red|none|wings|scythe|physical
+boar_raider|Boar Raider|M|elder|big|fur:brown|pig|red|leather:brown,rags:green|none|axe|physical
+cobra_dancer|Cobra Dancer|R|elder|tall|scale:gold|cobra|green|robe:green|tail|staff|poison
+beetle_guard|Beetle Guard|B|elder|big|shell:teal|insect|yellow|none|shell,horns|none|physical
+leaf_sprite|Leaf Sprite|S|elder|tiny|bark:green|plant|white|none|leaves|dagger|physical
+root_mother|Root Mother|B|elder|hulk|bark:brown|deer|green|rags:green|moss,leaves|none|poison
+crow_scout|Crow Scout|S|elder|thin|fur:black|crow|yellow|leather:brown,mantle:black|feathers|dagger|physical
+owl_warden|Owl Warden|R|elder|norm|fur:brown|owl|yellow|mantle:green,leather:brown|feathers,quills|bow|physical
+bog_witch|Bog Witch|R|elder|thin|flesh:sick|goblin|green|robe:moss,hood:black|shrooms|staff|poison
+stag_knight|Stag Knight|M|elder|big|fur:brown|deer|white|plate:bronze,cape:green|none|sword|physical
+rift_crawler|Rift Crawler|S|rift|tiny|shell:violet|insect|pink|none|spikes|none|physical
+void_monk|Void Monk|M|rift|norm|flesh:shadow|mask|pink|robe:violet,hood:black|orbs|sword|physical
+eye_cultist|Eye Cultist|R|rift|norm|flesh:violet|eye|white|robe:black,mantle:violet|orbs|staff|physical
+mind_eater|Mind Eater|R|rift|tall|flesh:violet|octopus|cyan|robe:navy,mantle:black|none|none|physical
+glass_dancer|Glass Dancer|M|rift|thin|ice:pink|crystal|white|none|crystals|sword|physical
+echo_soldier|Echo Soldier|M|rift|norm|metal:violet|helm|pink|plate:violet,cape:black|orbs|spear|physical
+static_imp|Static Imp|S|rift|tiny|flesh:shadow|imp|pink|none|crystals,wings|none|fire
+starved_star|Starved Star|R|rift|thin|flesh:shadow|star|white|rags:black|orbs|none|fire
+null_golem|Null Golem|B|rift|hulk|stone:violet|stone|pink|none|crystals,orbs|none|physical
+twin_horror|Folded Horror|B|rift|big|flesh:pink|octopus|white|rags:violet|boils,tentacles|none|poison
+wire_ghoul|Wire Ghoul|M|rift|thin|metal:grey|cage|pink|rags:black|chains|none|physical
+moth_seer|Moth Seer|R|rift|norm|fur:violet|moth|cyan|mantle:violet,robe:black|wings|staff|cold
+page_wraith|Page Wraith|R|rift|tall|flesh:ash|book|pink|robe:grey|pages|none|physical
+shard_brute|Shard Brute|B|rift|hulk|ice:pink|crystal|pink|none|crystals,spikes|hammer|physical
+phase_hound|Phase Hound|M|rift|norm|fur:violet|wolf|pink|none|tail,crystals|none|physical
+puppet|Cut Puppet|S|rift|thin|bark:cream|mask|pink|rags:violet|chains|dagger|physical
+brass_rat|Clockwork Rat|S|brass|tiny|metal:brass|rat|orange|none|tail,gears|none|physical
+cog_soldier|Cog Soldier|M|brass|norm|metal:brass|helm|orange|plate:iron|gears|sword|physical
+slag_brute|Slag Brute|B|brass|hulk|stone:slag|stone|orange|leather:black|flames|none|fire
+steam_priest|Steam Priest|R|brass|norm|flesh:ash|mask|orange|robe:brown,mantle:bronze|pipes|staff|fire
+oil_ghoul|Oil Ghoul|M|brass|thin|flesh:oil|ghoul|orange|rags:black|boils|none|fire
+bomb_goblin|Fuse Goblin|S|brass|tiny|flesh:rust|goblin|yellow|leather:brown|flasks,flames|none|fire
+forge_bull|Forge Bull|B|brass|hulk|metal:iron|bull|orange|plate:brass|pipes,flames|hammer|fire
+lamp_eater|Lamp Eater|R|brass|tall|flesh:shadow|lantern|orange|robe:black|chains|staff|fire
+cinder_hound|Cinder Hound|M|brass|norm|stone:slag|wolf|orange|none|flames,tail|none|fire
+copper_beetle|Copper Beetle|S|brass|tiny|shell:copper|insect|yellow|none|shell|none|physical
+chimney_ape|Chimney Ape|B|brass|big|fur:black|ape|orange|leather:brown|pipes|club|fire
+rivet_archer|Rivet Gunner|R|brass|norm|metal:copper|helm|yellow|leather:brown,cape:rust|pipes|bow|fire
+ember_dancer|Ember Dancer|M|brass|thin|flesh:slag|flame|yellow|rags:red|flames|scythe|fire
+gear_monk|Gear Monk|M|brass|norm|metal:bronze|gear|yellow|robe:rust|gears|club|physical
+salamander|Pit Salamander|M|brass|norm|scale:red|lizard|yellow|leather:black|spikes,flames,tail|axe|fire
+sun_scarab|Sun Scarab|R|brass|norm|shell:gold|insect|white|mantle:gold|wings,halo|staff|fire
+bishop_of_moths|Bishop of Moths|X|crypt|tall|fur:cream|moth|orange|robe:red,mantle:gold|wings,candles,halo|staff|fire
+drowned_admiral|The Drowned Admiral|X|crypt|hulk|scale:teal|fish|cyan|plate:bronze,cape:teal|weeds,chains|axe|cold
+grave_mother|The Grave Mother|X|crypt|tall|flesh:pale|skull|green|robe:black,mantle:black,hood:black|bonewings,candles|scythe|poison
+white_mammoth|Old Winter|X|frost|hulk|fur:white|mammoth|cyan|furs:brown,plate:silver|crystals|hammer|cold
+glass_king|The Glass King|X|frost|tall|ice:ice|crystal|white|plate:silver,cape:white|crystals,halo|sword|cold
+wolf_queen|Queen of the Pack|X|frost|big|fur:grey|wolf|yellow|furs:white,plate:silver,cape:red|tail|spear|physical
+spore_king|The Spore King|X|elder|fat|flesh:cream|mushroom|yellow|robe:green,mantle:moss|shrooms,crown|staff|poison
+serpent_prophet|The Serpent Prophet|X|elder|tall|scale:green|cobra|gold|robe:gold,mantle:green|tail,halo|staff|poison
+thorn_regent|The Thorn Regent|X|elder|hulk|bark:brown|plant|red|plate:bronze|quills,leaves,crown|sword|poison
+many_eyed|The Many-Eyed|X|rift|fat|flesh:violet|eye|pink|robe:black|orbs,tentacles|none|physical
+star_eater|The Star Eater|X|rift|hulk|flesh:shadow|star|white|cape:violet|orbs,crystals,crown|scythe|cold
+last_librarian|The Last Librarian|X|rift|tall|flesh:ash|book|cyan|robe:violet,mantle:gold|pages,orbs|staff|physical
+iron_calf|The Iron Calf|X|brass|hulk|metal:iron|bull|orange|plate:gold,rags:red|pipes,flames,crown|axe|fire
+clock_tyrant|The Clock Tyrant|X|brass|big|metal:brass|gear|white|plate:gold,cape:red|gears,halo|sword|physical
+ash_phoenix|Mother of Cinders|X|brass|tall|flesh:slag|crow|orange|mantle:red,robe:rust|wings,flames,crown|staff|fire
+wolf|Grave Wolf|S|elder|thin|fur:grey|wolf|yellow|none|tail|none|physical
+imp|Cinder Imp|S|brass|tiny|flesh:slag|imp|orange|none|wings,tail|none|fire

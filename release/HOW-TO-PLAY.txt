@@ -1,0 +1,38 @@
+THE LAST CANDLE  -  Windows demo
+
+START
+  1. Unzip the whole folder. Do not run the game from inside the zip.
+  2. Double-click TheLastCandle.exe
+  Windows may say "Windows protected your PC", because the game is not signed.
+  Click "More info", then "Run anyway".
+
+NEEDS
+  Windows 10 or 11, 64-bit, and a graphics card made for games.
+
+FIRST STEPS
+  New game -> choose a hero -> talk to Elder Maren by the great candle (E).
+  The door to the dungeon is over the bridge, north.
+  The houses are open: walk in, upstairs (2nd and 3rd floor) and down to the basement.
+  In the first room below, a gate in the back wall leads home to the village.
+
+CONTROLS             Keyboard + mouse          Xbox controller
+  Move               WASD, or click            Left stick
+  Attack             Left click (hold=combo)   X (hold)
+  Heavy blow         Right click               Y
+  Leap               1                         B
+  Iron Shout         2                         D-pad down
+  Spells             Q  E  R                   LT  RT  RB
+  Dodge              Space                     A
+  Parry / shield     Shift (hold = shield)     LB
+  Flask              F                         D-pad up
+  Red / blue potion  3 / 4                     D-pad left / right
+  Talk, use          E                         B
+  Backpack           I                         View
+  Skills             K                         Menu, Skills
+  Map                M                         Press right stick
+  Scroll of Passage  T                         Press left stick
+  Pause, save        Esc  (F6 save, F9 load)   Menu
+  Zoom               Mouse wheel               Pause, Settings
+
+THIS IS A DEMO
+  The four coloured portals in the village are not open yet.

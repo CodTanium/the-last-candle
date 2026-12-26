@@ -1,0 +1,36 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace TypeO
+{
+    /// <summary>Candlepeak, the village on the mountain: camera that opens to the view, far shadows, the round window around the hero, one line of what to do.</summary>
+    public sealed class Village : MonoBehaviour
+    {
+        public static Village Current { get; private set; } public Light Sun; float _shadow; static readonly int Hero = Shader.PropertyToID("_NGHero"); UniversalRenderPipelineAsset _rp;
+        void Awake() { Current = this; _rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (_rp != null) { _shadow = _rp.shadowDistance; _rp.shadowDistance = 80f; } DynamicGI.UpdateEnvironment(); }
+        void OnDestroy() { if (Current == this) Current = null; if (_rp != null && _shadow > 0) _rp.shadowDistance = _shadow; Shader.SetGlobalVector(Hero, Vector4.zero); CameraRig.Scenic(0, 1, 0); }
+        void Start() { gameObject.AddComponent<Ambience>(); if (!Title.Open) Hud.Banner("Candlepeak"); }
+        /// <summary>What to do next, in this order: the first quest, a reward that waits here, the way down, something to do in the village, the door.</summary>
+        public string Objective => Next(out _);
+        /// <summary>Where the gold marker points (null = the player has to search).</summary>
+        public Vector3? Goal { get { Next(out var at); return at; } }
+        string Next(out Vector3? at)
+        {
+            at = Spot("crypt");
+            const string door = "The door to the Drowned Halls: over the bridge, north"; var log = QuestBook.Log; if (log == null) return door; if (log.CanStart("way_down")) { at = Spot("maren"); return "Speak with Elder Maren by the great candle"; }
+            foreach (var n in Npc.All) { var q = log.TurnInAt(n.Id); if (q != null) { at = n.transform.position; return $"Return to {n.DisplayName}: {q.Title}"; } }
+            if (log.Get("way_down") != TypeO.Core.QuestState.Done) return door;
+            foreach (var q in log.Active) foreach (var o in q.Objectives) if (!o.Complete && Here(o)) { at = Spot(o.Target.StartsWith("gate_") ? o.Target.Substring(5) : o.Target); return o.Need > 1 ? $"{o.Text} ({o.Have}/{o.Need})" : o.Text; }
+            return door;
+        }
+        /// <summary>The place of a person or a gate by its id; nothing for hidden things.</summary>
+        static Vector3? Spot(string id) { foreach (var n in Npc.All) if (n.Id == id) return n.transform.position; foreach (var g in WorldGate.All) if (g.Key == id) return g.transform.position; return null; }
+        static bool Here(TypeO.Core.Objective o) { if (o.Kind == TypeO.Core.ObjectiveKind.Reach) return o.Target == "village_chest" || o.Target.StartsWith("gate_"); if (o.Kind != TypeO.Core.ObjectiveKind.Talk) return false; foreach (var n in Npc.All) if (n.Id == o.Target) return true; return false; }
+        static readonly (Vector3 at, float r, float pitch, float dist, float fov)[] Views = { (new Vector3(29, 0, 29), 8f, 9f, 0.9f, 54f), (new Vector3(31, 0, 1), 14f, 31f, 1.05f, 40f), (new Vector3(17, 0, 36), 6f, 26f, 1f, 44f), (new Vector3(-10, 0, 33), 8f, 30f, 1f, 38f) };
+        void LateUpdate()
+        {
+            var pc = PlayerController.Instance; if (pc == null) return; var p = pc.transform.position; Shader.SetGlobalVector(Hero, new Vector4(p.x, p.y + 1.1f, p.z, 2.7f)); if (Title.Open) { CameraRig.Scenic(13f, 1.5f, 52f); return; } float pitch = 40f, dist = 1.05f, fov = 36f; foreach (var v in Views) { float k = Mathf.SmoothStep(0, 1, 1.6f - (p - v.at).WithY(0).magnitude / v.r); pitch = Mathf.Lerp(pitch, v.pitch, k); dist = Mathf.Lerp(dist, v.dist, k); fov = Mathf.Lerp(fov, v.fov, k); } if (House.Now != null) { pitch = 47f; dist = 0.92f; fov = 36f; } CameraRig.Scenic(pitch, dist, fov);
+        }
+    }
+}

@@ -1,0 +1,2 @@
+using UnityEngine; using System.Linq;
+public static class Mats { public static string Go(){ string o=""; foreach(var n in new[]{"villager_m","villager_f","archer","Warden"}){ var g=Resources.Load<GameObject>("Characters/"+n); o+=n+": "+string.Join(" ",g.GetComponentsInChildren<Renderer>().Select(r=>r.name+"["+string.Join(",",r.sharedMaterials.Select(m=>m==null?"null":m.name+":"+m.shader.name.Split('/').Last()+":"+(m.mainTexture!=null?m.mainTexture.name:"-")))+"]"))+"\n"; } return o; } }

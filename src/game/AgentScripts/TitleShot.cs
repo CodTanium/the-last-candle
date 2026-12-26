@@ -1,0 +1,2 @@
+using UnityEngine; using TypeO;
+public static class TitleShot { public static string Snap(){ System.IO.Directory.CreateDirectory("Temp/shots"); var t=Object.FindFirstObjectByType<Title>(); if(t!=null) typeof(Title).GetField("_pick",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(t,true); ScreenCapture.CaptureScreenshot("Temp/shots/title.png",1); return "title open "+Title.Open; } }
