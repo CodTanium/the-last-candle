@@ -25,6 +25,7 @@
 | Bodies of monsters and objects | `tools/blender`, then `AgentScripts/forge-import.sh`, `Editor/ForgeBuilder.cs`, `ObjectBuilder.cs` |
 | Combat, spells | `Runtime/HeroPower.cs`, `Strike.cs`, `WeaponMoves.cs`, `BossSigns.cs` |
 | Items and traders | `Resources/Data/items.json`, `merchants.json`, `Core/Items.cs` |
+| Old stone (temple, rocks, palms, stalls) | `tools/blender/ruins.py` makes the pieces, `Shaders/Carved.shader` the look, `Editor/OldStoneBuilder.cs` places them in the village, `Editor/OldHallsBuilder.cs` in the dungeon |
 | Village air | `Runtime/Ambience.cs`; hold it still for pictures with `Ambience.Set(hour, weather, true)` |
 | Globes and slots | `Runtime/Orb.cs`, `Socket.cs`; a new spell needs one line in `Socket.Looks` |
 | Controller | `Runtime/Pad.cs`; a new menu button must go through `Pad.Button/Hit` |

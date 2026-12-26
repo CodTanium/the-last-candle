@@ -14,7 +14,7 @@ namespace TypeO
         public enum Sky { Clear, Mist, Rain, Storm, Snow }
         public static Ambience Current { get; private set; }
         /// <summary>0..24. Kept while the hero is in the dungeon. A whole day lasts DayMinutes.</summary>
-        public static float Hour = 18.1f; public const float DayMinutes = 12f;
+        public static float Hour = 15.2f; public const float DayMinutes = 12f;
         public static Sky Now { get; private set; } = Sky.Clear;
         /// <summary>Tests and pictures: hour and weather stand still.</summary>
         public static bool Frozen;
@@ -22,16 +22,20 @@ namespace TypeO
         public float Night { get; private set; } public float Wet { get; private set; } public float Snow { get; private set; }
 
         static readonly int NNight = Shader.PropertyToID("_NGNight"), NWet = Shader.PropertyToID("_NGWet"), NRain = Shader.PropertyToID("_NGRain"), NSnow = Shader.PropertyToID("_NGSnow");
-        static float _left = 50f; static bool _first = true;
+        static float _left = 110f; static bool _first = true;
         struct Mood { public Color Sun, Sky, Side, Ground, Fog, Top, Mid, Rim, Disc, Cloud, Shade; public float Power; }
         Mood _day; Light _sun, _flash; Quaternion _sunAt; Material _sky; float _cover, _dull, _rain, _mist, _snowing, _bolt = 6f, _flashT = 9f, _thunder = -1f, _fogFar, _mirror; Transform _stuff;
         ParticleSystem _flies, _low, _drops; readonly List<(Flame f, float i)> _lamps = new List<(Flame, float)>(); readonly List<(Light l, float i)> _glow = new List<(Light, float)>(); readonly List<(Transform t, float y)> _bob = new List<(Transform, float)>();
 
         static Color C(float r, float g, float b) => new Color(r, g, b);
-        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.52f, 0.26f), Power = 1.9f, Sky = C(0.42f, 0.38f, 0.62f), Side = C(0.5f, 0.35f, 0.38f), Ground = C(0.22f, 0.17f, 0.17f), Fog = C(0.74f, 0.47f, 0.46f), Top = C(0.1f, 0.14f, 0.42f), Mid = C(0.66f, 0.36f, 0.52f), Rim = C(1f, 0.5f, 0.24f), Disc = C(1f, 0.6f, 0.3f), Cloud = C(1f, 0.66f, 0.55f), Shade = C(0.42f, 0.3f, 0.5f) };
-        static readonly Mood Dark = new Mood { Sun = C(0.5f, 0.66f, 1f), Power = 0.75f, Sky = C(0.15f, 0.2f, 0.42f), Side = C(0.13f, 0.14f, 0.3f), Ground = C(0.08f, 0.07f, 0.14f), Fog = C(0.07f, 0.09f, 0.2f), Top = C(0.008f, 0.014f, 0.06f), Mid = C(0.03f, 0.05f, 0.17f), Rim = C(0.17f, 0.1f, 0.34f), Disc = C(0.6f, 0.75f, 1f), Cloud = C(0.16f, 0.17f, 0.32f), Shade = C(0.05f, 0.05f, 0.13f) };
+        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.55f, 0.27f), Power = 2.5f, Sky = C(0.3f, 0.33f, 0.45f), Side = C(0.36f, 0.28f, 0.25f), Ground = C(0.18f, 0.14f, 0.11f), Fog = C(0.5f, 0.38f, 0.32f), Top = C(0.12f, 0.19f, 0.34f), Mid = C(0.5f, 0.4f, 0.4f), Rim = C(1f, 0.55f, 0.27f), Disc = C(1f, 0.64f, 0.34f), Cloud = C(0.95f, 0.68f, 0.52f), Shade = C(0.34f, 0.29f, 0.36f) };
+        static readonly Mood Dark = new Mood { Sun = C(0.56f, 0.7f, 0.95f), Power = 0.95f, Sky = C(0.13f, 0.18f, 0.29f), Side = C(0.11f, 0.13f, 0.18f), Ground = C(0.07f, 0.07f, 0.08f), Fog = C(0.06f, 0.09f, 0.13f), Top = C(0.008f, 0.016f, 0.04f), Mid = C(0.03f, 0.05f, 0.1f), Rim = C(0.09f, 0.12f, 0.18f), Disc = C(0.7f, 0.8f, 0.95f), Cloud = C(0.14f, 0.17f, 0.23f), Shade = C(0.04f, 0.05f, 0.08f) };
 
-        public static void Set(float hour, Sky sky, bool freeze) { Hour = hour; Now = sky; Frozen = freeze; if (Current != null) Current.Jump(); }
+        /// <summary>Is it night (by the clock)?</summary>
+        public static bool IsNight { get { float h = _to >= 0f ? _to : Hour; return h > 19.4f || h < 5.3f; } } static float _to = -1f;
+        /// <summary>The sky runs forward to this hour within a few seconds.</summary>
+        public static void Turn(float hour) => _to = hour;
+        public static void Set(float hour, Sky sky, bool freeze) { Hour = hour; _to = -1f; Now = sky; Frozen = freeze; if (Current != null) Current.Jump(); }
         void Jump() { _rain = Raining; _mist = Now == Sky.Mist ? 1f : 0f; _snowing = Now == Sky.Snow ? 1f : 0f; _dull = Dull; Wet = _rain; Snow = _snowing; }
         /// <summary>How hard it rains, 0..1.</summary>
         public static float Force => Current != null ? Mathf.Max(0.35f, Current._rain) : 1f;
@@ -64,7 +68,8 @@ namespace TypeO
         void Update()
         {
             var pc = PlayerController.Instance; if (pc == null || _sky == null) return; float dt = Time.deltaTime, amount = Settings.WeatherAmount;
-            if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); }
+            if (_to >= 0f) { float left = Mathf.Repeat(_to - Hour, 24f), step = Mathf.Max(3f, left * 1.1f) * dt; if (step >= left) { Hour = _to; _to = -1f; } else Hour = Mathf.Repeat(Hour + step, 24f); }
+            else if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); }
             _rain = Mathf.MoveTowards(_rain, Raining, dt / 7f); _mist = Mathf.MoveTowards(_mist, Now == Sky.Mist ? 1f : 0f, dt / 9f); _snowing = Mathf.MoveTowards(_snowing, Now == Sky.Snow ? 1f : 0f, dt / 7f); _dull = Mathf.MoveTowards(_dull, Dull, dt / 9f); Wet = Mathf.MoveTowards(Wet, _rain > 0.3f ? 1f : 0f, dt * (_rain > 0.3f ? 0.07f : 0.018f)); Snow = Mathf.MoveTowards(Snow, _snowing > 0.5f ? 1f : 0f, dt * (_snowing > 0.5f ? 0.045f : 0.03f));
 
             // the hour: how much night, how much sunset; the rest is day
@@ -72,13 +77,13 @@ namespace TypeO
             Color M(Color day, Color set, Color dark) => Color.Lerp(Color.Lerp(day, set, dusk), dark, Night); Color Gray(Color c, float k) { float v = c.r * 0.3f + c.g * 0.55f + c.b * 0.15f; return Color.Lerp(c, new Color(v * 0.88f, v * 0.95f, v * 1.08f, c.a), k); }
             bool moon = Night > 0.5f; _sun.transform.rotation = moon ? Quaternion.Euler(48f, 158f, 0f) : Quaternion.Slerp(_sunAt, Quaternion.Euler(15f, h > 12f ? 96f : 130f, 0f), dusk); _sun.color = moon ? Dark.Sun : Color.Lerp(_day.Sun, Dusk.Sun, dusk); _sun.intensity = (moon ? Dark.Power : Mathf.Lerp(_day.Power, Dusk.Power, dusk)) * Mathf.Clamp01(Mathf.Abs(Night - 0.5f) * 3f) * (1f - 0.72f * dull);
             float flash = Lightning(pc, dt, amount); var white = C(0.55f, 0.62f, 0.85f) * flash; float dim = 1f - 0.28f * dull; RenderSettings.ambientSkyColor = Gray(M(_day.Sky, Dusk.Sky, Dark.Sky), dull * 0.7f) * dim + white; RenderSettings.ambientEquatorColor = Gray(M(_day.Side, Dusk.Side, Dark.Side), dull * 0.7f) * dim + white * 0.7f; RenderSettings.ambientGroundColor = M(_day.Ground, Dusk.Ground, Dark.Ground) * dim;
-            var fog = Gray(M(_day.Fog, Dusk.Fog, Dark.Fog), dull * 0.8f) * (1f - 0.35f * dull) + white * 0.3f; RenderSettings.fogColor = fog; float thick = Mathf.Clamp01(_mist + _rain * 0.45f + _snowing * 0.5f) * Mathf.Min(1f, amount); float veil = _mist * Mathf.Min(1f, amount); RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(45f, 14f, thick), 9f, veil); RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(_fogFar, 95f, Mathf.Sqrt(thick)), 58f, veil); RenderSettings.reflectionIntensity = Mathf.Lerp(_mirror, 0.16f, Night) * (1f - 0.4f * dull);
+            var fog = Gray(M(_day.Fog, Dusk.Fog, Dark.Fog), dull * 0.8f) * (1f - 0.35f * dull) + white * 0.3f; RenderSettings.fogColor = fog; float thick = Mathf.Clamp01(_mist + _rain * 0.45f + _snowing * 0.5f) * Mathf.Min(1f, amount); float veil = _mist * Mathf.Min(1f, amount); RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(62f, 26f, thick), 20f, veil); RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(_fogFar, 115f, Mathf.Sqrt(thick)), 78f, veil); RenderSettings.reflectionIntensity = Mathf.Lerp(_mirror, 0.16f, Night) * (1f - 0.4f * dull);
             _sky.SetColor("_Top", Gray(M(_day.Top, Dusk.Top, Dark.Top), dull) * dim); _sky.SetColor("_Mid", Gray(M(_day.Mid, Dusk.Mid, Dark.Mid), dull) * dim); _sky.SetColor("_Rim", Color.Lerp(M(_day.Rim, Dusk.Rim, Dark.Rim), fog, dull)); _sky.SetColor("_Sun", M(_day.Disc, Dusk.Disc, Dark.Disc) * (1f - 0.85f * dull)); _sky.SetColor("_Cloud", Gray(M(_day.Cloud, Dusk.Cloud, Dark.Cloud), dull) * (1f - 0.4f * dull) + white); _sky.SetColor("_Shade", Gray(M(_day.Shade, Dusk.Shade, Dark.Shade), dull) * (1f - 0.45f * dull)); _sky.SetFloat("_Cover", Mathf.Lerp(_cover, 0.12f, dull));
 
             // neon also wakes under dark clouds
             float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Snow * Mathf.Min(1f, amount));
             foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.8f, 1.9f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
-            PostFx.Mood(Mathf.Lerp(0.35f, 0.62f, Night) - 0.05f * dull, Mathf.Lerp(14f, 20f, Night) - 16f * dull, Color.Lerp(new Color(1f, 0.985f, 0.96f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.55f, 1.05f, neon), neon);
+            PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(-10f, -4f, Night) - 8f * dull, Color.Lerp(new Color(1f, 0.985f, 0.96f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
             var p = pc.transform.position; Rate(_flies, p + Vector3.up * 1.4f, 26f * Night * (1f - _rain) * (1f - _snowing)); Rate(_low, p + Vector3.up * 0.5f, amount * (15f * _mist + 3f * Night + 2.5f * _rain)); Rate(_drops, p + Vector3.up * 0.06f, 1300f * _rain * amount);
         }
         static void Rate(ParticleSystem ps, Vector3 at, float rate) { ps.transform.position = at; var e = ps.emission; e.rateOverTime = rate; }
@@ -103,12 +108,9 @@ namespace TypeO
         void Neon()
         {
             Signs = Crystals = 0; var sh = Resources.Load<Shader>("Shaders/Neon"); if (sh == null || !sh.isSupported) return; if (_tube == null) _tube = new Material(sh) { hideFlags = HideFlags.DontSave };
-            // the great candle stands in a circle of runes
-            var a = new Pen(); a.Ring(4.35f, 72); a.Ring(4.6f, 72); a.Ring(7.35f, 96); var b = new Pen(); for (int i = 0; i < 12; i++) b.Rune(i, i * 30f, 5.95f, 0.62f); for (int i = 0; i < 24; i++) { float an = i * 15f + 7.5f; b.Line(Pen.On(an, 7.05f), Pen.On(an, 7.35f)); } Tube("Rune circle", a.Build(0.16f), Vector3.up * 0.05f, Quaternion.Euler(90f, 0f, 0f), Cyan, 0.1f); Tube("Runes", b.Build(0.13f), Vector3.up * 0.05f, Quaternion.Euler(90f, 0f, 0f), Pink, 0f); Glow(new Vector3(4.6f, 1f, 4.6f), Cyan, 5f, 8f); Glow(new Vector3(-4.6f, 1f, -4.6f), Pink, 5f, 8f);
-            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); Glow(g.transform.position + g.transform.forward * 3.4f + Vector3.up, c, 6f, 7f); var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
-            // crystals beside the paved roads, turn by turn cyan and pink
-            var made = new List<Vector3>(); int n = 0; foreach (var road in Roads) for (int i = 0; i + 1 < road.Length; i++) { var d = road[i + 1] - road[i]; var side = new Vector2(-d.y, d.x).normalized; for (float m = 2.5f; m < d.magnitude; m += 5.5f) { n++; var q = road[i] + d.normalized * m + side * (n % 2 == 0 ? 2.5f : -2.5f); var at = new Vector3(q.x, 0f, q.y); if (q.magnitude < 10f || !NavMesh.SamplePosition(at, out var hit, 0.4f, NavMesh.AllAreas) || made.Exists(o => (o - at).sqrMagnitude < 9f) || WorldGate.All.Exists(g => (g.transform.position - at).WithY(0).magnitude < 4.6f)) continue; made.Add(at); Crystal(at, n % 4 < 2 ? Cyan : n % 4 == 2 ? Pink : Violet, n); } }
-            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), s.c, 0f); t.localScale = Vector3.one * 0.62f; var ring = new Pen(); ring.Ring(1.3f, 48); var o = Tube("Sign ring", ring.Build(0.15f), at, t.rotation, s.rim, 0.24f); o.localScale = t.localScale; _bob.Add((t, at.y)); _bob.Add((o, at.y)); Glow(at + new Vector3(-0.5f, -0.9f, -0.5f), s.c, 6f, 6.5f); Signs++; }
+            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); c = Color.Lerp(c, C(0.8f, 0.6f, 0.4f), 0.35f) * 0.5f; Glow(g.transform.position + g.transform.forward * 3.4f + Vector3.up, c, 5f, 6f); var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
+            foreach (var f in _lamps) if (f.f.ShowFire) Crystals++;   // fire bowls took the place of the crystals
+            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), C(1f, 0.72f, 0.36f) * 0.6f, 0f); t.localScale = Vector3.one * 0.34f; _bob.Add((t, at.y)); Signs++; }
         }
 
         static (Pen pen, Color c, Color rim) Sign(string id)

@@ -36,11 +36,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Pave:
-        m_Texture: {fileID: 2800000, guid: 5bfc61d9d506a854f9601b946114ce5a, type: 3}
+        m_Texture: {fileID: 2800000, guid: df7c7a549cc9cfb409b7795df0d844ce, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _PaveN:
-        m_Texture: {fileID: 2800000, guid: 09da580d37ba7be488462c97963285a0, type: 3}
+        m_Texture: {fileID: 2800000, guid: a9700ca03bb520b499e7a668e8b32898, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Rock:

@@ -27,6 +27,8 @@ namespace TypeO
         {
             _run.AddCommandHandler<int>("gold", n => { var pc = PlayerController.Instance; if (pc == null) return; pc.Bag.Ashes = Mathf.Max(0, pc.Bag.Ashes + n); Hud.Toast(n > 0 ? $"+{n} gold" : $"{n} gold"); });
             _run.AddCommandHandler("drink", () => { var pc = PlayerController.Instance; if (pc == null) return; pc.Actor.Health.Heal(60f); Efk.Play("tktk/Light", pc.transform.position + Vector3.up, 0.5f); });
+            _run.AddCommandHandler<string>("remember", k => LootChest.Taken.Add(k)); _run.AddFunction<string, bool>("knows", k => LootChest.Taken.Contains(k));
+            _run.AddCommandHandler<string, int>("give", (id, n) => { var pc = PlayerController.Instance; var def = TypeO.Core.ItemDb.Get(id); if (pc == null || def == null) return; pc.Bag.Add(id, n); Hud.Toast($"You got {n} x {def.name}"); Sfx.Play("key", pc.transform.position, 1f, 1.2f); });
             _run.AddFunction("gold", () => PlayerController.Instance != null ? PlayerController.Instance.Bag.Ashes : 0);
         }
         public override async YarnTask RunLineAsync(LocalizedLine line, LineCancellationToken token) { _line = line.TextWithoutCharacterName.Text; Lines++; _next = false; while (!_next && !token.IsNextContentRequested) await YarnTask.Yield(); }

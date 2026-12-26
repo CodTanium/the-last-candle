@@ -138,6 +138,8 @@ namespace TypeO.Core
         public void Sort() { var all = Bag.Where(s => s != null).OrderBy(s => Array.IndexOf(Order, s.Def.type)).ThenByDescending(s => s.Def.rarity).ThenBy(s => s.Def.name).ToList(); Array.Clear(Bag, 0, Size); for (int i = 0; i < all.Count; i++) Bag[i] = all[i]; Changed?.Invoke(); }
         public void Swap(ItemStack[] a, int i, ItemStack[] b, int j) { (a[i], b[j]) = (b[j], a[i]); Touch(); }
 
+        /// <summary>The three scrolls of home town every hero gets once.</summary>
+        public bool HomeGift;
         public void Starter(string weapon = "rusted_sword", string spell = "skill_fireball")
         {
             void W(string slot, string id) { if (ItemDb.Get(id) is { } d) Worn[slot] = new ItemStack(d); } W("weapon", weapon); W("head", "pilgrim_hood"); W("chest", "pilgrim_robe"); W("legs", "pilgrim_sandals"); W("shield", "wooden_buckler"); W("skill1", spell);
@@ -145,11 +147,11 @@ namespace TypeO.Core
         }
 
         // ---- save lines
-        public IEnumerable<string> Lines() { yield return $"m|{Ashes}|{Banked}|{Forge}"; for (int i = 0; i < Size; i++) { if (Bag[i] != null) yield return $"b|{i}|{Bag[i].Key}"; if (Stash[i] != null) yield return $"s|{i}|{Stash[i].Key}"; } foreach (var kv in Worn) if (kv.Value != null) yield return $"w|{kv.Key}|{kv.Value.Key}"; }
+        public IEnumerable<string> Lines() { yield return $"m|{Ashes}|{Banked}|{Forge}|{(HomeGift ? 1 : 0)}"; for (int i = 0; i < Size; i++) { if (Bag[i] != null) yield return $"b|{i}|{Bag[i].Key}"; if (Stash[i] != null) yield return $"s|{i}|{Stash[i].Key}"; } foreach (var kv in Worn) if (kv.Value != null) yield return $"w|{kv.Key}|{kv.Value.Key}"; }
         public void Load(IEnumerable<string> lines)
         {
             Array.Clear(Bag, 0, Size); Array.Clear(Stash, 0, Size); foreach (var k in Slots) Worn[k] = null;
-            foreach (var l in lines) { var p = l.Split('|'); if (p[0] == "m") { Ashes = int.Parse(p[1]); Banked = int.Parse(p[2]); Forge = int.Parse(p[3]); } else if (p[0] == "w") { if (Worn.ContainsKey(p[1])) Worn[p[1]] = ItemStack.Parse(p[2]); } else if (p[0] == "b" || p[0] == "s") { int i = int.Parse(p[1]); if (i >= 0 && i < Size) (p[0] == "b" ? Bag : Stash)[i] = ItemStack.Parse(p[2]); } }
+            foreach (var l in lines) { var p = l.Split('|'); if (p[0] == "m") { Ashes = int.Parse(p[1]); Banked = int.Parse(p[2]); Forge = int.Parse(p[3]); HomeGift = p.Length > 4 && p[4] == "1"; } else if (p[0] == "w") { if (Worn.ContainsKey(p[1])) Worn[p[1]] = ItemStack.Parse(p[2]); } else if (p[0] == "b" || p[0] == "s") { int i = int.Parse(p[1]); if (i >= 0 && i < Size) (p[0] == "b" ? Bag : Stash)[i] = ItemStack.Parse(p[2]); } }
             Touch();
         }
     }

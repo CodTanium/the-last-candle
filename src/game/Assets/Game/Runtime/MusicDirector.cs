@@ -60,6 +60,7 @@ namespace TypeO
                 if (hunting >= 2 || (Hud.Boss != null && Hud.Boss.Actor.Alive && (Hud.Boss.transform.position - pc.transform.position).sqrMagnitude < 30f * 30f)) want = dungeon && Hud.Boss != null && Hud.Boss.Actor.Alive ? "music_boss" : "music_battle";
                 else if (dungeon && DungeonRun.Current != null && DungeonRun.Current.Room != null && DungeonRun.Current.Room.Title == "The Last Candle") want = "music_refuge";
                 else if (Village.Current != null) { want = "music_village"; amb = Weather.Current == Weather.Kind.Rain ? "amb_rain" : Weather.Current == Weather.Kind.Snow || pc.transform.position.magnitude > 27f ? "amb_wind" : "amb_forest"; }
+                else if (Fortress.Current != null) { want = "music_dungeon"; amb = "amb_wind"; }
                 else if (dungeon) want = "music_dungeon";
                 else if (WorldInfo.Layout != null)
                 {

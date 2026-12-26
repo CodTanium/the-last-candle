@@ -12,6 +12,8 @@ namespace TypeO
         Leg[] _legs; float _tall, _len; Transform _root; Vector3 _was; public static int Holds;
         /// <summary>A foot has just come down: where, and which one (0 left, 1 right). For dust, prints and sound.</summary>
         public System.Action<Vector3, int> Planted;
+        /// <summary>Below 1: the feet swing less far to the front and back (shorter steps with the same pose).</summary>
+        public float Short = 1f;
 
         public static void Add(CharacterVisual v, Transform root, float tall)
         {
@@ -29,7 +31,7 @@ namespace TypeO
             float dt = Time.deltaTime; if (dt <= 0f || _legs == null || _root == null) return; var pos = _root.position; var v = (pos - _was) / dt; _was = pos; v.y = 0f; float speed = v.magnitude; bool walks = speed > 0.25f && speed < 12f;
             for (int n = 0; n < _legs.Length; n++)
             {
-                var g = _legs[n]; if (g.Foot == null) continue; var p = g.Foot.position; float h = p.y - pos.y; if (walks) g.Low = Mathf.Min(g.Low + 0.03f * _tall * dt, h); float lift = h - g.Low; bool near = walks && g.Low < 1e6f && lift < (g.Down ? 0.05f : 0.03f) * _tall;
+                var g = _legs[n]; if (g.Foot == null) continue; var p = g.Foot.position; if (Short < 0.99f && walks) { var way = v / speed; p -= way * (Vector3.Dot(p - pos, way) * (1f - Short)); Reach(g, p); p = g.Foot.position; } float h = p.y - pos.y; if (walks) g.Low = Mathf.Min(g.Low + 0.03f * _tall * dt, h); float lift = h - g.Low; bool near = walks && g.Low < 1e6f && lift < (g.Down ? 0.05f : 0.03f) * _tall;
                 if (near && !g.Down) { g.Down = true; g.At = p + g.Off * Mathf.SmoothStep(0f, 1f, g.W); Holds++; Planted?.Invoke(p, n); } else if (!near) g.Down = false; if (g.Down) { var o = g.At - p; o.y = 0f; float max = 0.2f * _tall; if (o.magnitude > max) { g.Down = false; o = o.normalized * max; } g.Off = o; g.W = 1f; } else { g.W = Mathf.MoveTowards(g.W, 0f, dt * 7f); }
                 if (g.W > 0.001f) Reach(g, p + g.Off * Mathf.SmoothStep(0f, 1f, g.W));
             }

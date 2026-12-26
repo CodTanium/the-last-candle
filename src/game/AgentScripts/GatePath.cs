@@ -1,0 +1,3 @@
+using UnityEngine; using UnityEngine.AI; using UnityEditor.SceneManagement;
+/// <summary>The sealed gate cuts the way on purpose, so the crypt is measured from the inside of the gate, on both floor plans.</summary>
+public static class GatePath { public static string Go(){ string o=""; foreach(var s in new[]{"Dungeon2","Dungeon"}){ EditorSceneManager.OpenScene("Assets/Game/Generated/"+s+".unity"); foreach(var t in new[]{new Vector3(0,0,-12),new Vector3(0,0,9),new Vector3(-9,0,3),new Vector3(9.5f,0,3)}){ var p=new NavMeshPath(); NavMesh.SamplePosition(new Vector3(0,0,-25.5f),out var a,1,-1); NavMesh.SamplePosition(t,out var b,2,-1); NavMesh.CalculatePath(a.position,b.position,-1,p); o+=s+t+p.status+" "; } } return o; } }

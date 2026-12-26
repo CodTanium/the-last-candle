@@ -21,6 +21,13 @@ namespace TypeO
             foreach (var r in who.GetComponentsInChildren<Renderer>()) if (r is SkinnedMeshRenderer || r is MeshRenderer) { _was.Add((r.gameObject, r.gameObject.layer)); r.gameObject.layer = Studio; }
             _inst.Render(who, face); foreach (var (g, l) in _was) g.layer = l;
         }
+        /// <summary>The face of a giant (dragon, messenger).</summary>
+        public static void TickBig(Npc n)
+        {
+            if (_inst == null) _inst = new GameObject("HeroPortrait").AddComponent<HeroPortrait>(); _was.Clear(); foreach (var r in n.Big.GetComponentsInChildren<Renderer>()) if (r is SkinnedMeshRenderer || r is MeshRenderer) { _was.Add((r.gameObject, r.gameObject.layer)); r.gameObject.layer = Studio; }
+            _inst._big = n; _inst.Render(n.Big, true); _inst._big = null; foreach (var (g, l) in _was) g.layer = l;
+        }
+        Npc _big;
         const int Studio = 28; static readonly System.Collections.Generic.List<(GameObject, int)> _was = new System.Collections.Generic.List<(GameObject, int)>();
         /// <summary>The last rendered picture (null before the first Tick).</summary>
         public static Texture Picture => _inst != null ? _inst._rt : null;
@@ -44,6 +51,7 @@ namespace TypeO
             var target = hero.position + Vector3.up * (face ? 1.58f * hero.lossyScale.y : 1.0f); if (face) { var an = hero.GetComponentInChildren<Animator>(); var b = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null; if (b != null) target.y = b.position.y + 0.09f * b.lossyScale.y; }   // children are smaller if (face) fwd = Quaternion.Euler(0f, 16f, 0f) * fwd;
             transform.position = target + fwd * (face ? 1.5f : 3.7f) + Vector3.up * (face ? 0.05f : 0.25f);
             transform.rotation = Quaternion.LookRotation(target - transform.position);
+            _cam.farClipPlane = 6f; _light.range = 8f; _light.intensity = 5f; if (_big != null) { transform.position = hero.TransformPoint(_big.FaceFrom); target = hero.TransformPoint(_big.FaceAt); transform.rotation = Quaternion.LookRotation(target - transform.position); float far = (target - transform.position).magnitude; _cam.farClipPlane = far * 2f; _light.range = far * 2f; _light.intensity = 2.2f * far * far * 0.4f; }
             _light.enabled = true; _fill.enabled = true; _cam.Render(); _light.enabled = false; _fill.enabled = false;   // its light only shines for this one render
             Frames++;
             return _rt;

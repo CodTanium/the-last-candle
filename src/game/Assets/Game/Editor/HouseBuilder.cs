@@ -38,7 +38,7 @@ namespace TypeO.EditorTools
         static void House(int index)
         {
             var (hx, hz, yaw, seed, D) = Homes[index]; { var t = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MK + "Wall_Plaster_Straight.fbx")); t.transform.position = Vector3.zero; _kk = 2f / Measure(t).size.x; Object.DestroyImmediate(t); }
-            var h = new GameObject("House " + HouseNames[index]).transform; h.SetParent(_lv.transform); h.SetPositionAndRotation(new Vector3(hx, 0, hz), Quaternion.Euler(0, yaw, 0)); h.localScale = Vector3.one * HS; var house = h.gameObject.AddComponent<House>(); house.Title = HouseNames[index]; house.Size = new Vector2(HW, D); house.Foot = HF; house.Levels = new House.Level[4];
+            var h = new GameObject("House " + HouseNames[index]).transform; h.SetParent(_lv.transform); h.SetPositionAndRotation(new Vector3(hx, 0, hz), Quaternion.Euler(0, yaw, 0)); h.localScale = Vector3.one * HS; var house = h.gameObject.AddComponent<House>(); house.Title = HouseNames[index]; _homes.Add(house); house.Size = new Vector2(HW, D); house.Foot = HF; house.Levels = new House.Level[4];
             bool brick = seed % 3 == 1; float W = HW, dz = D / 2f; int doorAt = 1; const float doorX = -1f;
             _dry = true; var planks = Scenery("Boards", Photo("Planks037A", "Color"), Photo("Planks037A", "NormalGL"), new Color(1.25f, 0.98f, 0.74f), window: false); var beam = Scenery("Beams", Photo("Planks037A", "Color"), Photo("Planks037A", "NormalGL"), new Color(0.8f, 0.55f, 0.38f), window: false); var cellar = Scenery("Cellar stone", Photo("Bricks096", "Color"), Photo("Bricks096", "NormalGL"), new Color(0.62f, 0.58f, 0.55f), window: false); var cellarFloor = Scenery("Cellar floor", Photo("PavingStones138", "Color"), Photo("PavingStones138", "NormalGL"), new Color(0.6f, 0.56f, 0.52f), window: false); _dry = false;
             Renderer Put(Mesher m, string n, Material mat, Transform to) { var r = m.Save(_lv, $"House{index} {n}", mat); r.transform.SetParent(to, false); r.transform.localPosition = Vector3.zero; r.transform.localRotation = Quaternion.identity; r.transform.localScale = Vector3.one; return r; }
@@ -91,7 +91,7 @@ namespace TypeO.EditorTools
                     Box(i, new Vector3(StX - 0.05f, y + 1.2f, 0), new Vector3(0.1f, 2.4f, StB - StA), Vector3.up); Box(i, new Vector3(sx0, y + 1.2f, StA - 0.05f), new Vector3(sw, 2.4f, 0.1f), Vector3.up);
                 }
                 if (up) Put(st, "stairs " + k, planks, lv.In.transform); Put(ra, "rail " + k, beam, lv.In.transform);
-                Furnish(index, k, h, lv, y, dz);
+                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); walls[i].AddRange(_hung);
             }
             // roof, chimney, smoke
             float top = HF + 9f; foreach (var g in new[] { Kit($"Roof_RoundTiles_{HW:0}x{D}", h, new Vector3(0, top, 0), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, dz), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, -dz), 180), Kit(seed % 2 == 0 ? "Prop_Chimney" : "Prop_Chimney2", h, new Vector3(W * .5f - 1.1f, top - .3f, -D * .25f), 0) }) if (g != null) roof.AddRange(g.GetComponentsInChildren<Renderer>()); else Debug.LogWarning("[village] roof piece missing " + D);
@@ -127,15 +127,11 @@ namespace TypeO.EditorTools
             var warm = new Color(1f, 0.68f, 0.36f); var cloth = Color.HSVToRGB((index * 0.17f) % 1f, 0.45f, 1f); float back = -dz + 0.55f, left = -3.45f;
             if (k == 0)
             {
-                P("Table_Large", -1.9f, -0.4f, 0, 0.85f); P("Chair_1", -3.1f, -0.4f, 90, 1.05f, false); P("Chair_1", -0.6f, -0.9f, -90, 1.05f, false); P("Stool", -0.7f, 0.2f, 0, 0.5f, false); P("CandleStick_Triple", -1.9f, -0.4f, 0, 0.4f, false, 0.85f); P("Table_Plate", -1.6f, 0.1f, 0, 0.04f, false, 0.85f); P("Mug", -2.2f, 0.1f, 30, 0.16f, false, 0.85f); P("Bottle_1", -2.1f, -0.9f, 0, 0.32f, false, 0.85f);
-                P(index % 2 == 0 ? "Cabinet" : "Bookcase_2", -1.0f, back, 0, 1.9f); P("Barrel", 0.6f, back + 0.1f, 0, 0.95f); P("Shelf_Small_Bottles", -2.6f, back - 0.15f, 0, 0.4f, false, 1.5f);
-                switch (index) { case 0: P("Barrel_Holder", left + 0.2f, -2.6f, 90, 1.3f); P("Barrel_Apples", left, 2.0f, 0, 0.95f); break; case 1: P("Bag", left, 1.6f, 0, 0.6f, true, 0, cloth); P("Workbench_Drawers", left + 0.1f, -2.8f, 90, 0.95f); break; case 2: P("WeaponStand", left + 0.1f, -2.6f, 90, 1.5f); P("Shield_Wooden", -3.4f, back - 0.1f, 0, 0.8f, false, 1.2f); P("Dummy", left + 0.3f, 2.4f, 90, 1.7f); break; case 3: P("Cauldron", left + 0.2f, -2.8f, 0, 0.85f); P("FarmCrate_Apple", left, 1.6f, 90, 0.5f); P("Bag", left + 0.1f, 2.5f, 20, 0.6f); break; case 4: P("Workbench", left + 0.1f, -2.6f, 90, 1f); P("Peg_Rack", left - 0.2f, 1.8f, 90, 0.4f, false, 1.5f); break; case 5: P("Shelf_Arch", left, -2.7f, 90, 1.8f); P("Cauldron", left + 0.1f, 1.9f, 0, 0.8f); break; default: P("Anvil_Log", left + 0.3f, -2.6f, 0, 0.95f); P("Pickaxe_Bronze", left, 1.9f, 0, 0.9f, false); P("Crate_Metal", left, 2.6f, 0, 0.6f); break; }
-                L(-1.9f, -0.4f, 1.9f, warm, 9f, 10f); L(0.6f, 2.8f, 2.2f, warm, 5f, 8f); L(1.6f, -2.8f, 2.2f, warm, 5f, 8f);
+                switch (index) { case 0: P("Barrel_Apples", 1.9f, dz - 1.9f, 0, 0.95f); break; case 1: P("Bag", -2.6f, dz - 0.7f, 0, 0.6f, true, 0, cloth); break; case 2: P("Shield_Wooden", 1.2f, back, 0, 0.8f, false); P("Dummy", -2.8f, dz - 0.8f, 160, 1.7f); break; case 3: P("Bag", 2.2f, dz - 1.4f, 20, 0.6f); break; case 4: P("Workbench", -2.7f, dz - 0.6f, 180, 1f); break; case 5: P("Shelf_Arch", -2.7f, dz - 0.5f, 180, 1.8f); break; default: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("Crate_Metal", 2.3f, dz - 1.5f, 0, 0.6f); break; }
             }
             else if (k == 1)
             {
-                P("Bed_Twin1", -2.9f, back + 0.75f, 0, 1f, true, 0, cloth); P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Candle_1", -1.75f, back, 0, 0.2f, false, 0.62f); P("Bed_Twin2", -0.6f, back + 0.75f, 0, 1f, true, 0, cloth); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Cabinet", left + 0.05f, 1.8f, 90, 1.9f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f); P("Vase_2", 1.4f, back, 0, 0.6f); P("Bench", 0.9f, -0.4f, 90, 0.5f);
-                L(-1.75f, back + 0.4f, 1.4f, warm, 7f, 8.5f); L(-1f, 1.8f, 2.1f, warm, 6f, 8.5f);
+                P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f);
             }
             else if (k == 2)
             {
@@ -144,7 +140,7 @@ namespace TypeO.EditorTools
             }
             else
             {
-                P("Barrel_Holder", -2.6f, back + 0.35f, 0, 1.1f); P("Barrel", -0.8f, back + 0.1f, 0, 1f); P("Barrel", 0.1f, back + 0.2f, 40, 1f); P("Crate_Wooden", left + 0.15f, -1.4f, 10, 0.8f); P("Crate_Wooden", left + 0.1f, -0.4f, -8, 0.8f); P("Crate_Wooden", left + 0.1f, -0.9f, 4, 0.7f, false, 0.82f); P("Shelf_Arch", left, 1.6f, 90, 1.7f); P("Bag", -2.9f, dz - 0.7f, V(0, 90), 0.6f); P("Bag", -2.1f, dz - 0.6f, V(0, 90), 0.6f); P("Bucket_Metal", 0.6f, dz - 0.7f, 0, 0.4f); P("Rope_1", 1.4f, back, 0, 0.3f, false); P("Chain_Coil", 1.4f, back + 0.7f, 0, 0.2f, false); P("Lantern_Wall", -0.4f, dz - 0.3f, 180, 0.5f, false, 1.6f);
+                P("Barrel", -0.8f, back + 0.1f, 0, 1f); P("Barrel", 0.1f, back + 0.2f, 40, 1f); P("Crate_Wooden", left + 0.15f, -1.4f, 10, 0.8f); P("Crate_Wooden", left + 0.1f, -0.4f, -8, 0.8f); P("Crate_Wooden", left + 0.1f, -0.9f, 4, 0.7f, false, 0.82f); P("Shelf_Arch", left, 1.6f, 90, 1.7f); P("Bag", -2.9f, dz - 0.7f, V(0, 90), 0.6f); P("Bag", -2.1f, dz - 0.6f, V(0, 90), 0.6f); P("Chain_Coil", 1.4f, back + 0.7f, 0, 0.2f, false); P("Lantern_Wall", -0.4f, dz - 0.3f, 180, 0.5f, false, 1.6f);
                 if (index % 2 == 0) P("SmallBottles_1", -3.4f, 1.6f, 0, 0.25f, false, 1.75f); if (index % 2 == 0 || index == 3) { var w = h.TransformPoint(new Vector3(1.2f, y, dz - 0.9f)); Chest(w, yaw0 + 180, index == 6); var c = _lv.transform.GetChild(_lv.transform.childCount - 1); c.GetComponent<LootChest>().Key = "home_" + index; c.SetParent(lv.In.transform, true); }
                 L(-1.2f, back + 0.8f, 2f, warm, 5f, 8f); L(-0.6f, dz - 1.0f, 1.9f, warm, 4f, 7f); L(3.1f, -3.2f, 2f, new Color(1f, 0.55f, 0.28f), 3f, 6f);
             }

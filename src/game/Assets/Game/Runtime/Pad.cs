@@ -28,7 +28,7 @@ namespace TypeO
 
         // ------------------------------------------------------------------ game buttons
         static bool Down(System.Func<Gamepad, ButtonControl> b) => G != null && Active && !Block && b(G).wasPressedThisFrame;
-        public static bool Near { get { var pc = PlayerController.Instance; return pc != null && (Npc.All.Any(n => (n.transform.position - pc.transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near)); } }
+        public static bool Near { get { var pc = PlayerController.Instance; return pc != null && (Npc.All.Any(n => (n.transform.position - pc.transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near) || Altar.All.Any(s => s.Near) || LootDrop.Nearest(pc) != null); } }
         public static bool Use => Down(g => g.buttonEast);
         public static bool Leap => Use && !Near;
         public static bool Shout => Down(g => g.dpad.down);

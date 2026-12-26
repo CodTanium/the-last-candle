@@ -36,7 +36,7 @@ namespace TypeO
         {
             var d = new SaveData { Level = Progress.Level, Xp = Progress.Xp, SkillPoints = Progress.SkillPoints, Gold = 0,
                                    HealthFraction = Mathf.Max(0.1f, Actor.Health.Fraction), Map = map };
-            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
+            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); if (Session.Detour > 0) d.Pack.Add("r|" + Session.Detour); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
             foreach (var kv in Tree.Ranks) d.Tree[kv.Key] = kv.Value;
             if (QuestBook.Log != null) d.Quests = QuestBook.Log.Snapshot();
             return d;
@@ -97,7 +97,7 @@ namespace TypeO
             if (Input.Potion.WasPressedThisFrame() && !Pad.Block && Potions.TryDrink(Actor.Health)) { Visual?.Potion(); Fx.Ring(transform.position, 1.5f, new Color(0.9f, 0.1f, 0.1f, 0.6f)); Sfx.Play("potion", transform.position); }
             Runner.Speed = Actor.Stats[StatId.AttackSpeed];
 
-            if (!Actor.Alive) { ApplyMotion(Vector3.zero, dt); Input.ClearSim(); return; }
+            if (!Actor.Alive) { if (Visual != null) { Visual.Dead(true); Visual.SetTrail(false); Visual.Stepping(Vector3.zero); } ApplyMotion(Vector3.zero, dt); Input.ClearSim(); return; }
 
             bool cannotAct = Actor.Status.CannotAct || Actor.Health.Staggered;
             if (cannotAct && Runner.Busy) Runner.Interrupt();
@@ -121,6 +121,31 @@ namespace TypeO
         }
 
         // ---------------------------------------------------------------- commands
+        int _press; static bool _keys; LootDrop _pick; Npc _greet; Altar _offer;   // _press: what the held mouse button does (1 monster, 2 strike, 3 nothing more, 4 walk)
+        /// <summary>The mouse button went down: a thing on the floor, a person, a monster, a blow into the air or a walk.</summary>
+        int Press(Vector3 cursor, bool moving, bool stay)
+        {
+            var ray = Input.Ray(_cam); _pick = null; _greet = null; _offer = null;
+            if (!stay && LootDrop.Under(_cam, Input.Point.ReadValue<Vector2>()) is { } loot) { _pick = loot; if (!moving) SetMoveTarget(loot.Spot); return 3; }
+            if (Hud.PanelOpen) return 3;
+            if (EnemyUnderCursor(cursor) != null) return 1; if (GreatDragon.Current != null && GreatDragon.Current.Aimed(ray, transform.position)) return 2;   // E talks with the dragon, a click on its face strikes it
+            foreach (var s in Altar.All) if (!stay && !s.Full && !s.Portal.Lit && RayGap(ray, s.transform.position, 1.2f) < 0.6f) { _offer = s; if (!moving) SetMoveTarget(s.transform.position + (transform.position - s.transform.position).WithY(0f).normalized * 1.5f); return 3; }
+            foreach (var n in Npc.All) if (!stay && !(GreatDragon.Current != null && n == GreatDragon.Current.Voice) && (n.transform.position - transform.position).sqrMagnitude < 400f && RayGap(ray, n.transform.position, 1.9f) < 0.55f) { _greet = n; if (!moving) SetMoveTarget(n.transform.position + (transform.position - n.transform.position).WithY(0f).normalized * 1.7f); return 3; }
+            if (moving || stay || _keys) return 2;
+            var to = (cursor - transform.position).WithY(0f); if (to.magnitude < 1.3f) return 2;
+            foreach (var a in Actor.All) { if (a == null || !a.Alive || a.Team == Team.Player) continue; var d = (a.transform.position - transform.position).WithY(0f); if (d.magnitude - a.Radius < 4f && Vector3.Angle(d, to) < 100f) return 2; }   // in a fight the button strikes
+            return 4;
+        }
+        /// <summary>Walks to what was clicked: picks the thing up or speaks with the person.</summary>
+        void Reach()
+        {
+            if (_pick != null && (_pick.Spot - transform.position).WithY(0f).magnitude < 2.1f) { _pick.Take(); _pick = null; if (_attackTarget == null) _hasTarget = false; }
+            if (_offer != null && _offer.Near) { var s = _offer; _offer = null; _hasTarget = false; s.Offer(); } else if (_offer != null && !_hasTarget) _offer = null;
+            if (_greet != null && (_greet.transform.position - transform.position).WithY(0f).magnitude < 2.6f) { var n = _greet; _greet = null; _hasTarget = false; if (Npc.Talking == null) n.Talk(); }
+            if (!_hasTarget && Input.MoveVector.sqrMagnitude > 0.01f) _greet = null; if (Runner.Busy) _greet = null;
+        }
+        static float RayGap(Ray r, Vector3 foot, float tall) { float best = 99f; for (int i = 0; i < 6; i++) { var p = foot + Vector3.up * tall * i / 5f; best = Mathf.Min(best, Vector3.Cross(r.direction, p - r.origin).magnitude); } return best; }
+
         void ReadCommands()
         {
             Vector3 cursor = transform.position + _face * 3f;
@@ -138,12 +163,20 @@ namespace TypeO
             if (Input.SecondaryDown) TryAbility(Sunder, cursor);
 
             if (pad) { if (Input.PrimaryHeld && !Hud.PanelOpen) { _attackTarget = null; _hasTarget = false; TryAbility(Cleave, cursor); } }   // the pad strikes at once, also while walking
-            else if (Input.PrimaryHeld && Input.MoveVector.sqrMagnitude < 0.01f && (!Hud.PanelOpen || Input.SimPrimary))
+            else if (Input.SimPrimary) { if (Input.MoveVector.sqrMagnitude < 0.01f) { _attackTarget = NearPoint(cursor); _hasTarget = false; } }
+            else
             {
-                var enemy = EnemyUnderCursor(cursor);
-                if (enemy != null || Input.SimPrimary) { _attackTarget = enemy; _hasTarget = false; }
-                else if (Input.PrimaryDown || !Runner.Busy) { _attackTarget = null; if (hasCursor) SetMoveTarget(cursor); }
+                bool moving = Input.MoveVector.sqrMagnitude > 0.01f; if (moving) _keys = true; var kb = UnityEngine.InputSystem.Keyboard.current; bool stay = kb != null && kb.leftCtrlKey.isPressed;
+                if (Input.PrimaryDown) _press = BackpackUi.Covers(Input.Point.ReadValue<Vector2>()) || DaySwitch.Covers(Input.Point.ReadValue<Vector2>()) ? 3 : Press(cursor, moving, stay); else if (!Input.PrimaryHeld) _press = 0;
+                if (_press is 1 or 2 or 4 && !Hud.PanelOpen)
+                {
+                    var enemy = EnemyUnderCursor(cursor);
+                    if (enemy != null && !moving && !stay) { _attackTarget = enemy; _hasTarget = false; }   // walks up to it and strikes
+                    else if (_press != 4) { if (_attackTarget == null || moving || stay) { _attackTarget = null; _hasTarget = false; TryAbility(Cleave, enemy != null ? enemy.transform.position : cursor); } }
+                    else if (Input.PrimaryDown || !Runner.Busy) { _attackTarget = null; if (hasCursor) SetMoveTarget(cursor); }
+                }
             }
+            Reach();
             // attack-move: walk to the clicked enemy, swing when in reach (held button keeps swinging)
             if (_attackTarget != null)
             {
@@ -163,7 +196,18 @@ namespace TypeO
             else if (Input.SimPrimary) TryAbility(Cleave, cursor);
         }
 
+        /// <summary>The monster the mouse points at, by its whole body: head, chest or feet.</summary>
         Actor EnemyUnderCursor(Vector3 cursor)
+        {
+            var ray = Input.Ray(_cam); Actor best = null; float bestD = 0.4f;
+            foreach (var a in Actor.All)
+            {
+                if (a == null || !a.Alive || a.Team == Team.Player || (a.transform.position - transform.position).sqrMagnitude > 900f) continue;
+                float m = RayGap(ray, a.transform.position, a.TryGetComponent<CapsuleCollider>(out var c) ? c.height * a.transform.lossyScale.y : 1.8f) - a.Radius; if (m < bestD) { bestD = m; best = a; }
+            }
+            return best != null ? best : NearPoint(cursor);
+        }
+        static Actor NearPoint(Vector3 cursor)
         {
             Actor best = null; float bestD = 1.2f;
             foreach (var a in Actor.All)
@@ -410,7 +454,7 @@ namespace TypeO
         {
             if (Visual != null)
             {
-                if (_fx == null) { Visual.Pace = 1.5f; _fx = HeroFx.Add(this); }
+                if (_fx == null) { Visual.Pace = 1.12f; _fx = HeroFx.Add(this); }
                 var real = _cc.velocity - Actor.Knockback; real.y = 0f; if (Time.deltaTime > 0f) RealVelocity = Vector3.Lerp(RealVelocity, Vector3.ClampMagnitude(real, _vel.magnitude + 0.5f), 1f - Mathf.Exp(-35f * dt)); Visual.Stepping(RealVelocity);   // the way really covered: legs stop at a wall
                 var cur = Runner.Current;   // trail from the second half of the wind-up through the first part of recovery
                 Visual.SetTrail(cur != null && cur.Shape != AbilityShape.Self && (Runner.Phase == AttackPhase.Active || (Runner.Phase == AttackPhase.Windup && Runner.PhaseTime > cur.Windup * 0.5f) || (Runner.Phase == AttackPhase.Recovery && Runner.PhaseTime < 0.12f)));

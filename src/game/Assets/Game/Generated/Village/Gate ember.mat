@@ -30,7 +30,7 @@ Material:
     - _Open: 1
     - _Speed: 0.55
     m_Colors:
-    - _A: {r: 1.6, g: 0.35, b: 0.05, a: 1}
-    - _B: {r: 2.4, g: 1.1, b: 0.25, a: 1}
+    - _A: {r: 0.79443234, g: 0.2832007, b: 0.1548191, a: 0.62}
+    - _B: {r: 1.2692207, g: 0.73021966, b: 0.37256852, a: 0.62}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

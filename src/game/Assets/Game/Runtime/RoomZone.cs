@@ -14,7 +14,7 @@ namespace TypeO
         public bool Entered { get; private set; } public bool Woken { get; private set; } public EnemyBrain Guardian { get; private set; } public bool SealBroken { get; private set; }
         public readonly List<EnemyBrain> Alive = new List<EnemyBrain>();
         public static readonly List<RoomZone> All = new List<RoomZone>(); void OnEnable() => All.Add(this); void OnDisable() => All.Remove(this);
-        public bool Inside(Vector3 p, float grow = 0f) { var d = p - transform.position; return Mathf.Abs(d.x) < Size.x / 2 + grow && Mathf.Abs(d.z) < Size.y / 2 + grow; }
+        public bool Inside(Vector3 p, float grow = 0f) { var d = transform.InverseTransformPoint(p); return Mathf.Abs(d.x) < Size.x / 2 + grow && Mathf.Abs(d.z) < Size.y / 2 + grow; }
 
         void Update()
         {
@@ -33,7 +33,7 @@ namespace TypeO
             {
                 var at = k.At + (k.Count > 1 ? Quaternion.Euler(0f, i * 360f / k.Count + 20f, 0f) * Vector3.forward * k.Spread : Vector3.zero); if (NavMesh.SamplePosition(at, out var h, 3f, NavMesh.AllAreas)) at = h.position;
                 var walk = new List<Vector3>(); for (int j = 0; j < 4; j++) { var q = at + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(1.5f, 4.5f); if (NavMesh.SamplePosition(q, out var w, 1.5f, NavMesh.AllAreas)) walk.Add(w.position); }
-                var affix = !k.Elite && k.Id != "warden_of_ash" && Random.value < 0.05f + 0.03f * CryptRoom.Depth ? Elites.Roll(Actor.Rng, 1) : k.Elite ? Elites.Roll(Actor.Rng, k.Guardian ? 2 : 1) : new EliteAffix[0]; var e = Spawner.SpawnEnemy(k.Guardian ? k.Id : Realm.Who(k.Id, Mathf.RoundToInt(transform.position.x * 3f + transform.position.z * 7f) * 64 + Packs.IndexOf(k) * 4 + (k.Count > 3 ? i % 2 : 0) & 0xffffff), at, affix, walk.ToArray(), CryptRoom.Depth); e.Pack = this; e.Buried = ambush; Alive.Add(e); if (k.Guardian) Guardian = e;
+                var affix = !k.Elite && k.Id != "warden_of_ash" && Random.value < 0.05f + 0.03f * CryptRoom.Depth ? Elites.Roll(Actor.Rng, 1) : k.Elite ? Elites.Roll(Actor.Rng, k.Guardian ? 2 : 1) : new EliteAffix[0]; var e = Spawner.SpawnEnemy(k.Guardian || Fortress.Current != null ? k.Id : Realm.Who(k.Id, Mathf.RoundToInt(transform.position.x * 3f + transform.position.z * 7f) * 64 + Packs.IndexOf(k) * 4 + (k.Count > 3 ? i % 2 : 0) & 0xffffff), at, affix, walk.ToArray(), CryptRoom.Depth); e.Pack = this; e.Buried = ambush; Alive.Add(e); if (k.Guardian) Guardian = e;
             }
         }
         /// <summary>One monster saw the hero: its neighbours hear it.</summary>

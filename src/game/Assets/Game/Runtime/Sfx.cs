@@ -24,7 +24,7 @@ namespace TypeO
             for (int i = 0; i < _pool.Length; i++)
             {
                 var s = go.AddComponent<AudioSource>();
-                s.playOnAwake = false; s.spatialBlend = 0.35f; s.rolloffMode = AudioRolloffMode.Linear; s.maxDistance = 60f; s.dopplerLevel = 0f;
+                s.playOnAwake = false; s.spatialBlend = 0.35f; s.rolloffMode = AudioRolloffMode.Linear; s.maxDistance = 95f; s.dopplerLevel = 0f;
                 _pool[i] = s;
             }
         }

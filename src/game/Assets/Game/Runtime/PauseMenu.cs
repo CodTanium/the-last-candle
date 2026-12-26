@@ -34,20 +34,21 @@ namespace TypeO
         void OnGUI()
         {
             if (!_open) return;
-            GUI.depth = -8; if (_sizes) { SizePage(); return; } if (_friends) { FriendPage(); return; } var keep = Kit.Begin(0.6f, _settings ? new Rect(500, 110, 600, 680) : new Rect(570, 110, 460, 640)); if (_settings) Kit.Window(new Rect(500, 110, 600, 680), "Settings"); else Kit.Window(new Rect(570, 110, 460, 640), "Paused");
-            float yy = 200; bool Btn(string t) { var r = Kit.Button(new Rect(_settings ? 650 : 620, yy, _settings ? 300 : 360, _settings ? 48 : 46), t, true, true); yy += _settings ? 58 : 53; return r; }
+            GUI.depth = -8; if (_sizes) { SizePage(); return; } if (_friends) { FriendPage(); return; } var keep = Kit.Begin(0.6f, _settings ? new Rect(500, 110, 600, 680) : new Rect(570, 90, 460, 690)); if (_settings) Kit.Window(new Rect(500, 110, 600, 680), "Settings"); else Kit.Window(new Rect(570, 90, 460, 690), "Paused");
+            float yy = _settings ? 200 : 178; bool Btn(string t) { var r = Kit.Button(new Rect(_settings ? 650 : 620, yy, _settings ? 300 : 360, _settings ? 48 : 46), t, true, true); yy += _settings ? 58 : 53; return r; }
             if (!_settings)
             {
                 if (Btn("Resume")) Toggle();
                 if (Btn("Save (F6)")) Session.Save();
                 if (Btn("Load (F9)")) Session.Load();
                 if (Btn("Difficulty: " + Settings.HardNames[Settings.Hard])) { Settings.Hard = (Settings.Hard + 1) % 4; Settings.Apply(); Hud.Toast("New monsters follow the new difficulty"); }
+                if (Btn("Auto loot: " + (Settings.AutoLoot ? "On" : "Off"))) { Settings.AutoLoot = !Settings.AutoLoot; Settings.Apply(); Hud.Toast(Settings.AutoLoot ? "Things on the floor fly to you" : "Click a thing on the floor to pick it up"); }
                 if (Btn("Skills")) { Toggle(); Hud.Skills(); }
                 if (Btn("Settings")) { _settings = true; Pad.Page(); }
                 if (Btn(Together.On ? $"Play together ({Together.Others + 1})" : "Play together")) { _friends = true; Pad.Page(); }
                 if (Btn("Main menu")) { Toggle(); Title.Back(); }
                 if (Btn("Quit game")) Application.Quit();
-                UiText.Label(new Rect(580, 700, 440, 40), "Icons: Lorc, Delapouite, Felbrigg (game-icons.net, CC BY 3.0). Font: Cinzel (OFL)", Small); Kit.End(keep); return;
+                UiText.Label(new Rect(580, 712, 440, 40), "Icons: Lorc, Delapouite, Felbrigg (game-icons.net, CC BY 3.0). Font: Cinzel (OFL)", Small); Kit.End(keep); return;
             }
             bool changed = false; const float x = 550, vx = 800, vw = 240; bool Tog(ref bool v, string t) { UiText.Label(new Rect(x, yy + 7, 240, 26), t, Kit.Text); bool hit = Kit.Button(new Rect(vx, yy, vw, 34), v ? "On" : "Off", true, true); yy += 44; if (hit) v = !v; return hit; }
             void Slide(ref float v, string t, float a, float b) { UiText.Label(new Rect(x, yy + 7, 240, 26), t, Kit.Text); float n = Pad.Slider(new Rect(vx, yy + 12, vw, 16), v, a, b); if (!Mathf.Approximately(n, v)) { v = n; changed = true; } yy += 44; }

@@ -34,8 +34,8 @@ namespace TypeO.EditorTools
             var pillar = Stone("CryptPillar", "Bricks066", new Color(0.62f, 0.6f, 0.58f), 3f, 0.4f);
             var trim = Stone("CryptTrim", "Rock030", new Color(0.8f, 0.78f, 0.76f), 2.5f, 0.5f);
             var cloth = Lit("CryptBanner", new Color(0.22f, 0.025f, 0.02f), 0.1f); cloth.SetFloat("_Cull", 0f);
-            var glass = Glow("CryptGlass", GlassTexture(), new Color(0.8f, 1.15f, 1.9f, 1f), false);
-            var shaft = Glow("CryptShaft", ShaftTexture(), new Color(0.35f, 0.5f, 0.8f, 0.16f), true);
+            var glass = Glow("CryptGlass", GlassTexture(), new Color(1.9f, 1.15f, 0.5f, 1f), false);
+            var shaft = Glow("CryptShaft", ShaftTexture(), new Color(0.8f, 0.58f, 0.32f, 0.14f), true);
             var ring = Glow("CryptCircle", CircleTexture(), new Color(1f, 0.25f, 0.06f, 1f), true);
             var grime = Glow("CryptGrime", BlobTexture(), new Color(0.01f, 0.01f, 0.015f, 0.75f), true, false);
 
@@ -149,13 +149,13 @@ namespace TypeO.EditorTools
         static void Lighting(GameObject level)
         {
             var moon = new GameObject("Moon").AddComponent<Light>(); moon.transform.SetParent(level.transform);
-            moon.type = LightType.Directional; moon.color = new Color(0.5f, 0.66f, 1f); moon.intensity = 0.9f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
-            moon.transform.rotation = Quaternion.Euler(52f, 200f, 0f);   // falls in through the north windows
+            moon.type = LightType.Directional; moon.color = new Color(1f, 0.8f, 0.56f); moon.intensity = 0.9f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
+            moon.transform.rotation = Quaternion.Euler(40f, 68f, 0f);   // low sun over the broken west walls, as in the village above
             RenderSettings.sun = moon;
             RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.17f, 0.2f, 0.28f);
             RenderSettings.ambientEquatorColor = new Color(0.13f, 0.135f, 0.16f); RenderSettings.ambientGroundColor = new Color(0.09f, 0.07f, 0.06f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.012f, 0.016f, 0.024f);
-            RenderSettings.fogStartDistance = 16f; RenderSettings.fogEndDistance = 44f;
+            RenderSettings.fogStartDistance = 22f; RenderSettings.fogEndDistance = 62f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = 0f;
         }
 
@@ -264,6 +264,7 @@ namespace TypeO.EditorTools
         /// <summary>ambientCG photo stone: colour, normal, occlusion and a smoothness mask made from the roughness picture (wet look).</summary>
         static Material Stone(string name, string pack, Color tint, float metres, float wet)
         {
+            if (Shader.Find("NewGame/Carved") != null) return Carve(name, pack, tint, metres, wet);
             var files = Directory.GetFiles("Assets/ThirdParty/ambientcg-" + pack, "*.jpg", SearchOption.AllDirectories).Select(f => f.Replace('\\', '/')).ToArray();
             string F(string kind) => files.First(f => f.EndsWith("_" + kind + ".jpg"));
             var ti = (TextureImporter)AssetImporter.GetAtPath(F("NormalGL")); if (ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.anisoLevel = 8; ti.SaveAndReimport(); }
@@ -341,12 +342,12 @@ namespace TypeO.EditorTools
         // -------------------------------------------------------------------- mesh building (world-space UVs: 1 unit = 1 metre)
         sealed class Mesher
         {
-            readonly List<Vector3> _v = new List<Vector3>(), _n = new List<Vector3>(); readonly List<Vector2> _uv = new List<Vector2>(); readonly List<int> _t = new List<int>();
+            readonly List<Vector3> _v = new List<Vector3>(), _n = new List<Vector3>(); readonly List<Vector2> _uv = new List<Vector2>(); readonly List<int> _t = new List<int>(); readonly List<Color> _c = new List<Color>(); float _g = 0.5f;
 
             public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 hint)
             {
                 var n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-12f) return; if (Vector3.Dot(n, hint) < 0) { (b, c) = (c, b); n = -n; } n.Normalize();
-                foreach (var p in new[] { a, b, c }) { _t.Add(_v.Count); _v.Add(p); _n.Add(n); _uv.Add(UV(p, n)); }
+                foreach (var p in new[] { a, b, c }) { _t.Add(_v.Count); _v.Add(p); _n.Add(n); _uv.Add(UV(p, n)); _c.Add(new Color(0.5f, _g, 0f)); }
             }
             static Vector2 UV(Vector3 p, Vector3 n)
             {
@@ -356,7 +357,7 @@ namespace TypeO.EditorTools
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 hint) { Tri(a, b, c, hint); Tri(a, c, d, hint); }
             public void Raw(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
             {
-                int i = _v.Count; var n = Vector3.Cross(b - a, c - a).normalized; _v.AddRange(new[] { a, b, c, d }); _uv.AddRange(new[] { ua, ub, uc, ud }); for (int k = 0; k < 4; k++) _n.Add(n); _t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                int i = _v.Count; var n = Vector3.Cross(b - a, c - a).normalized; _v.AddRange(new[] { a, b, c, d }); _uv.AddRange(new[] { ua, ub, uc, ud }); for (int k = 0; k < 4; k++) { _n.Add(n); _c.Add(new Color(0.5f, _g, 0f)); } _t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
             }
             /// <summary>Square on the floor with its own 0..1 UVs (decals).</summary>
             public void Flat(Vector3 at, float size, float yaw)
@@ -365,7 +366,7 @@ namespace TypeO.EditorTools
             }
             public void Block(Vector3 c, Vector3 size, float bevel, Quaternion? rot = null)
             {
-                var q = rot ?? Quaternion.identity; var h = size / 2; float b = Mathf.Min(bevel, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.9f);
+                _g = Mathf.Max(size.x, size.z) > 1.7f ? 0.5f : Mathf.Lerp(0.2f, 0.8f, Mathf.Repeat(Mathf.Sin(c.x * 12.9898f + c.y * 37.7f + c.z * 78.233f) * 43758.5453f, 1f)); var q = rot ?? Quaternion.identity; var h = size / 2; float b = Mathf.Min(bevel, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.9f);
                 Vector3 P(int axis, int sx, int sy, int sz) => c + q * new Vector3(sx * (h.x - (axis == 0 ? 0 : b)), sy * (h.y - (axis == 1 ? 0 : b)), sz * (h.z - (axis == 2 ? 0 : b)));
                 foreach (var s in new[] { -1, 1 })
                 {
@@ -380,6 +381,7 @@ namespace TypeO.EditorTools
                         foreach (var u in new[] { -1, 1 }) Tri(P(0, s, r, u), P(1, s, r, u), P(2, s, r, u), q * new Vector3(s, r, u));
                     }
                 }
+                _g = 0.5f;
             }
             public void Prism(Vector3 foot, float r0, float r1, float h, int sides)
             {
@@ -411,6 +413,8 @@ namespace TypeO.EditorTools
             public Renderer Save(GameObject level, string name, Material mat, bool shadows = true)
             {
                 var m = new Mesh { name = name, indexFormat = _v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; m.SetVertices(_v); m.SetNormals(_n); m.SetUVs(0, _uv); m.SetTriangles(_t, 0); m.RecalculateBounds(); m.RecalculateTangents();
+                // carved stone: dark and mossy at the foot of a wall
+                if (mat.shader.name == "NewGame/Carved") { bool foot = !name.StartsWith("Wall t"); for (int i = 0; i < _v.Count; i++) if (_n[i].y < 0.5f) { float up = foot ? Mathf.Clamp01(_v[i].y / 0.9f) : 1f; _c[i] = new Color(Mathf.Lerp(0.2f, 0.5f, up), _c[i].g, Mathf.Lerp(0.75f, 0.2f, up)); } m.SetColors(_c); }
                 var go = new GameObject(name); go.transform.SetParent(level.transform);
                 var file = $"{Art}/Mesh{(MapB ? "2" : "")}_{name.Replace(' ', '_')}_{level.transform.childCount:000}.asset"; m = Overwrite(m, file);
                 go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
