@@ -18,12 +18,45 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 
 ## What is in it
 - **Candlepeak**, a mountain village with day, night and weather, and seven houses you can walk into, from the basement to the third floor.
+- **Cinderhold**, a fortress over lava behind one of four portals, with a sleeping dragon you can talk to.
+- **Weather you can stand in:** fog that lies on the ground and drifts, light in the air, rain and snow in four layers of depth.
 - **Five worlds** below it, by depth: crypt, frost, elder wood, rift and brass.
 - **More than 100 kinds of monsters and 20 bosses**, all with their own bodies.
 - **Five starting heroes**, spells, kill chains, 259 items, traders, an anvil and quests.
 - **Hard Run:** endless waves.
 - **Play together** on one network. You see each other; monsters and loot are not shared yet.
 - Keyboard and mouse, or an Xbox controller.
+
+## Pictures
+All pictures are taken in the game itself (`AgentScripts/Postcards.cs`).
+
+**Vharoth, the dragon of Cinderhold.** He sleeps rolled up in his cave, with his tail round the gold. Come too close and he wakes.
+
+<img src="docs/images/dragon-awake.jpg" width="100%" alt="The dragon Vharoth looks at the hero from his cave">
+
+| Asleep in the cave | The fortress Cinderhold |
+|---|---|
+| <img src="docs/images/dragon-asleep.jpg" alt="The sleeping dragon seen from the court"> | <img src="docs/images/fortress.jpg" alt="The bridge and the gate of the fortress over the lava"> |
+
+**The city, Candlepeak**
+
+| Day | Sunset |
+|---|---|
+| <img src="docs/images/city-day.jpg" alt="The square with the great candle by day"> | <img src="docs/images/city-dusk.jpg" alt="The square at sunset"> |
+| **Morning mist** | **Rain** |
+| <img src="docs/images/city-mist.jpg" alt="The square in thick morning mist"> | <img src="docs/images/city-rain.jpg" alt="The square in the rain"> |
+| **The bakery** | **The valley** |
+| <img src="docs/images/houses.jpg" alt="A house with flower boxes, a trade sign and barrels"> | <img src="docs/images/valley.jpg" alt="Mountains over a sea of clouds"> |
+
+**The four portals**
+
+| Noon | Moon |
+|---|---|
+| <img src="docs/images/portal-sun.jpg" alt="The Gate of Noon"> | <img src="docs/images/portal-moon.jpg" alt="The Gate of the Moon"> |
+| **Embers** | **Tides** |
+| <img src="docs/images/portal-forest.jpg" alt="The Gate of Embers"> | <img src="docs/images/portal-tide.jpg" alt="The Gate of Tides"> |
+
+**The 20 bosses**
 
 <img src="docs/images/bosses.jpg" width="100%" alt="The 20 bosses">
 

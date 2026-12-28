@@ -27,9 +27,9 @@ namespace TypeO
             var tilt = cut switch { Cut.Right => Quaternion.Euler(0, 0, -14), Cut.Left => Quaternion.Euler(0, 0, 166), Cut.Rising => Quaternion.Euler(0, 0, -48), Cut.Overhead => Quaternion.Euler(0, 0, -86), Cut.Thrust => Quaternion.Euler(0, 0, -80), _ => Quaternion.identity };
             for (int i = 0; i < (weight > 0.6f ? 3 : 2); i++)
             {
-                // main cut, a paler echo just behind it, and for heavy blows a wide outer ring of force
+                // main cut, a paler echo just behind it, and for heavy blows a third ring; none is wider than the real range
                 var go = new GameObject("slash"); go.transform.SetParent(who, false); go.transform.rotation = Quaternion.LookRotation(fwd) * tilt * Quaternion.Euler(0, 0, i * 5f); go.transform.position = who.position + Vector3.up * (1.15f + i * 0.06f) + fwd * (cut == Cut.Overhead ? 0.4f : 0.1f);
-                float s = range * (i == 0 ? 1f : i == 1 ? 0.86f : 1.14f) / Mathf.Max(0.01f, who.lossyScale.x); go.transform.localScale = new Vector3(cut == Cut.Thrust ? s * 0.35f : s, s, s);
+                float s = range * (i == 0 ? 1f : i == 1 ? 0.86f : 0.95f) / Mathf.Max(0.01f, who.lossyScale.x); go.transform.localScale = new Vector3(cut == Cut.Thrust ? s * 0.35f : s, s, s);
                 go.AddComponent<MeshFilter>().sharedMesh = Arc(deg); var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 go.AddComponent<FxDrive>().Set(r, life * (1f + i * 0.25f), c * (i == 0 ? 1.7f + 0.3f * weight : i == 1 ? 0.55f : 0.35f), Random.value * 30f, i * 0.02f);
             }

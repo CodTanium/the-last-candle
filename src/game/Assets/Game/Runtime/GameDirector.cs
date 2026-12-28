@@ -76,7 +76,7 @@ namespace TypeO
             if (kb.f8Key.wasPressedThisFrame) { Session.DungeonSeed = Random.Range(1, 100000); Session.Travel("Dungeon"); } }
             // boss arena zoom: wider view when the boss is close
             if (Hud.Boss != null && Hud.Boss.Actor.Alive && Player != null)
-                CameraRig.Focus(Vector3.Distance(Hud.Boss.transform.position, Player.transform.position) < 20f ? 1.65f : 1f);
+                CameraRig.Focus(Vector3.Distance(Hud.Boss.transform.position, Player.transform.position) < 24f ? 1.4f : 1f);
             else CameraRig.Focus(1f);
         }
     }

@@ -28,8 +28,8 @@ namespace TypeO
         [System.NonSerialized] public RoomZone Pack;
         float _wanderAt;
         public bool IsElite => Affixes != null && Affixes.Length > 0;
-        /// <summary>How far its blows reach; a boss is twice as big and reaches further.</summary>
-        float Range => Def.AttackRange * (IsBoss ? 1.6f : 1f);
+        /// <summary>How far its blows reach; a boss is a giant and reaches further.</summary>
+        float Range => Def.AttackRange * (IsBoss ? 2.2f : 1f);
         public bool IsBoss => Def != null && Def.Role == EnemyRole.Boss;
         public static event System.Action<EnemyBrain, int> BossPhaseChanged;
         public static event System.Action<EnemyBrain> Killed;
@@ -58,6 +58,7 @@ namespace TypeO
             Actor.XpValue = Def.Xp * 1.9f * (1f + 0.35f * (CryptRoom.Depth - 1)) * (IsElite ? 3f : 1f);
             Actor.Radius = Def.Role == EnemyRole.Boss ? 2.3f : Def.Role == EnemyRole.Brute ? 0.8f : 0.45f;
             if (IsElite) { var ec = EliteColor(Affixes[0]); Actor.SetTint(ec * 0.09f); var aura = new GameObject("aura").AddComponent<Light>(); aura.transform.SetParent(transform, false); aura.transform.localPosition = Vector3.up * 0.7f; aura.type = LightType.Point; aura.color = ec; aura.range = 4.5f; aura.intensity = 5f; aura.shadows = LightShadows.None; }
+            if (IsBoss) { var glow = new GameObject("boss light").AddComponent<Light>(); glow.transform.SetParent(transform, false); var side = Quaternion.Inverse(transform.rotation) * -CameraRig.Forward; glow.transform.localPosition = side * (Actor.Radius + 3.5f) + Vector3.up * 8f; glow.type = LightType.Point; glow.color = Color.Lerp(new Color(1f, 0.72f, 0.5f), BossGlow, 0.35f); glow.range = 16f; glow.intensity = 55f; glow.shadows = LightShadows.None; }   // so the giant is seen in a dark hall
             if (Small) { stats.Add(new StatMod(StatId.MaxHealth, 0f, -0.65f, "small")); stats.Add(new StatMod(StatId.Damage, -0.4f, 0f, "small")); transform.localScale = Vector3.one * 0.68f; Actor.Health.Revive(1f); }
             if (Has(EliteAffix.Shielded)) Actor.Guard = Ward; if (Buried) foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
             Actor.OnHit += OnHit;
@@ -292,12 +293,12 @@ namespace TypeO
         {
             float r = Random.value;
             if (BossPhase >= 2 && _summonCd <= 0f) { _attackKind = "summon"; _teleRadius = 0f; windup = 0.8f; _summonCd = 12f; return; }
-            if (BossPhase >= 3 && r < 0.3f) { _attackKind = "nova"; _telePos = transform.position; _teleRadius = 9f; _teleArc = 360f; windup = 1.4f; return; }
+            if (BossPhase >= 3 && r < 0.3f) { _attackKind = "nova"; _telePos = transform.position; _teleRadius = 11f; _teleArc = 360f; windup = 1.4f; return; }
             if (r > 0.88f || (BossPhase >= 2 && r > 0.8f)) { _attackKind = "sign"; _teleRadius = 0f; windup = 0.9f; return; }
             if (r > 0.74f) { _attackKind = "barrage"; _teleRadius = 0f; windup = 0.75f; return; }
             if (BossPhase >= 2 && r > 0.58f && _rainLeft <= 0) { _attackKind = "rain"; _teleRadius = 0f; windup = 0.8f; return; }
-            if (r < 0.42f) { _attackKind = "slam"; _telePos = tp; _teleRadius = 4.4f; _teleArc = 360f; windup = 1.0f / Actor.Stats[StatId.AttackSpeed]; return; }
-            _attackKind = "sweep"; _telePos = transform.position; _teleRadius = 8f; _teleArc = 160f;
+            if (r < 0.42f) { _attackKind = "slam"; _telePos = tp; _teleRadius = 5f; _teleArc = 360f; windup = 1.0f / Actor.Stats[StatId.AttackSpeed]; return; }
+            _attackKind = "sweep"; _telePos = transform.position; _teleRadius = 10f; _teleArc = 160f;
         }
 
         void Windup()

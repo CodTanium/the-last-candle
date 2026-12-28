@@ -116,7 +116,7 @@ namespace TypeO.EditorTools
         {
             _rng = new System.Random(21); _taken.Clear(); _vm.Clear(); Directory.CreateDirectory(VArt); AssetDatabase.StartAssetEditing(); AssetDatabase.StopAssetEditing(); var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var level = _lv = new GameObject("Level");
             _iron = Scenery("Iron", null, null, new Color(0.17f, 0.17f, 0.19f), smooth: 0.5f); _wood = Scenery("Wood", Photo("Planks037A", "Color"), Photo("Planks037A", "NormalGL"), new Color(0.95f, 0.78f, 0.6f)); var stone = Scenery("Hewn stone", Photo("Rock030", "Color"), Photo("Rock030", "NormalGL"), new Color(0.95f, 0.92f, 0.88f)); _trimM = stone;
-            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Things(); Growth(); Below(); People();
+            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Washing(); Things(); Growth(); Below(); People();
 
             new GameObject("PlayerStart").AddComponent<PlayerStart>().transform.position = new Vector3(-5.5f, 0, -8f);
             var v = new GameObject("Village").AddComponent<Village>(); v.Sun = RenderSettings.sun; new GameObject("GameDirector").AddComponent<GameDirector>();
@@ -191,7 +191,7 @@ namespace TypeO.EditorTools
             Old("plaza", Vector3.zero, 0, 1, 0);
             var wax = Scenery("Wax", null, null, new Color(0.74f, 0.63f, 0.47f), through: 0.5f, smooth: 0.45f); var c = new Mesher(); c.Prism(new Vector3(0, 1.6f, 0), 0.95f, 0.8f, 3.6f, 14); for (int i = 0; i < 16; i++) { float a = i * 22.5f + R(-6, 6), h = R(0.5f, 2.4f); var d = Quaternion.Euler(0, a, 0) * Vector3.forward; c.Prism(d * 0.82f + Vector3.up * (5.15f - h), 0.11f, 0.17f, h, 6); } c.Save(_lv, "The last candle", wax); var wick = new Mesher(); wick.Prism(new Vector3(0, 5.2f, 0), 0.06f, 0.05f, 0.4f, 6); wick.Save(_lv, "Wick", _iron);
             Point(_lv, "Candle flame", new Vector3(0, 5.9f, 0), new Color(1f, 0.7f, 0.32f), 14f, 17f, false, 1.5f); var cap = new GameObject("Candle body").AddComponent<CapsuleCollider>(); cap.transform.SetParent(_lv.transform); cap.radius = 3.3f; cap.height = 12f; Take(0, 0, 4.5f);
-            for (int i = 0; i < 8; i++) { float a = i * 45 + 22.5f; var d = Quaternion.Euler(0, a, 0) * Vector3.forward * 8.1f; if (i % 2 == 0) { Prp("Bench", d.x, d.z, a, 0.75f); continue; } Fire(d.x, d.z); }
+            for (int i = 0; i < 8; i++) { float a = i * 45 + 22.5f; var d = Quaternion.Euler(0, a, 0) * Vector3.forward * 8.1f; if (i % 4 == 1) Fire(d.x, d.z); else if (i % 2 == 0) Prp("Bench", d.x, d.z, a, 0.75f); }
         }
 
         static void Town()
@@ -209,10 +209,11 @@ namespace TypeO.EditorTools
             var dk = new Mesher(); var o = new Vector3(33.4f, 0.05f, 33.4f) * 0.93f; var q45 = Quaternion.Euler(0, 45, 0); for (int i = 0; i < 12; i++) dk.Block(o + q45 * new Vector3(R(-0.05f, 0.05f), 0.02f, i * 0.5f - 3.5f), new Vector3(6.2f, 0.1f, 0.46f), 0.03f, q45); foreach (var x in new[] { -2.6f, 0, 2.6f }) dk.Block(o + q45 * new Vector3(x, -2.2f, 1.4f), new Vector3(0.25f, 5f, 0.25f), 0.04f, q45 * Quaternion.Euler(18, 0, 0)); dk.Save(_lv, "Lookout", _wood); Prp("Bench", o.x - 2.4f, o.z + 1.2f, 45, 0.75f); foreach (var s in new[] { -1, 1 }) Prp(s < 0 ? "Banner_1" : "Banner_2", (o + q45 * new Vector3(3.4f * s, 0, -2.5f)).x, (o + q45 * new Vector3(3.4f * s, 0, -2.5f)).z, 45, 3.4f);
         }
         /// <summary>Own objects (Resources/Props, made in Blender) near a place: the first free spot in growing circles.</summary>
+        static int _litThings;   // only every third small thing really shines: many small lamps make a place flat and restless
         static bool Thing(string id, float x, float z, float reach, float? yaw = null, float size = 1f)
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Resources/Props/{id}.prefab"); if (pf == null) { Debug.LogWarning("[village] no " + id); return false; } var b = pf.GetComponentInChildren<Renderer>().bounds.size * size; float rad = Mathf.Max(b.x, b.z) * 0.5f;
-            for (int i = 0; i < 90; i++) { float a = i * 137.5f * Mathf.Deg2Rad, r = reach * Mathf.Sqrt(i / 90f), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (!Free(px, pz, rad + 0.25f)) continue; var g = (GameObject)PrefabUtility.InstantiatePrefab(pf, _lv.transform); g.transform.SetPositionAndRotation(new Vector3(px, 0, pz), Quaternion.Euler(0, yaw ?? Mathf.Atan2(-px, -pz) * Mathf.Rad2Deg + R(-25, 25), 0)); g.transform.localScale = Vector3.one * size; Take(px, pz, rad); return true; }
+            for (int i = 0; i < 90; i++) { float a = i * 137.5f * Mathf.Deg2Rad, r = reach * Mathf.Sqrt(i / 90f), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (!Free(px, pz, rad + 0.25f)) continue; var g = (GameObject)PrefabUtility.InstantiatePrefab(pf, _lv.transform); g.transform.SetPositionAndRotation(new Vector3(px, 0, pz), Quaternion.Euler(0, yaw ?? Mathf.Atan2(-px, -pz) * Mathf.Rad2Deg + R(-25, 25), 0)); g.transform.localScale = Vector3.one * size; Take(px, pz, rad); foreach (var l in g.GetComponentsInChildren<Light>()) { if (_litThings++ % 3 != 0) l.enabled = false; l.intensity *= 0.6f; if (l.TryGetComponent<Flame>(out var fl)) { fl.enabled = l.enabled; fl.Intensity *= 0.6f; } } return true; }
             Debug.LogWarning($"[village] no room for {id}"); return false;
         }
         static void Things()

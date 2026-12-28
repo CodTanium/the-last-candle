@@ -7,16 +7,16 @@ namespace TypeO.Core
     public static class WardenKit
     {
         public static AbilityDef Cleave() => new AbilityDef
-        { Id = "cleave", Name = "Cleave", Windup = 0.12f, Active = 0.08f, Recovery = 0.18f, Range = 2.4f, ArcDegrees = 150f,
+        { Id = "cleave", Name = "Cleave", Windup = 0.12f, Active = 0.08f, Recovery = 0.18f, Range = 1.8f, ArcDegrees = 150f,
           Damage = 18f, Force = 2.5f, Poise = 12f, Weight = 0.3f, Generate = 8f, Lunge = 0.35f, MoveLock = 0.8f };
 
         public static AbilityDef Sunder() => new AbilityDef
-        { Id = "sunder", Name = "Sunder", Windup = 0.32f, Active = 0.1f, Recovery = 0.38f, Range = 2.8f, ArcDegrees = 100f,
+        { Id = "sunder", Name = "Sunder", Windup = 0.32f, Active = 0.1f, Recovery = 0.38f, Range = 2.15f, ArcDegrees = 100f,
           Damage = 38f, Force = 9f, Poise = 45f, Weight = 1f, Cost = 30f, Vulnerable = 3f, Lunge = 0.6f };
 
         public static AbilityDef LeapStrike() => new AbilityDef
         { Id = "leap", Name = "Leap Strike", Shape = AbilityShape.Leap, Windup = 0.15f, Active = 0.35f, Recovery = 0.3f,
-          Range = 8f, Radius = 3f, ArcDegrees = 360f, Damage = 24f, Force = 7f, Poise = 30f, Weight = 0.8f, Cooldown = 8f, Stun = 0.6f };
+          Range = 6.5f, Radius = 2.2f, ArcDegrees = 360f, Damage = 24f, Force = 7f, Poise = 30f, Weight = 0.8f, Cooldown = 8f, Stun = 0.6f };
 
         public static AbilityDef IronShout() => new AbilityDef
         { Id = "shout", Name = "Iron Shout", Shape = AbilityShape.Self, Windup = 0.1f, Active = 0.05f, Recovery = 0.2f,

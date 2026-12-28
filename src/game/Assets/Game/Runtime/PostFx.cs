@@ -58,7 +58,7 @@ namespace TypeO
             var grain = p.Add<FilmGrain>(true); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(0.12f);
             var go = new GameObject("Global Volume"); go.transform.SetParent(transform, false);
             _vol = go.AddComponent<Volume>(); _vol.isGlobal = true; _vol.priority = 10f; _vol.sharedProfile = p;
-            _fog = RenderSettings.fogColor;
+            _fog = RenderSettings.fogColor; gameObject.AddComponent<Atmosphere>();
         }
 
         void Start() { _world = WorldInfo.Layout != null && FindAnyObjectByType<WorldInfo>() != null; }

@@ -40,11 +40,13 @@ namespace TypeO
         }
         public Strike.Cut Cut { get; set; } public string Special = "";
 
+        /// <summary>How far a plain blow reaches: the arm and the weapon as it is seen in the hand (a spear is held in the middle). Dagger 1.3 m, sword 1.7 to 2.1 m, spear 2.5 m.</summary>
+        public float Reach { get { var w = Bag.Weapon?.Def; string k = w?.@class ?? ""; float len = CharacterVisual.WeaponLength(k, w?.reach ?? 76f); return 0.72f + len * (k is "spear" or "lance" or "polearm" ? 0.68f : 1f); } }
         /// <summary>Turns the plain ability into this weapon's blow. The light attack becomes a five-hit chain: 3 and 5 are heavy.</summary>
         public void Arm(AbilityDef a)
         {
             if (a.Id is not ("cleave" or "sunder" or "leap")) return; var w = Bag.Weapon?.Def;
-            a.Damage *= Bag.WeaponMul * (1f + 0.015f * MasteryRank + Buff("dmg") + Buff("fire")); if (w != null) { a.Poise *= w.poise; a.Range *= Mathf.Clamp(Mathf.Lerp(1f, w.reach / 70f, 0.6f), 0.85f, 1.35f); }
+            a.Damage *= Bag.WeaponMul * (1f + 0.015f * MasteryRank + Buff("dmg") + Buff("fire")); if (w != null) { a.Poise *= w.poise; } if (a.Id != "leap") a.Range = Reach + (a.Id == "sunder" ? 0.35f : 0f);
             if (_riposteT > 0f) { _riposteT = 0f; a.Damage *= 2.5f; a.Poise *= 3f; a.Weight = 1f; FloatingText.Say(transform.position + Vector3.up * 2.6f, "RIPOSTE", new Color(1f, 0.85f, 0.4f)); }
             if (a.Id != "cleave") { Cut = Strike.Cut.Overhead; Combo = 0; return; }
             int step = Time.time < _comboUntil ? Combo % 5 + 1 : 1; if ((step == 3 || step == 5) && !Spend(9f)) step = 1; Combo = step;
@@ -52,9 +54,9 @@ namespace TypeO
             {
                 case 1: Cut = Strike.Cut.Right; break;
                 case 2: Cut = Strike.Cut.Left; a.Windup = 0.1f; break;
-                case 3: Cut = Strike.Cut.Overhead; a.Windup = 0.2f; a.Recovery = 0.26f; a.Damage *= 1.6f; a.ArcDegrees = 85f; a.Range += 0.5f; a.Weight = 0.75f; a.Force = 5f; a.Poise *= 2f; a.Lunge = 0.9f; break;
+                case 3: Cut = Strike.Cut.Overhead; a.Windup = 0.2f; a.Recovery = 0.26f; a.Damage *= 1.6f; a.ArcDegrees = 85f; a.Range += 0.15f; a.Weight = 0.75f; a.Force = 5f; a.Poise *= 2f; a.Lunge = 0.9f; break;
                 case 4: Cut = Strike.Cut.Rising; a.Windup = 0.11f; a.Damage *= 1.15f; a.ArcDegrees = 175f; a.Lunge = 0.5f; break;
-                case 5: Cut = Strike.Cut.Spin; a.Windup = 0.24f; a.Active = 0.14f; a.Recovery = 0.36f; a.Damage *= 2.1f; a.ArcDegrees = 360f; a.Range += 0.4f; a.Weight = 1f; a.Force = 8f; a.Poise *= 2.5f; a.Lunge = 0.2f; break;
+                case 5: Cut = Strike.Cut.Spin; a.Windup = 0.24f; a.Active = 0.14f; a.Recovery = 0.36f; a.Damage *= 2.1f; a.ArcDegrees = 360f; a.Range += 0.1f; a.Weight = 1f; a.Force = 8f; a.Poise *= 2.5f; a.Lunge = 0.2f; break;
             }
             Special = WeaponMoves.Shape(Class, step, a, this);
             _comboUntil = Time.time + (a.Windup + a.Active + a.Recovery) / Mathf.Max(0.3f, A.Stats[StatId.AttackSpeed]) + 0.55f;
@@ -66,9 +68,9 @@ namespace TypeO
         public void Show(AbilityDef a, Vector3 at, Vector3 fwd, float range, float arc, bool hit)
         {
             var c = Glowing; if (a.Id == "leap") { Strike.Ground(at, range * 0.75f, c); Strike.Slash(transform, fwd, range, 360f, Strike.Cut.Spin, c, 1f, 0.45f); FlashLight.At(at + Vector3.up, c, 13f, 9f, 0.3f); return; }
-            Strike.Slash(transform, fwd, range + 0.35f, arc, Cut, c, a.Weight);
-            if (a.Id == "sunder") { Strike.Slash(transform, fwd, range + 0.6f, 120f, Strike.Cut.Right, c, 1f, 0.4f); for (int i = 0; i < 3; i++) Strike.Ground(at + fwd * (1.4f + i * 1.1f), 1f - i * 0.2f, c); FlashLight.At(at + fwd * 1.5f + Vector3.up, c, 12f, 8f, 0.25f); }
-            else if (Combo == 3) Strike.Ground(at + fwd * range * 0.75f, 0.75f, c); else if (Combo == 5) { Strike.Shock(at + Vector3.up * 0.9f, range * 1.4f, new Color(c.r, c.g, c.b, 0.25f), 0.05f); Particles.Puff(at, 2f); }
+            Strike.Slash(transform, fwd, range, arc, Cut, c, a.Weight);   // drawn exactly as far as it hits
+            if (a.Id == "sunder") { Strike.Slash(transform, fwd, range, 100f, Strike.Cut.Right, c, 1f, 0.4f); for (int i = 0; i < 3; i++) Strike.Ground(at + fwd * range * (0.45f + i * 0.25f), 0.7f - i * 0.1f, c); FlashLight.At(at + fwd * 1.5f + Vector3.up, c, 12f, 8f, 0.25f); }
+            else if (Combo == 3) Strike.Ground(at + fwd * range * 0.75f, 0.75f, c); else if (Combo == 5) { Strike.Shock(at + Vector3.up * 0.9f, range, new Color(c.r, c.g, c.b, 0.25f), 0.05f); Particles.Puff(at, 2f); }
             if (a.Id == "cleave" && Special != "") WeaponMoves.Release(Special, a, this, A, at, fwd, range, c);
             CameraRig.Shake(a.Weight >= 0.7f ? 0.22f : 0.05f);
         }

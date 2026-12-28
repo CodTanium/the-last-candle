@@ -270,7 +270,7 @@ def seeds(f, v, q):
 def dress(f, v, q):
     """grows the scales: every outline is cut by its neighbours, the back edge lies over the next scale"""
     P, S, K, m = seeds(f, v, q); P = f.snap(P, 2); N = f.normal(P); D = flow(P, N); B = np.cross(N, D); n = len(P); e = eye_d(P); nd = nose_d(P)
-    hollow = (e < 1.30) & (f.at(P + N * .0) < 9) & (np.linalg.norm(np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], 1) - EYE['c'] - EYE['look'] * .5 * EYE['r'], axis=1) < 1.0 * EYE['r']); ghost = hollow | (nd < .47) | (inside(P) > .3) | (np.abs(P[:, 2] - lip(P[:, 1])) < .07) & (P[:, 1] < CORNER) | (P[:, 1] > 19.7) | (P[:, 2] < -.2)
+    hollow = (e < 1.30) & (f.at(P + N * .0) < 9) & (np.linalg.norm(np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], 1) - EYE['c'] - EYE['look'] * .5 * EYE['r'], axis=1) < 1.0 * EYE['r']); ghost = hollow | (nd < .47) | (inside(P) > .3) | (np.abs(P[:, 2] - lip(P[:, 1])) < .07) & (P[:, 1] < CORNER) | (P[:, 1] > YMAX) | (P[:, 2] < -.2)
     rnd = rng.random((n, 4)); free = K[:, 4] == 0; up = sm(.3, .9, N[:, 2]); K[free, 0] = (.15 + .05 * rnd[:, 0])[free]; K[free, 1] = (.20 + .25 * rnd[:, 1] * sm(1, 6, P[:, 1]))[free]; K[free, 2] = (.18 + .22 * sm(1.0, 7, P[:, 1]))[free]; K[free, 3] = 1.16 + .08 * rnd[free, 2]
     sc = scar(P); K[:, 0] *= 1 - .6 * sc; asp = K[:, 3]; NB = 16; th = np.arange(64) * TAU / 64; Rr = np.empty((n, 64))
     for a in range(0, n, 400):
@@ -494,7 +494,7 @@ def shoot(tag, name=None):
     sc = C.scene; p, t, lens, res = CAMS[tag]; t = t if t is not None else tuple(EYE['c']); co = sc.camera; co.data.lens = lens; co.location = p; co.rotation_euler = (V(t) - V(p)).to_track_quat('-Z', 'Y').to_euler(); k = .8 if DRAFT else 1; sc.render.resolution_x, sc.render.resolution_y = int(res[0] * k), int(res[1] * k); os.makedirs(PICS, exist_ok=True); sc.render.filepath = os.path.join(PICS, f'{name or tag}.png'); bpy.ops.render.render(write_still=True); say('picture', name or tag)
 
 # ------------------------------------------------------------------ the game model: light mesh, UV, bake, bones, FBX
-BASE_TRIS = 44000
+BASE_TRIS = 44000; NAME = 'dragon_head'; YMAX = 19.7   # dragon_body.py sets its own
 def active(o, more=()):
     bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in more]; o.select_set(True); C.view_layer.objects.active = o
 def low_skin(v, q):
@@ -528,9 +528,9 @@ def bake(high, low, size):
     for k, i, d in (('col', 2, False), ('rough', 0, True), ('metal', 0, True)): [l.remove(x) for x in list(e.inputs[0].links)]; l.new(n[m[k]].outputs[i], e.inputs[0]); run('EMIT', k, d, 4)
     l.new(b.outputs[0], out.inputs[0]); arr = lambda k: (a := np.empty(size * size * 4, F32), res[k].pixels.foreach_get(a))[0].reshape(-1, 4); c = arr('col'); ok = (c[:, :3].max(1) > .012).reshape(size, size); sq = lambda a: fill(a.reshape(size, size, -1), ok); c[:, :3] = sq(c[:, :3].copy()).reshape(-1, 3); ao = sq(arr('ao')[:, :1].copy()).reshape(-1); lin = .55 + .45 * ao; c[:, :3] *= lin[:, None] ** (1 / 2.2) if False else lin[:, None]
     def save(name, px, data, alpha):
-        im = bpy.data.images.new('dragon_head_' + name, size, size, alpha=alpha); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'
+        im = bpy.data.images.new(NAME + '_' + name, size, size, alpha=alpha); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'
         if alpha: im.alpha_mode = 'CHANNEL_PACKED'
-        im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, f'dragon_head_{name}.png'); im.file_format = 'PNG'; im.save(); return im
+        im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, f'{NAME}_{name}.png'); im.file_format = 'PNG'; im.save(); return im
     C_ = save('Color', c, False, False); del c; r = sq(arr('rough')[:, :1].copy()).reshape(-1); mt = arr('metal')[:, 0].copy(); M_ = save('Mask', np.stack([mt, ao, np.zeros_like(ao), 1 - np.clip(r, 0, 1)], 1), True, True); del r, mt, ao; nn_ = arr('Normal'); nn_[~ok.ravel(), :3] = (.5, .5, 1); N_ = save('Normal', nn_, True, False); [bpy.data.images.remove(x) for x in res.values()]
     low.data.vertices.foreach_set('co', np.concatenate(LO.v).ravel()); low.data.update()
     # dress the game model with its pictures, the way Unity will show it

@@ -49,7 +49,7 @@ namespace TypeO
             {
                 var hand = v.Animator.GetBoneTransform(HumanBodyBones.RightHand);
                 if (hand != null) v.Trail = Grip(v.Animator, hand, Instantiate(weapon), 1.1f);
-                Armour(v.Animator, id);
+                if (info == null || !info.OwnArmour) Armour(v.Animator, id);
             }
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;   // layer 2: also lit by the character-only light (PostFx)
             FootLock.Add(v, body.parent != null ? body.parent : body, target); return v;
@@ -189,12 +189,12 @@ namespace TypeO
             if (_walk < 0f) { Speed(v); return; }
             float real = v; v /= Pace; float blend, rate; if (v < 0.12f) { blend = 0f; rate = 1f; } else if (v <= _walk) { blend = _walkAt; rate = v / _walk; } else if (v < _run) { float m = (v - _walk) / (_run - _walk); if (_steps != null) for (int k = 1; k < _steps.Length; k++) if (v <= _steps[k]) { m = (k - 1 + (v - _steps[k - 1]) / (_steps[k] - _steps[k - 1])) / (_steps.Length - 1); break; } blend = Mathf.Lerp(_walkAt, _runAt, m); rate = 1f; } else { blend = _runAt; rate = v / _run; }
             rate = Mathf.Clamp(rate * Pace, 0.45f, 5f); float shorter = 1f;
-            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = Mathf.Max(Mathf.Lerp(1.05f, Quick, Mathf.InverseLerp(2.6f, 6f, real)), real / _run); shorter = Mathf.Clamp(real / (_run * rate), 0.45f, 1f); }   // the hero runs with the pure run clip: quick steps, each a little shorter
-            if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
+            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = real < 6f ? Mathf.Lerp(0.8f, Quick, Mathf.InverseLerp(2.6f, 6f, real)) : Quick * Mathf.Min(1.35f, real / 6f); shorter = Mathf.Clamp(real / (6.5f * rate), 0.5f, 1f); }   // the hero runs with his own run clip (Animation/HeroRun): full steps at the pace of a runner
+            if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (Pace <= 1f && v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
             Legs(real); Animator.SetFloat(SpeedId, blend, Pace > 1f ? 0.035f : 0.06f, Time.deltaTime); _rate = Mathf.MoveTowards(_rate, rate, 14f * Time.deltaTime); Animator.SetFloat(MoveRateId, _rate);
         }
-        /// <summary>Above 1: shorter and quicker steps at the same speed over the ground (the hero), so running looks like running and not like gliding.</summary>
-        public float Pace = 1f; public static float Quick = 1.42f; FootLock _feet;
+        /// <summary>Above 1 = the hero: from a jog upwards he uses the run clip only; Quick = its pace at 6 m/s.</summary>
+        public float Pace = 1f; public static float Quick = 0.96f; FootLock _feet;
         /// <summary>The legs keep running while the arms strike, cast or drink: a second layer that only moves the legs (AgentScripts/Kit.cs Legs).</summary>
         void Legs(float v)
         {
@@ -239,13 +239,15 @@ namespace TypeO
             if (_pin != null) { var d = transform.InverseTransformPoint(_pin.position) - _pinRest; d.y = 0f; _pin.position -= transform.TransformVector(d); }
             if (_spin <= 0f) return; if ((_spinWait -= Time.deltaTime) > 0f) return; _spin -= Time.deltaTime; float k = 1f - Mathf.Clamp01(_spin / _spinTime); transform.localRotation = _spin <= 0f ? _rest : _rest * Quaternion.Euler(0f, -360f * Mathf.SmoothStep(0f, 1f, k), 0f); }
 
+        /// <summary>How long the weapon in the hand is, in metres (length and item reach): the picture and the real range of the blow both use it.</summary>
+        public static float WeaponLength(string kind, float reach) => (kind switch { "dagger" or "claw" => 0.62f, "spear" or "lance" or "polearm" => 2.1f, "axe" => 1.15f, "" or null => 0.1f, _ => 1.1f }) * Mathf.Clamp(reach / 76f, 0.85f, 1.25f);
         /// <summary>The weapon in the hand follows the backpack: sword, axe, club, dagger or spear, glowing with its element.</summary>
         public void Wield(string kind, Color glow, int rarity, float reach)
         {
             if (Animator == null || !Animator.isHuman) return; var hand = Animator.GetBoneTransform(HumanBodyBones.RightHand); if (hand == null) return;
             if (Trail != null) { var old = Trail.transform; while (old.parent != hand && old.parent != null) old = old.parent; Destroy(old.gameObject); Trail = null; } if (kind == null) return;
             var pf = Resources.Load<GameObject>("Characters/W_" + kind); if (pf == null) pf = Resources.Load<GameObject>("Characters/Warden_Weapon"); if (pf == null) return;
-            var pose = hand.rotation; float len = kind switch { "dagger" => 0.62f, "spear" => 2.1f, "axe" => 1.15f, "club" => 1.1f, _ => 1.1f } * Mathf.Clamp(reach / 76f, 0.85f, 1.25f); var go = Instantiate(pf); Trail = Grip(Animator, hand, go, len); if (Trail != null) { var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.Lerp(glow, Color.white, 0.4f), 0f), new GradientColorKey(glow, 1f) }, new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0f, 1f) }); Trail.colorGradient = g; }
+            var pose = hand.rotation; float len = WeaponLength(kind, reach); var go = Instantiate(pf); Trail = Grip(Animator, hand, go, len); if (Trail != null) { var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.Lerp(glow, Color.white, 0.4f), 0f), new GradientColorKey(glow, 1f) }, new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0f, 1f) }); Trail.colorGradient = g; }
             var b = new MaterialPropertyBlock(); foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask |= 2u; r.GetPropertyBlock(b); b.SetColor("_EmissionColor", glow * (rarity >= 2 ? 0.12f + 0.12f * rarity : 0f)); r.SetPropertyBlock(b); }
             if (rarity >= 3 && Trail != null) { var l = Trail.gameObject.AddComponent<Light>(); l.type = LightType.Point; l.color = glow; l.range = 2.5f; l.intensity = 1.5f * rarity; }
         }

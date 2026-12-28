@@ -184,7 +184,7 @@ namespace TypeO
                 else
                 {
                     var to = _attackTarget.transform.position - transform.position; to.y = 0f;
-                    if (to.magnitude <= Cleave.Range * 0.88f + _attackTarget.Radius - 0.2f)
+                    if (to.magnitude <= Power.Reach * 0.9f + _attackTarget.Radius)
                     {
                         _hasTarget = false;
                         if (Input.PrimaryHeld || Input.PrimaryDown) TryAbility(Cleave, _attackTarget.transform.position);

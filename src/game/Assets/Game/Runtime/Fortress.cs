@@ -21,8 +21,8 @@ namespace TypeO
         /// <summary>Far view on the bridge, normal in the courts, and low and wide before the dragon, so the face fills the picture.</summary>
         void LateUpdate()
         {
-            var pc = PlayerController.Instance; if (pc == null) return; var p = pc.transform.position; Shader.SetGlobalVector(Hero, new Vector4(p.x, p.y + 1.1f, p.z, 2.7f)); float d = Dragon != null ? (p - Dragon.position).WithY(0).magnitude : 99f; float want = Mathf.InverseLerp(27f, 14f, d); _k = Mathf.MoveTowards(_k, want, Time.deltaTime * 0.7f); float k = Mathf.SmoothStep(0, 1, _k);
-            CameraRig.Scenic(Mathf.Lerp(43f, 17f, k), Mathf.Lerp(1.9f, 1.35f, k), Mathf.Lerp(26f, 44f, k));
+            var pc = PlayerController.Instance; if (pc == null) return; var p = pc.transform.position; Shader.SetGlobalVector(Hero, new Vector4(p.x, p.y + 1.1f, p.z, 2.7f)); float d = Dragon != null ? (p - Dragon.position).WithY(0).magnitude : 99f; float want = Mathf.InverseLerp(33f, 18f, d); _k = Mathf.MoveTowards(_k, want, Time.deltaTime * 0.7f); float k = Mathf.SmoothStep(0, 1, _k);
+            CameraRig.Scenic(Mathf.Lerp(43f, 10f, k), Mathf.Lerp(1.9f, 1.22f, k), Mathf.Lerp(26f, 48f, k));
         }
     }
 }

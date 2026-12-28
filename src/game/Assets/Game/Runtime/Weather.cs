@@ -90,8 +90,8 @@ namespace TypeO
             _wEmbers = Mathf.MoveTowards(_wEmbers, Current == Kind.Embers ? 1f : 0f, k);
             bool far = Ambience.Current != null; if (far != _far) { _far = far; var m = _rain.main; m.startSize = far ? new ParticleSystem.MinMaxCurve(0.05f, 0.1f) : new ParticleSystem.MinMaxCurve(0.024f, 0.056f); m.startColor = new Color(0.7f, 0.8f, 1f, far ? 0.75f : 0.35f); var s = _snow.main; s.startSize = far ? new ParticleSystem.MinMaxCurve(0.08f, 0.2f) : new ParticleSystem.MinMaxCurve(0.054f, 0.126f); }   // the village camera stands further away
             bool roof = House.Now != null; if (roof) { _rain.Clear(); _snow.Clear(); }
-            Place(_rain, p, far ? 11f : 16f, (far ? 3200f * Ambience.Force : 900f) * _wRain * (roof ? 0f : 1f) * Settings.WeatherAmount);
-            Place(_snow, p, 12f, 350f * _wSnow * (roof ? 0f : 1f) * Settings.WeatherAmount);
+            Place(_rain, p, far ? 11f : 16f, (far ? 1500f * Ambience.Force : 900f) * _wRain * (roof ? 0f : 1f) * Settings.WeatherAmount);
+            Place(_snow, p, 12f, 220f * _wSnow * (roof ? 0f : 1f) * Settings.WeatherAmount);
             Place(_embers, p, 0.5f, 60f * _wEmbers * Settings.WeatherAmount);
             LiveParticles = _rain.particleCount + _snow.particleCount + _embers.particleCount;
         }

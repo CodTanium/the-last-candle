@@ -8,7 +8,7 @@ namespace TypeO
     public static class Spawner
     {
         /// <summary>Bosses tower over the hero: twice the size of their model height.</summary>
-        public const float BossSize = 2f;
+        public const float BossSize = 4f;
         static Material _actorMat;
         static Material ActorMat
         {

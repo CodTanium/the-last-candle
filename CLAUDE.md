@@ -23,10 +23,17 @@
 | Worlds by depth | `Runtime/Realm.cs`, `RealmDresser.cs` |
 | Monsters | `Core/Content.cs` (first ones), `Resources/Data/bestiary.txt` + `Core/Bestiary.cs` (all others and the bosses) |
 | Bodies of monsters and objects | `tools/blender`, then `AgentScripts/forge-import.sh`, `Editor/ForgeBuilder.cs`, `ObjectBuilder.cs` |
+| Better character models | `tools/remodel` (guide: its `README.md`), Unity side `Editor/RemodelBuilder.cs`. Change the recipe and run it again, never `Models/Remodel/<id>` by hand; `Backup/` there is the old prefab. Villagers use `Warden_Classic.prefab` (`Folk.cs`) |
 | Combat, spells | `Runtime/HeroPower.cs`, `Strike.cs`, `WeaponMoves.cs`, `BossSigns.cs` |
 | Items and traders | `Resources/Data/items.json`, `merchants.json`, `Core/Items.cs` |
 | Old stone (temple, rocks, palms, stalls) | `tools/blender/ruins.py` makes the pieces, `Shaders/Carved.shader` the look, `Editor/OldStoneBuilder.cs` places them in the village, `Editor/OldHallsBuilder.cs` in the dungeon |
 | Village air | `Runtime/Ambience.cs`; hold it still for pictures with `Ambience.Set(hour, weather, true)` |
+| Fog and layered weather | `Runtime/Atmosphere.cs` (one profile per place in `Here()`), `Resources/Shaders/Atmosphere.shader`; test `FogTest` |
+| Outside of the houses | `tools/blender/facade.py` makes the pieces, `Editor/FacadeBuilder.cs` places them; look with `ng.sh run Street Street.Go`, lamps with `Lamps.Go` |
+| Dragon and cave | head `tools/blender/dragon.py`, body `dragon_body.py`, hall `dragon_cave` in `fortress.py`; `Editor/FortressBuilder.cs`, `Runtime/GreatDragon.cs` (`ng.sh fortress`) |
+| How the hero runs | `AgentScripts/HeroRun.cs` bakes `Animation/HeroRun.anim`; only the hero uses `Generated/Anim/Hero.controller`. Look with `GaitShot`, `RunFilm` |
+| Weapon reach | `CharacterVisual.WeaponLength` is the one source for picture and range; test `ReachTest` |
+| README pictures | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |
 | Globes and slots | `Runtime/Orb.cs`, `Socket.cs`; a new spell needs one line in `Socket.Looks` |
 | Controller | `Runtime/Pad.cs`; a new menu button must go through `Pad.Button/Hit` |
 | Effekseer, Jolt, Yarn, Mirror | `Runtime/Efk.cs`, `Rubble.cs`, `Chat.cs`, `Together.cs` |

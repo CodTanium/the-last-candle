@@ -1,0 +1,44 @@
+{
+ "id": "warden",
+ "prefab": "Warden",
+ "ownArmour": true,
+ "meshes": [
+  {
+   "name": "Warden_Outfit",
+   "set": "outfit",
+   "doubleSided": false,
+   "replaces": [
+    "Male_Ranger_Acc_Pauldron",
+    "Male_Ranger_Arms",
+    "Male_Ranger_Arms_Bracer",
+    "Male_Ranger_Body",
+    "Male_Ranger_Body_Belt_1",
+    "Male_Ranger_Body_Belt_2",
+    "Male_Ranger_Feet_Boots",
+    "Male_Ranger_Head_Hood",
+    "Male_Ranger_Legs"
+   ]
+  },
+  {
+   "name": "Warden_Gear",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Warden_Cloak",
+   "set": "cloak",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Warden_Skin",
+   "set": "skin",
+   "doubleSided": false,
+   "replaces": [
+    "Folk Head",
+    "Folk Brows"
+   ]
+  }
+ ]
+}

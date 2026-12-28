@@ -1,6 +1,6 @@
 # What is next
 
-**Works now:** the village, five worlds, more than 100 monsters, 20 bosses, quests, Hard Run, and seeing each other on one network.
+**Works now:** the village, the fortress Cinderhold with its dragon, five worlds, more than 100 monsters, 20 bosses, quests, Hard Run, and seeing each other on one network.
 
 ## Where we stopped (2026-12-26)
 - Release 0.1.0 is online, with a Windows zip that was tested from an empty folder. Work goes on in the branch `pre-alpha`.

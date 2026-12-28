@@ -39,6 +39,6 @@ The names are also on the title screen of the game.
 | [Jolt Physics](https://github.com/jrouwe/JoltPhysics), joltc, JoltPhysicsUnity | Jorrit Rouwe, Amer Koleci, Chris Parker | MIT |
 
 ## Our own work
-All monsters made by `tools/blender` (more than 100 kinds and 20 bosses), 67 objects, the code, and the boss and refuge music (made with ACE-Step).
+All monsters made by `tools/blender` (more than 100 kinds and 20 bosses), 67 objects, the four portals, the fortress Cinderhold, its dragon and his cave, the signs and decorations of the houses, the fog and weather, the 9th Messenger, the old stone ruins, the armour, cloak and gear of the hero (on the CC0 bodies by Quaternius), the code, and the boss and refuge music (made with ACE-Step).
 
 Made with Unity.

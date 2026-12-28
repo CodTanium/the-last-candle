@@ -20,6 +20,8 @@ namespace TypeO
         public static bool Frozen;
         public static int Signs, Crystals, Flashes;
         public float Night { get; private set; } public float Wet { get; private set; } public float Snow { get; private set; }
+        /// <summary>How hard it rains, snows or how thick the mist is right now, 0..1 (Atmosphere draws it).</summary>
+        public float Raindrops => _rain; public float Snowfall => _snowing; public float Misty => _mist;
 
         static readonly int NNight = Shader.PropertyToID("_NGNight"), NWet = Shader.PropertyToID("_NGWet"), NRain = Shader.PropertyToID("_NGRain"), NSnow = Shader.PropertyToID("_NGSnow");
         static float _left = 110f; static bool _first = true;
@@ -82,7 +84,7 @@ namespace TypeO
 
             // neon also wakes under dark clouds
             float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Snow * Mathf.Min(1f, amount));
-            foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.8f, 1.9f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
+            foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.3f, 1.5f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
             PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(-10f, -4f, Night) - 8f * dull, Color.Lerp(new Color(1f, 0.985f, 0.96f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
             var p = pc.transform.position; Rate(_flies, p + Vector3.up * 1.4f, 26f * Night * (1f - _rain) * (1f - _snowing)); Rate(_low, p + Vector3.up * 0.5f, amount * (15f * _mist + 3f * Night + 2.5f * _rain)); Rate(_drops, p + Vector3.up * 0.06f, 1300f * _rain * amount);
         }
@@ -108,9 +110,9 @@ namespace TypeO
         void Neon()
         {
             Signs = Crystals = 0; var sh = Resources.Load<Shader>("Shaders/Neon"); if (sh == null || !sh.isSupported) return; if (_tube == null) _tube = new Material(sh) { hideFlags = HideFlags.DontSave };
-            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); c = Color.Lerp(c, C(0.8f, 0.6f, 0.4f), 0.35f) * 0.5f; Glow(g.transform.position + g.transform.forward * 3.4f + Vector3.up, c, 5f, 6f); var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
+            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); c = Color.Lerp(c, C(0.8f, 0.6f, 0.4f), 0.35f) * 0.26f; var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
             foreach (var f in _lamps) if (f.f.ShowFire) Crystals++;   // fire bowls took the place of the crystals
-            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), C(1f, 0.72f, 0.36f) * 0.6f, 0f); t.localScale = Vector3.one * 0.34f; _bob.Add((t, at.y)); Signs++; }
+            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), C(1f, 0.72f, 0.36f) * 0.4f, 0f); t.localScale = Vector3.one * 0.34f; _bob.Add((t, at.y)); Signs++; }
         }
 
         static (Pen pen, Color c, Color rim) Sign(string id)

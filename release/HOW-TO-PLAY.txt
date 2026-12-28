@@ -31,8 +31,23 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Skills             K                         Menu, Skills
   Map                M                         Press right stick
   Scroll of Passage  T                         Press left stick
+  Scroll of Home     H
+  Day / night        N  (in the village)
   Pause, save        Esc  (F6 save, F9 load)   Menu
   Zoom               Mouse wheel               Pause, Settings
 
+THE FOUR PORTALS
+  They stand round the great candle. The green forest portal is open: it leads to
+  Cinderhold, the fortress of the dragon. The other three sleep. Lay one candle coin
+  on each of the two stones beside a portal (E) to wake it. The dragon gives you two
+  coins when you talk to it, and Odile the Chandler sells them.
+  Do not hit the dragon.
+
+ITEMS
+  Click a thing on the ground to pick it up. Esc -> Auto loot picks things up for you.
+  Drag a thing out of the backpack to drop it.
+  To sell: talk, Trade, then right-click a thing or drag it to the left window.
+  Buy back gives you the last 8 things you sold, for the same price.
+
 THIS IS A DEMO
-  The four coloured portals in the village are not open yet.
+  Some things are not finished: villagers can look wrong in bed and at the table.
