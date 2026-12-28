@@ -13,7 +13,7 @@ namespace TypeO.EditorTools
     /// </summary>
     public static partial class CryptBuilder
     {
-        static readonly string[] PieceRooms = { "Ruins", "Portals", "Fortress", "Home", "Reaper" };
+        static readonly string[] PieceRooms = { "Remodel/Pieces", "Ruins", "Portals", "Fortress", "Home", "Reaper" };
         /// <summary>Finds a piece in the folders of the own Blender models.</summary>
         static string Piece(string id) => PieceRooms.Select(f => $"Assets/Game/Models/{f}/{id}.fbx").FirstOrDefault(File.Exists) ?? Ruins + id + ".fbx";
 
@@ -32,6 +32,20 @@ namespace TypeO.EditorTools
             ["Shroud"] = (F(.016f, .016f, .022f), F(.13f, .127f, .15f), null, 1, 0, .16f, 0, 0, false), ["Rope"] = (F(.2f, .14f, .08f), F(.5f, .38f, .22f), null, 1, 0, .1f, 0, 0, false), ["SealWax"] = (F(.26f, .015f, .012f), F(.6f, .05f, .03f), null, 1, 0, .6f, 0, 0, false), ["EyeGlow"] = (F(.1f, .75f, 1), F(.6f, .95f, 1), null, 1, 0, 0, 0, 3f, false),
             ["Apple"] = (F(.5f, .035f, .02f), F(.68f, .2f, .04f), null, 1, 0, .5f, 0, 0, false), ["Bread"] = (F(.42f, .2f, .06f), F(.66f, .38f, .15f), null, 1, 0, .15f, 0, 0, false), ["Cheese"] = (F(.8f, .5f, .1f), F(.9f, .66f, .22f), null, 1, 0, .3f, 0, 0, false), ["Mirror"] = (F(.3f, .36f, .42f), F(.45f, .52f, .58f), null, 1, 0, .97f, .9f, 0, false),
         };
+        /// <summary>Close-up pictures (tools/remodel/surfaces.py): surface kind -> picture, pictures per metre, relief, light edges.</summary>
+        static readonly Dictionary<string, (string pic, float scale, float relief, float edge)> Near = new Dictionary<string, (string, float, float, float)>
+        {
+            ["ClothA"] = ("cloth", 3f, .7f, 0), ["ClothB"] = ("cloth", 3f, .7f, 0), ["ClothC"] = ("cloth", 3f, .7f, 0), ["ClothD"] = ("cloth", 3f, .7f, 0), ["Linen"] = ("linen", 2.6f, .7f, 0), ["Banner"] = ("velvet", 1.4f, .5f, 0), ["BannerGold"] = ("cloth", 4f, .8f, 0), ["Shroud"] = ("linen", .8f, .7f, 0), ["Rope"] = ("straw", 3f, .8f, 0), ["Straw"] = ("straw", 2f, .6f, 0),
+            ["Iron"] = ("iron", 1.6f, .7f, .7f), ["Steel"] = ("hammered", 2.2f, .35f, .8f), ["Silver"] = ("hammered", 2.4f, .35f, .6f), ["Gold"] = ("hammered", 2.6f, .4f, .6f), ["Copper"] = ("hammered", 2.2f, .5f, .6f), ["Bronze"] = ("iron", 1.4f, .6f, .7f), ["Mirror"] = ("polished", 1.5f, .1f, 0),
+            ["Leather"] = ("leather", 2.6f, .6f, .6f), ["Clay"] = ("clay", 1.6f, .45f, .6f), ["Bone"] = ("bone", 1.8f, .6f, .4f), ["Wax"] = ("wax", 1.6f, .35f, 0), ["SealWax"] = ("wax", 2f, .3f, .3f), ["Paper"] = ("paper", 2f, .4f, .3f), ["Bread"] = ("crust", 3f, .6f, 0), ["Cheese"] = ("cheese", 4f, .6f, 0), ["Apple"] = ("fruit", 5f, .3f, 0),
+            ["Coral"] = ("coral", 1.6f, .7f, .5f), ["CoralB"] = ("coral", 1.6f, .7f, .5f), ["Shell"] = ("shell", 1.6f, .5f, .4f), ["Turquoise"] = ("clay", 1.2f, .3f, .4f), ["Sand"] = ("sand", .7f, .5f, 0), ["Leaf"] = ("leaf", 1.2f, .5f, 0), ["Ivy"] = ("leaf", 2f, .5f, 0), ["Kelp"] = ("leaf", 1.4f, .5f, 0), ["Moss"] = ("moss", 1.6f, .8f, 0),
+        };
+        /// <summary>Puts the close-up picture on a surface, or light worn edges on the ones with a photo.</summary>
+        static void Closer(string n, Material m)
+        {
+            if (!Near.TryGetValue(n, out var k)) { if (n is "Stone" or "Trim" or "Floor" or "Marble" or "Sandstone" or "Basalt" or "Slate") m.SetFloat("_Edge", 0.45f); else if (n == "Wood") m.SetFloat("_Edge", 0.55f); return; }
+            const string dir = "Assets/Game/Models/Remodel/Surfaces/"; if (!File.Exists(dir + k.pic + "_Color.jpg")) return; m.SetTexture("_Map", Tex(dir + k.pic + "_Color.jpg")); m.SetTexture("_Nrm", Tex(dir + k.pic + "_Normal.jpg", true)); m.SetFloat("_Scale", k.scale); m.SetFloat("_Relief", k.relief); m.SetFloat("_Edge", k.edge); m.SetFloat("_Local", 1f);
+        }
         static float[] F(params float[] v) => v;
         static bool Look(string n, Material m)
         {

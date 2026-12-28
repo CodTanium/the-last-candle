@@ -39,6 +39,6 @@ The names are also on the title screen of the game.
 | [Jolt Physics](https://github.com/jrouwe/JoltPhysics), joltc, JoltPhysicsUnity | Jorrit Rouwe, Amer Koleci, Chris Parker | MIT |
 
 ## Our own work
-All monsters made by `tools/blender` (more than 100 kinds and 20 bosses), 67 objects, the code, and the boss and refuge music (made with ACE-Step).
+All monsters made by `tools/blender` and `tools/remodel` (more than 100 kinds and 20 bosses), 67 objects, the close-up pictures in `Models/Remodel/Surfaces`, the code, and the boss and refuge music (made with ACE-Step).
 
 Made with Unity.

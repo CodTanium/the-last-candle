@@ -40,7 +40,7 @@ namespace TypeO.EditorTools
                 default: if (!Look(n, m)) Debug.LogWarning("[old] no surface " + n); break;
                 case "Glass": Set(null, C(0.75f, 0.3f, 0.06f), C(1f, 0.72f, 0.3f), 1f, 0f, 0f, 0f); m.SetColor("_Glow", new Color(1.25f, 1.25f, 1.25f, 0.4f)); break;
             }
-            return _old[n] = Overwrite(m, $"{VArt}/Old {n}.mat");
+            Closer(n, m); return _old[n] = Overwrite(m, $"{VArt}/Old {n}.mat");
         }
 
         /// <summary>Puts one piece down. Front of the piece = the way it looks at yaw. solid: 0 = nothing, 1 = its own shape stops the hero, 2 = only a trunk.</summary>

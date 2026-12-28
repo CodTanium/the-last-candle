@@ -1,0 +1,69 @@
+{
+ "id": "villager_m",
+ "prefab": "villager_m",
+ "ownArmour": false,
+ "noClassic": true,
+ "meshes": [
+  {
+   "name": "Folk Skin",
+   "set": "skin",
+   "doubleSided": false,
+   "replaces": [
+    "Folk Head"
+   ]
+  },
+  {
+   "name": "Dye Cloth",
+   "set": "dye",
+   "doubleSided": false,
+   "replaces": [
+    "Male_Peasant_Arms",
+    "Male_Peasant_Body",
+    "Male_Peasant_Feet",
+    "Male_Peasant_Legs"
+   ]
+  },
+  {
+   "name": "Wool Cloth",
+   "set": "wool",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Leather",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Kit",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Apron",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Scarf",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Hat",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Satchel",
+   "set": "gear",
+   "doubleSided": false,
+   "replaces": []
+  }
+ ]
+}

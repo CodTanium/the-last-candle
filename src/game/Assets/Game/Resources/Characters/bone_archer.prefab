@@ -89,8 +89,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f3804c37cf4571543b609f3aef699a0b, type: 2}
-  - {fileID: 2100000, guid: 57f662a90e695e349bd34dec589e2b81, type: 2}
+  - {fileID: 2100000, guid: 145fcbf774440d54c956fc417cb4257c, type: 2}
+  - {fileID: 2100000, guid: 8da33e682285c8849b72e6c97ce1cd7b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -117,7 +117,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -1683860396250150869, guid: 67ab633d3103cb74c802d07ad502b559, type: 3}
+  m_Mesh: {fileID: -1683860396250150869, guid: ca66626e323cdb6409bb8e007d92e8da, type: 3}
   m_Bones:
   - {fileID: 7073277560918045660}
   - {fileID: 3568986145285757954}
@@ -143,8 +143,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 7073277560918045660}
   m_AABB:
-    m_Center: {x: -0.00000011920929, y: 0.05445358, z: -0.08188497}
-    m_Extent: {x: 1.3447881, y: 1.4134974, z: 0.43250763}
+    m_Center: {x: 0.00004056096, y: 0.052048206, z: -0.079681695}
+    m_Extent: {x: 1.3432469, y: 1.4083257, z: 0.4251962}
   m_DirtyAABB: 0
 --- !u!1 &316573598864242106
 GameObject:
@@ -798,7 +798,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7461698535155045547}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 67ab633d3103cb74c802d07ad502b559, type: 3}
+  m_Avatar: {fileID: 9000000, guid: ca66626e323cdb6409bb8e007d92e8da, type: 3}
   m_Controller: {fileID: 9100000, guid: d9f8edf03ec4fb24d9bafeafffed0b87, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -825,7 +825,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.32151628
   Run: 1.8074026
   WalkAt: 1.5
@@ -837,6 +837,7 @@ MonoBehaviour:
   - 1.4995291
   - 2.128473
   Pin: 
+  OwnArmour: 0
 --- !u!1 &8576405622153274584
 GameObject:
   m_ObjectHideFlags: 0

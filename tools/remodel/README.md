@@ -1,6 +1,30 @@
-# Remodel: a richer body for any character
+# Remodel: better 3D models for the whole game
 
-**Where:** `tools/remodel/` · **One command:** `bash tools/remodel/remodel.sh warden`
+**Where:** `tools/remodel/` · **Three commands, one for each kind of model:**
+
+| What you want better | Command | First version back |
+|---|---|---|
+| A person with own clothes (Warden, villagers) | `bash tools/remodel/remodel.sh warden` | `remodel.sh warden undo` |
+| Monsters, bosses, loose weapons, objects | `bash tools/remodel/rich.sh monsters goblin` or `... objects chest` | `rich.sh undo monsters goblin` |
+| Pieces of houses, fortress, ruins and portals | `bash tools/remodel/pieces.sh home bed` (kinds: home, fortress, ruins, portals) | `pieces.sh undo bed` |
+
+## Monsters, bosses, weapons and objects (`rich.sh`)
+| Command | What it does |
+|---|---|
+| `rich.sh draft monsters goblin` | quick picture only (about 10 seconds), changes nothing in the game |
+| `rich.sh monsters goblin` | shape, bake and into the game (about 1 minute each) |
+| `rich.sh bake objects missing` | makes everything that has no better version yet |
+| `rich.sh game monsters` | only the Unity step |
+| `LANES=3 rich.sh ...` | how many run side by side. 3 or 4 is safe, 9 crashed the video driver |
+
+`rich.py` runs the **old recipe** of the model (`tools/blender/`) on better building blocks: skin, fur, folds, wounds, seams, metal plates. Then it bakes three pictures: colour, normal and mask. So skeleton, animations and height stay the same. `store.py` packs the pictures small.
+
+## Pieces (`pieces.sh`)
+`rich_pieces.py` makes the same pieces with finer shapes and light, worn edges. `surfaces.py` makes 20 close-up pictures (cloth, leather, clay, bread and more) for the shader `Carved`. After new pieces, build the maps again: `ng.sh village`, `ng.sh fortress`, `ng.sh build`.
+
+---
+
+# A richer body for one person (`remodel.sh`)
 
 It takes a character that already works in the game and gives it a new body: rounder shape, new armour and gear, and real cloth, leather and metal. The skeleton and the animations stay the same.
 

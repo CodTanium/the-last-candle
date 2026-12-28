@@ -120,8 +120,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c210352f144ec874e91baccc094ebd2b, type: 2}
-  - {fileID: 2100000, guid: 03e91d6d89f03ab45a6c0733911b3082, type: 2}
+  - {fileID: 2100000, guid: e5165cd9c4bc41245894ddaa31e8e265, type: 2}
+  - {fileID: 2100000, guid: 4cba2d2405399894fa94064006dffe05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -148,7 +148,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 7411759043469454689, guid: fd2f792921132b145aa4e66cbf9af72b, type: 3}
+  m_Mesh: {fileID: 7411759043469454689, guid: 12f90141d4b2505468459dcb6d4b45b3, type: 3}
   m_Bones:
   - {fileID: 8519060373193469564}
   - {fileID: 553991213995740374}
@@ -174,8 +174,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8519060373193469564}
   m_AABB:
-    m_Center: {x: 0.00000011920929, y: 0.07324028, z: 0.11572611}
-    m_Extent: {x: 1.3953921, y: 1.158365, z: 1.2049322}
+    m_Center: {x: 0.00012907386, y: 0.07092261, z: 0.11772871}
+    m_Extent: {x: 1.3947679, y: 1.1557561, z: 1.198998}
   m_DirtyAABB: 0
 --- !u!1 &1497575966506559398
 GameObject:
@@ -670,7 +670,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6655387285445469993}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: fd2f792921132b145aa4e66cbf9af72b, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 12f90141d4b2505468459dcb6d4b45b3, type: 3}
   m_Controller: {fileID: 9100000, guid: d9f8edf03ec4fb24d9bafeafffed0b87, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -697,7 +697,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.27880803
   Run: 1.349151
   WalkAt: 1.5
@@ -709,6 +709,7 @@ MonoBehaviour:
   - 1.4050001
   - 1.9482394
   Pin: 
+  OwnArmour: 0
 --- !u!1 &6709637542853816264
 GameObject:
   m_ObjectHideFlags: 0

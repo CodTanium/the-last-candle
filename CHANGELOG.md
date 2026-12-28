@@ -1,6 +1,10 @@
 # Changelog
 
 ## Not released yet
+- Better 3D models for the whole game: 119 monsters and bosses, 67 objects, the villagers, four loose weapons and 116 pieces of houses, fortress, ruins and portals. Real skin, fur, cloth, stone and metal, with new pictures for each model. Skeletons, animations and heights are the same as before.
+- Two new bodies instead of the old mannequins: the hollow husk and the gloam archer.
+- Fixed: a plant pot blocked the top of the stairs in three houses.
+- New commands `tools/remodel/rich.sh` (monsters, weapons, objects) and `pieces.sh` (house, fortress, ruin and portal pieces), both with undo. The first versions stay in the repo. New checks: `RichCheck`, `PieceCheck`, `Lineup` (picture sheets, before and after).
 - New body for the hero (Warden): same skeleton and moves, new steel, cloak, gear, cloth, leather and skin; pictures up to 4K. Undo: `bash tools/remodel/remodel.sh warden undo`.
 - The dragon has a body: neck, back, folded wing, claw and a tail round his gold. He sleeps rolled up in a real cavern (no more black hole behind the head), breathes, and wakes when you come close.
 - Fog and weather in layers: ground fog that drifts, light from the sun and lamps in the air, rain and snow in four depths, own air for the village, the fortress and each world. The air stays clear round the hero. The Weather slider rules it all.

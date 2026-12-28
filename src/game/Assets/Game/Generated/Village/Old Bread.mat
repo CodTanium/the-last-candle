@@ -24,19 +24,21 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Map:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: cc81c1fc04dbcb94181d5825adb5e501, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Nrm:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: efc3533a2090b7447bc801de5286a27e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Edge: 0
+    - _Local: 1
     - _Metal: 0
     - _Moss: 0
-    - _Relief: 0
-    - _Scale: 1
+    - _Relief: 0.6
+    - _Scale: 3
     - _Smooth: 0.15
     - _Through: 0
     - _Wind: 0

@@ -341,9 +341,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9764e29164749ff45a4d8c9ab1c62108, type: 2}
-  - {fileID: 2100000, guid: 1fa1fa1fa7ecb044c83233c89bf94449, type: 2}
-  - {fileID: 2100000, guid: 65f433dda30399445822bdd313ecedb2, type: 2}
+  - {fileID: 2100000, guid: 81fea5dd19ced0841856689600dece72, type: 2}
+  - {fileID: 2100000, guid: 756d82a9c0d37534eae28fbbabe9bcff, type: 2}
+  - {fileID: 2100000, guid: e52f5feb4993d9d4db47fecaa47b3862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -370,7 +370,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -1030493148766070600, guid: db659b3d3569c0b458887d91cf0b79ee, type: 3}
+  m_Mesh: {fileID: -1030493148766070600, guid: d0018903e09fbd943848f6c69f85a590, type: 3}
   m_Bones:
   - {fileID: 2481907369035965568}
   - {fileID: 7001135474540862239}
@@ -396,8 +396,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 2481907369035965568}
   m_AABB:
-    m_Center: {x: 0.03148082, y: -0.0066604614, z: 0.1848544}
-    m_Extent: {x: 1.4212054, y: 1.3058883, z: 0.6688839}
+    m_Center: {x: 0.031090021, y: -0.007548541, z: 0.18567704}
+    m_Extent: {x: 1.4206138, y: 1.3053622, z: 0.66661155}
   m_DirtyAABB: 0
 --- !u!1 &4753967809257649706
 GameObject:
@@ -543,7 +543,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6020075995860975605}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: db659b3d3569c0b458887d91cf0b79ee, type: 3}
+  m_Avatar: {fileID: 9000000, guid: d0018903e09fbd943848f6c69f85a590, type: 3}
   m_Controller: {fileID: 9100000, guid: d9f8edf03ec4fb24d9bafeafffed0b87, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -570,7 +570,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.33274654
   Run: 1.7648406
   WalkAt: 1.5
@@ -582,6 +582,7 @@ MonoBehaviour:
   - 1.607532
   - 2.2869346
   Pin: 
+  OwnArmour: 0
 --- !u!1 &6227373052642121042
 GameObject:
   m_ObjectHideFlags: 0

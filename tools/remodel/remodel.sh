@@ -9,7 +9,7 @@ BLENDER=${BLENDER:-"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 run(){ L="$PICS/log_$1.txt"; shift; "$BLENDER" -b --factory-startup -P "$(cygpath -m "$PWD")/remodel.py" -- "$ID" "$@" < /dev/null > "$L" 2>&1; grep -E 'REMODEL (baked|exported|pictures|Warden|.*triangles)|Error|error:|line [0-9]+' "$L" | tail -20; grep -qE 'REMODEL ((pictures|bake) done|exported)' "$L" || { echo "FAILED, see $L"; return 1; }; }
 draft(){ run draft --draft && python sheet.py "$PICS"; }
 # the bake runs side by side, in the groups the recipe gives (BAKE = [...]), then one run exports and takes the pictures
-blend(){ P=(); for g in ${SETS:-$(grep -m1 '^BAKE' "models/$ID.py" | grep -oE "'[^']+'" | tr -d "'")}; do run "bake_${g//,/_}" --bake "$g" & P+=($!); done; for p in "${P[@]}"; do wait "$p" || exit 1; done; run export --export; }
+blend(){ P=(); for g in ${SETS:-$(grep -m1 '^BAKE' "models/$ID.py" | grep -oE "'[^']+'" | tr -d "'")}; do { run "bake_${g//,/_}" --bake "$g" || { echo "once more: $g"; sleep 5; run "bake_${g//,/_}" --bake "$g"; }; } & P+=($!); [ "$LANES" = 1 ] && wait $!; done; for p in "${P[@]}"; do wait "$p" || exit 1; done; run export --export && if grep -q "JPG = True" "models/$ID.py"; then python store.py --sets "$(cygpath -m "$PICS")" "$(cygpath -m "$SHORT")/Assets/Game/Models/Remodel/$ID"; fi; }
 pictures(){ run pictures --pictures && python sheet.py "$PICS"; }
 game(){ (cd "$SHORT" && bash AgentScripts/ng.sh remodel "$ID"); }
 case $WHAT in draft) draft;; blender) blend && pictures;; game) game;; undo) cd "$SHORT" && bash AgentScripts/ng.sh remodel-undo "$ID";;

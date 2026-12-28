@@ -1219,6 +1219,7 @@ MonoBehaviour:
   - 2.3995793
   - 3.0413415
   Pin: 
+  OwnArmour: 0
 --- !u!1 &5741478902112147117
 GameObject:
   m_ObjectHideFlags: 0

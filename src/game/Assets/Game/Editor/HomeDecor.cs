@@ -41,7 +41,7 @@ namespace TypeO.EditorTools
             }
             else if (k == 2)
             {
-                H("rug_long", -2.2f, back + 1.6f, 0, false); H("rug_round", -0.6f, 1f, 0, false); H("candle_holder", 0.9f, back + 0.1f, 0, false, 0f, 1.5f); H("potted_plants", 1.2f, 2.6f, 200); H(odd ? "loom" : "toy_horse", left + 0.35f, 2.9f, odd ? 90 : 40); H("chair_cushion", -0.4f, 2.2f, 160, false); Hang("painting_a", 1, 1f, 1.8f); Hang("painting_b", 2, 3f, 1.8f); Hang("wall_shelf_full", 0, -1f, 1.6f); foreach (float x in new[] { -2.5f, 1.5f }) { Hang("curtain_window", 1, x, 1.9f, true); Hang("curtain_window", 0, x, 1.9f, true); } Hang("curtain_window", 3, 1f, 1.9f, true);
+                H("rug_long", -2.2f, back + 1.6f, 0, false); H("rug_round", -0.6f, 1f, 0, false); H("candle_holder", 0.9f, back + 0.1f, 0, false, 0f, 1.5f); H("potted_plants", left + 0.45f, 0.2f, 90); H(odd ? "loom" : "toy_horse", left + 0.35f, 2.9f, odd ? 90 : 40); H("chair_cushion", -0.4f, 2.2f, 160, false); Hang("painting_a", 1, 1f, 1.8f); Hang("painting_b", 2, 3f, 1.8f); Hang("wall_shelf_full", 0, -1f, 1.6f); foreach (float x in new[] { -2.5f, 1.5f }) { Hang("curtain_window", 1, x, 1.9f, true); Hang("curtain_window", 0, x, 1.9f, true); } Hang("curtain_window", 3, 1f, 1.9f, true);
             }
             else
             {

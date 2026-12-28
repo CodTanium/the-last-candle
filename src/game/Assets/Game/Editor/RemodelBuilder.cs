@@ -17,7 +17,7 @@ namespace TypeO.EditorTools
     {
         const string Root = "Assets/Game/Models/Remodel", Chars = "Assets/Game/Resources/Characters", Holder = "Remodel";
         [Serializable] public class Part { public string name, set; public bool doubleSided; public string[] replaces = new string[0]; public float[] emission; }
-        [Serializable] public class Plan { public string id, prefab; public bool ownArmour; public Part[] meshes; }
+        [Serializable] public class Plan { public string id, prefab; public bool ownArmour, noClassic; public Part[] meshes; }
         static Plan Read(string id) => JsonUtility.FromJson<Plan>(File.ReadAllText($"{Root}/{id}/{id}.json"));
 
         public static string Build(string id)
@@ -26,7 +26,7 @@ namespace TypeO.EditorTools
             if (!File.Exists(path)) return "ERROR: no prefab " + path; if (!File.Exists(fbx)) return "ERROR: no " + fbx;
             Directory.CreateDirectory($"{dir}/Backup"); Directory.CreateDirectory($"{dir}/Mesh");
             if (!File.Exists(back)) { File.Copy(path, back); log += "backup made; "; }
-            string classic = $"{Chars}/{plan.prefab}_Classic.prefab"; if (!File.Exists(classic)) { File.Copy(back, classic); log += "classic made for villagers; "; }
+            string classic = $"{Chars}/{plan.prefab}_Classic.prefab"; if (!plan.noClassic && !File.Exists(classic)) { File.Copy(back, classic); log += "classic made for villagers; "; }
             AssetDatabase.Refresh();
 
             var mi = (ModelImporter)AssetImporter.GetAtPath(fbx); mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importAnimation = mi.importCameras = mi.importLights = false; mi.animationType = ModelImporterAnimationType.Generic; mi.avatarSetup = ModelImporterAvatarSetup.NoAvatar; mi.optimizeGameObjects = false;
@@ -56,6 +56,7 @@ namespace TypeO.EditorTools
                     int loose = m.boneWeights.Count(w => w.weight0 + w.weight1 + w.weight2 + w.weight3 < 0.99f); if (loose > 0) return $"ERROR: {p.name} has {loose} points without full bone weights"; if (m.uv.Length == 0) return $"ERROR: {p.name} has no UV";
                     m.UploadMeshData(false); m = Keep(m, $"{dir}/Mesh/{p.name}.asset"); var g = new GameObject(p.name); g.transform.SetParent(holder, false); g.layer = root.layer; var r = g.AddComponent<SkinnedMeshRenderer>();
                     r.sharedMesh = m; r.bones = to; r.rootBone = like != null && like.rootBone != null ? like.rootBone : to[0]; r.sharedMaterials = Enumerable.Repeat(mats[Key(p)], m.subMeshCount).ToArray(); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = true; r.localBounds = Around(m, r.rootBone, to, bp);
+                    if (p.name.StartsWith("Folk Extra")) g.SetActive(false);   // worn by some villagers: Runtime/Folk.cs decides
                     for (int i = 0; i < m.subMeshCount; i++) tris += (int)m.GetIndexCount(i) / 3;
                 }
                 var info = root.GetComponent<ModelInfo>(); if (info == null) info = root.AddComponent<ModelInfo>(); info.OwnArmour = plan.ownArmour; PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -81,6 +82,7 @@ namespace TypeO.EditorTools
         static T Keep<T>(T a, string path) where T : Object { var old = AssetDatabase.LoadAssetAtPath<T>(path); if (old == null) { AssetDatabase.CreateAsset(a, path); return a; } EditorUtility.CopySerialized(a, old); EditorUtility.SetDirty(old); Object.DestroyImmediate(a); return old; }
         static Texture2D Picture(string path, bool colour, bool normal)
         {
+            if (File.Exists(Path.ChangeExtension(path, ".jpg"))) path = Path.ChangeExtension(path, ".jpg");
             if (!File.Exists(path)) return null; var t = (TextureImporter)AssetImporter.GetAtPath(path); t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = colour; t.alphaSource = colour || normal ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false;
             t.mipmapEnabled = true; t.streamingMipmaps = false; t.anisoLevel = 8; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Trilinear; t.maxTextureSize = 4096; t.textureCompression = TextureImporterCompression.CompressedHQ;
             t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 4096, format = normal ? TextureImporterFormat.BC5 : TextureImporterFormat.BC7, compressionQuality = 50 }); t.SaveAndReimport(); return AssetDatabase.LoadAssetAtPath<Texture2D>(path);

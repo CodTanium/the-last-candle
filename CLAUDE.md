@@ -24,6 +24,7 @@
 | Monsters | `Core/Content.cs` (first ones), `Resources/Data/bestiary.txt` + `Core/Bestiary.cs` (all others and the bosses) |
 | Bodies of monsters and objects | `tools/blender`, then `AgentScripts/forge-import.sh`, `Editor/ForgeBuilder.cs`, `ObjectBuilder.cs` |
 | Better character models | `tools/remodel` (guide: its `README.md`), Unity side `Editor/RemodelBuilder.cs`. Change the recipe and run it again, never `Models/Remodel/<id>` by hand; `Backup/` there is the old prefab. Villagers use `Warden_Classic.prefab` (`Folk.cs`) |
+| Better monsters, objects, weapons, house pieces | `tools/remodel/rich.sh` and `pieces.sh` (same `README.md`). The game uses `Models/Remodel/<id>` when it is there, else the first version in `Models/Forge` or `Models/Objects`. Look with `ng.sh run Lineup Lineup.Monsters`, check with `ng.sh run RichCheck RichCheck.Go` |
 | Combat, spells | `Runtime/HeroPower.cs`, `Strike.cs`, `WeaponMoves.cs`, `BossSigns.cs` |
 | Items and traders | `Resources/Data/items.json`, `merchants.json`, `Core/Items.cs` |
 | Old stone (temple, rocks, palms, stalls) | `tools/blender/ruins.py` makes the pieces, `Shaders/Carved.shader` the look, `Editor/OldStoneBuilder.cs` places them in the village, `Editor/OldHallsBuilder.cs` in the dungeon |

@@ -215,8 +215,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 28ce8295f7f133642916f654cd1ce7c7, type: 2}
-  - {fileID: 2100000, guid: f940cb3e0af3d91419e36f8e32d42adf, type: 2}
+  - {fileID: 2100000, guid: 6795980dc82d5534f85199efe7ea6edc, type: 2}
+  - {fileID: 2100000, guid: d6d8cd60ce9a9d04485c090883322425, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -243,7 +243,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 8839871022679535818, guid: 2a851b0a38d2d6e4eaafd37960bf03c1, type: 3}
+  m_Mesh: {fileID: 8839871022679535818, guid: 5fbe6464e1ea82443bfa7e123dccbbae, type: 3}
   m_Bones:
   - {fileID: 6668309674681903704}
   - {fileID: 5946946065834495506}
@@ -269,8 +269,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 6668309674681903704}
   m_AABB:
-    m_Center: {x: 0.00006431341, y: -0.0058603585, z: -0.15686405}
-    m_Extent: {x: 1.3896312, y: 1.3450328, z: 0.790563}
+    m_Center: {x: -0.00012275577, y: -0.00676775, z: -0.15431656}
+    m_Extent: {x: 1.3896906, y: 1.3465304, z: 0.7887876}
   m_DirtyAABB: 0
 --- !u!1 &4102656883461576470
 GameObject:
@@ -861,7 +861,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9158704128238148198}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 2a851b0a38d2d6e4eaafd37960bf03c1, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 5fbe6464e1ea82443bfa7e123dccbbae, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -888,7 +888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.3227205
   Run: 1.8839492
   WalkAt: 1.5
@@ -900,3 +900,4 @@ MonoBehaviour:
   - 1.6240206
   - 2.222729
   Pin: 
+  OwnArmour: 0

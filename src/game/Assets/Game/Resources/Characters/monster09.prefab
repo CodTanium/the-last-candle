@@ -57,9 +57,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7d0ba974dc28cf14b9722e34c53c84a2, type: 2}
-  - {fileID: 2100000, guid: e497aef5f626c614da07f8f428835a83, type: 2}
-  - {fileID: 2100000, guid: cca42d99280a1474ca2cc921368beebe, type: 2}
+  - {fileID: 2100000, guid: 55ffb23edaea643449f093d4fc1e7a67, type: 2}
+  - {fileID: 2100000, guid: ec073b5f8294d584792d5fccdfe47bd8, type: 2}
+  - {fileID: 2100000, guid: 3653e9bf15eacab4996999e30dc9430d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -86,7 +86,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 1909401781271213781, guid: 542fc676374907044b91b7b724ecc4b2, type: 3}
+  m_Mesh: {fileID: 1909401781271213781, guid: c9655c86822c7b049b33bb9f95695dd1, type: 3}
   m_Bones:
   - {fileID: 3385206133508534115}
   - {fileID: 1306068118143809496}
@@ -112,8 +112,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3385206133508534115}
   m_AABB:
-    m_Center: {x: 0.0083985925, y: 0.036119103, z: 0.110604644}
-    m_Extent: {x: 1.4002464, y: 1.4253505, z: 1.2049587}
+    m_Center: {x: 0.006219685, y: 0.035638154, z: 0.11177486}
+    m_Extent: {x: 1.3976474, y: 1.4252839, z: 1.199301}
   m_DirtyAABB: 0
 --- !u!1 &1335010310252801691
 GameObject:
@@ -318,7 +318,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5192886888801674632}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 542fc676374907044b91b7b724ecc4b2, type: 3}
+  m_Avatar: {fileID: 9000000, guid: c9655c86822c7b049b33bb9f95695dd1, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -345,13 +345,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.31168565
   Run: 1.8115312
   WalkAt: 1.5
   RunAt: 4.5
   Steps: []
   Pin: 
+  OwnArmour: 0
 --- !u!1 &5252188127405937719
 GameObject:
   m_ObjectHideFlags: 0

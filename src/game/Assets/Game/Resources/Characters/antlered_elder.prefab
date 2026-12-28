@@ -76,7 +76,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1217440843588425366}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 4dd56e099c25eca4d9681476fb100175, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 44958a78b042c1f48861e984c4470756, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -103,7 +103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.2391145
   Run: 1.3001878
   WalkAt: 1.5
@@ -115,6 +115,7 @@ MonoBehaviour:
   - 1.193654
   - 1.4889973
   Pin: 
+  OwnArmour: 0
 --- !u!1 &1712081499140260316
 GameObject:
   m_ObjectHideFlags: 0
@@ -552,8 +553,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2a776e379b2075a438d3bfb8934fc02b, type: 2}
-  - {fileID: 2100000, guid: e8065e8a67952e64e973e70506c68862, type: 2}
+  - {fileID: 2100000, guid: bc926cdc8a39dd54b9b0bb6593110999, type: 2}
+  - {fileID: 2100000, guid: 0af83c27f81cedd4288adecb5645b775, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -580,7 +581,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 3394720315219287802, guid: 4dd56e099c25eca4d9681476fb100175, type: 3}
+  m_Mesh: {fileID: 3394720315219287802, guid: 44958a78b042c1f48861e984c4470756, type: 3}
   m_Bones:
   - {fileID: 6381666937591209375}
   - {fileID: 8184845032184681721}
@@ -606,8 +607,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 6381666937591209375}
   m_AABB:
-    m_Center: {x: 0.012907505, y: 0.33652824, z: 0.19080758}
-    m_Extent: {x: 1.7150166, y: 1.8544216, z: 1.3890159}
+    m_Center: {x: 0.013522565, y: 0.33480164, z: 0.19449013}
+    m_Extent: {x: 1.7163126, y: 1.8536878, z: 1.3801613}
   m_DirtyAABB: 0
 --- !u!1 &6057617621793160989
 GameObject:

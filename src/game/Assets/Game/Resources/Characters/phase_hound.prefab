@@ -108,7 +108,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1363243325057944294}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 92184efddbd5b9e4b870f385f043368c, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 4fb9a04906b3fe4458f9b5ef55a51872, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -135,7 +135,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.32154
   Run: 1.7346847
   WalkAt: 1.5
@@ -147,6 +147,7 @@ MonoBehaviour:
   - 1.6330509
   - 2.2427397
   Pin: 
+  OwnArmour: 0
 --- !u!1 &1748711579692968740
 GameObject:
   m_ObjectHideFlags: 0
@@ -366,8 +367,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbc386f6e319c6445823979c54c0fd6c, type: 2}
-  - {fileID: 2100000, guid: db68e2354da045e45b95b690eb07b19a, type: 2}
+  - {fileID: 2100000, guid: e63f353d55ef18144a242c44e42536e7, type: 2}
+  - {fileID: 2100000, guid: bc47a248a09f0124f9675a781646f6d5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -394,7 +395,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -4568743922652306241, guid: 92184efddbd5b9e4b870f385f043368c, type: 3}
+  m_Mesh: {fileID: -4568743922652306241, guid: 4fb9a04906b3fe4458f9b5ef55a51872, type: 3}
   m_Bones:
   - {fileID: 6816924620360803936}
   - {fileID: 3881208737184983413}
@@ -420,8 +421,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 6816924620360803936}
   m_AABB:
-    m_Center: {x: -0.00014188886, y: -0.009592861, z: -0.1605595}
-    m_Extent: {x: 1.3989408, y: 1.3386902, z: 0.7853893}
+    m_Center: {x: -0.00020620227, y: -0.010775566, z: -0.15861772}
+    m_Extent: {x: 1.3990128, y: 1.3428293, z: 0.78358036}
   m_DirtyAABB: 0
 --- !u!1 &2752240382196614221
 GameObject:

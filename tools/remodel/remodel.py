@@ -239,7 +239,7 @@ def tidy_weights(o):
     for v in o.data.vertices: ws.append({g[e.group]: e.weight for e in v.groups if e.weight > .001})
     o.vertex_groups.clear(); weigh(o, ws)
 def pack_uv(o, margin=.0018, smart=False):
-    only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+    only(o[0], o[1:]) if isinstance(o, list) else only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     if smart: bpy.ops.uv.smart_project(angle_limit=rad(66), island_margin=margin)
     else: bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='AABB')
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -255,11 +255,22 @@ def gpu():
         if d: [setattr(x, 'use', x.type == k) for x in pr.devices]; sc.cycles.device = 'GPU'; return k
     return 'CPU'
 def bake(o, name, size, folder):
-    sc = C.scene; mats = [Mat.all[m.name] for m in o.data.materials]; bk = sc.render.bake; bk.use_selected_to_active = False; bk.margin = 12; bk.normal_space = 'TANGENT'; got = {}; only(o)
-    def run(kind, key, samples):
-        im = bpy.data.images.new(name + key, size, size, float_buffer=True, is_data=True)
+    o = o if isinstance(o, list) else [o]; sc = C.scene; mats = list({m.name: Mat.all[m.name] for q in o for m in q.data.materials}.values()); bk = sc.render.bake; bk.use_selected_to_active = False; bk.margin = 12; bk.normal_space = 'TANGENT'; got = {}; only(o[0], o[1:])
+    loose = [q for q in bpy.data.objects if q.type == 'MESH' and ' Extra ' in q.name]; groups = [g for g in [[q for q in o if q not in loose]] + [[q] for q in o if q in loose] if g] if loose else [o]
+    def once(kind, key, samples, margin):
+        im = bpy.data.images.new(name + key, size, size, float_buffer=True, is_data=True); im.pixels.foreach_set(np.full(size * size * 4, -1 if margin == 0 else 0, np.float32)); bk.margin = margin; bk.use_clear = margin > 0
         for m in mats: t = m.t.nodes.get('Target') or m.N('TexImage'); t.name = 'Target'; t.image = im; m.t.nodes.active = t
-        sc.cycles.samples = samples; bpy.ops.object.bake(type=kind); a = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(a); got[key] = a.reshape(size, size, 4); bpy.data.images.remove(im)
+        sc.cycles.samples = samples; bpy.ops.object.bake(type=kind); a = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(size, size, 4)
+    def run(kind, key, samples):
+        if not loose: got[key] = once(kind, key, samples, 12); return
+        all_ = np.full((size, size, 4), -1, np.float32)      # clothes that only some people wear throw no shadow on the others
+        for g in groups:
+            for q in loose: q.hide_render = q not in g
+            only(g[0], g[1:]); a = once(kind, key, samples, 0); hit = a[..., 3] >= 0; all_[hit] = a[hit]
+        for q in loose: q.hide_render = False
+        for _ in range(12):      # the margin: empty points take the value of a neighbour
+            for ax, st in ((0, 1), (0, -1), (1, 1), (1, -1)): n = np.roll(all_, st, ax); hit = (all_[..., 3] < 0) & (n[..., 3] >= 0); all_[hit] = n[hit]
+        only(o[0], o[1:]); got[key] = np.maximum(all_, 0)
     for key, n in (('color', 8), ('metal', 4), ('rough', 4), ('ao', 24)): [m.show(key) for m in mats]; run('EMIT', key, n)
     [m.show(None) for m in mats]; run('NORMAL', 'normal', 8); one = np.ones((size, size, 1), np.float32); L = lambda k: got[k][..., :1]
     save_png(os.path.join(folder, name + '_Color.png'), np.concatenate((srgb(got['color'][..., :3]), one), 2)); save_png(os.path.join(folder, name + '_Normal.png'), np.concatenate((got['normal'][..., :3], one), 2)); save_png(os.path.join(folder, name + '_Mask.png'), np.concatenate((L('metal'), L('ao'), one * 0, 1 - L('rough')), 2))
@@ -285,21 +296,26 @@ def shoot(folder, shots, size, samples):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:]; name = args[0]; draft = '--draft' in args; t0 = time.time(); say = lambda x: print(f'REMODEL {x} ({time.time() - t0:.0f} s)', flush=True)
     sp = importlib.util.spec_from_file_location(name, os.path.join(HERE, 'models', name + '.py')); r = importlib.util.module_from_spec(sp); bpy.ops.wm.read_factory_settings(use_empty=True); sp.loader.exec_module(r); say('graphics: ' + gpu())
-    out = os.path.join(GAME, 'Assets', 'Game', 'Models', 'Remodel', name); pics = os.path.join(GAME, 'Temp', 'remodel', name)
+    out = os.path.join(GAME, 'Assets', 'Game', 'Models', 'Remodel', name); pics = os.path.join(GAME, 'Temp', 'remodel', name); raw = pics if getattr(r, 'JPG', False) else out; os.makedirs(raw, exist_ok=True)      # JPG: the raw bake stays in Temp, store.py makes small pictures
     rig, parts, extra = r.build(draft)      # parts: (object, set, size, replaces, double sided); extra: only for the pictures
     for o, st, *_ in parts: tidy_weights(o); say(f'{o.name}: {triangles(o)} triangles, set {st}')
     todo = args[args.index('--bake') + 1].split(',') if '--bake' in args else []
     if not draft:
         os.makedirs(out, exist_ok=True)
+        done = set()
         for o, st, size, *_ in parts:
             if todo and st not in todo: continue
             b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(o.data); b.free(); 
-            if todo: bake(o, st, size, out); say(f'baked {st} {size}')
-            else: baked_look(o, st, out)
+            if todo and st not in done:
+                done.add(st); same = [q[0] for q in parts if q[1] == st]
+                for q in same[1:]: b = bmesh.new(); b.from_mesh(q.data); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(q.data); b.free()
+                bake(same, st, size, raw); say(f'baked {st} {size}')
+            elif todo: pass
+            else: baked_look(o, st, raw)
         if todo: say('bake done'); return
     for o in [p[0] for p in parts] + extra: m = o.modifiers.new('Armature', 'ARMATURE'); m.object = rig
     if '--export' in args or not (draft or '--pictures' in args):
-        export(os.path.join(out, name + '.fbx'), rig, [p[0] for p in parts]); json.dump({'id': name, 'prefab': r.PREFAB, 'ownArmour': r.OWN_ARMOUR, 'meshes': [{'name': o.name, 'set': st, 'doubleSided': ds, 'replaces': rp} for o, st, _, rp, ds in parts]}, open(os.path.join(out, name + '.json'), 'w'), indent=1); say('exported')
+        export(os.path.join(out, name + '.fbx'), rig, [p[0] for p in parts]); json.dump({'id': name, 'prefab': r.PREFAB, 'ownArmour': r.OWN_ARMOUR, 'noClassic': not getattr(r, 'CLASSIC', True), 'meshes': [{'name': o.name, 'set': st, 'doubleSided': ds, 'replaces': rp} for o, st, _, rp, ds in parts]}, open(os.path.join(out, name + '.json'), 'w'), indent=1); say('exported')
         if '--export' in args: return
     r.pose(rig); shoot(pics, r.SHOTS, (600, 800) if draft else (1000, 1320), 20 if draft else 40); say('pictures done')
 if __name__ == '__main__': main()

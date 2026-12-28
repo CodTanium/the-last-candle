@@ -662,6 +662,7 @@ MonoBehaviour:
   RunAt: 3
   Steps: []
   Pin: 
+  OwnArmour: 0
 --- !u!1 &7487485990040554451
 GameObject:
   m_ObjectHideFlags: 0

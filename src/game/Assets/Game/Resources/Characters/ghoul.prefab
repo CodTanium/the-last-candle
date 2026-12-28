@@ -554,7 +554,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6306477690276345652}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 5e0cb76d0663e1346ace37ef5632b840, type: 3}
+  m_Avatar: {fileID: 9000000, guid: ed7a034e50c14b1439c9dfd4cfcb6193, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -581,13 +581,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
+  Source: tools/remodel/rich.py
   Walk: 0.33137515
   Run: 1.7884848
   WalkAt: 1.5
   RunAt: 4.5
   Steps: []
   Pin: 
+  OwnArmour: 0
 --- !u!1 &6522418794922008786
 GameObject:
   m_ObjectHideFlags: 0
@@ -676,8 +677,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6d84dc27f324a594ebed497fadcbe843, type: 2}
-  - {fileID: 2100000, guid: 5d06798a2f434654c85a018de64446dd, type: 2}
+  - {fileID: 2100000, guid: 7ac44b6bd079672458ac0beec7fdd5f4, type: 2}
+  - {fileID: 2100000, guid: 324b7da9c4ce8734690637e23e81ef64, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -704,7 +705,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -8496431999373044310, guid: 5e0cb76d0663e1346ace37ef5632b840, type: 3}
+  m_Mesh: {fileID: -8496431999373044310, guid: ed7a034e50c14b1439c9dfd4cfcb6193, type: 3}
   m_Bones:
   - {fileID: 759413005927280460}
   - {fileID: 6916658970291510547}
@@ -730,8 +731,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 759413005927280460}
   m_AABB:
-    m_Center: {x: -0.0000898242, y: -0.034273446, z: 0.0377125}
-    m_Extent: {x: 1.5903131, y: 1.3191277, z: 0.45528662}
+    m_Center: {x: -0.000012099743, y: -0.025884837, z: 0.046691447}
+    m_Extent: {x: 1.5903372, y: 1.3357136, z: 0.46890682}
   m_DirtyAABB: 0
 --- !u!1 &7389854593894615235
 GameObject:
