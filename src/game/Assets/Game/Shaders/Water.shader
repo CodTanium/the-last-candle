@@ -22,6 +22,9 @@ Shader "NewGame/Water"
             float h2(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5); }
             float ns(float2 p) { float2 i = floor(p), f = frac(p); f = f*f*(3-2*f); return lerp(lerp(h2(i), h2(i+float2(1,0)), f.x), lerp(h2(i+float2(0,1)), h2(i+1), f.x), f.y); }
             float hgt(float2 p) { float t = _Time.y; return ns(p*1.7 + t*float2(.35,.2)) + .5*ns(p*3.9 - t*float2(.3,.45)) + .25*ns(p*8.3 + t*float2(-.5,.6)); }
+            // light lines on the bottom: two drifting nets of ridges, bright only where both meet
+            float net(float2 p) { float2 w = float2(ns(p*1.3 + _Time.y*.25), ns(p*1.3 - _Time.y*.22 + 7)); return 1 - abs(2*ns(p + w*1.4) - 1); }
+            float caus(float2 p) { float t = _Time.y; float k = min(net(p*1.75 + float2(t*.12, 0)), net(p*2.2 - float2(0, t*.15) + 31)); return pow(saturate(k), 9); }
             float4 frag(V i) : SV_Target
             {
                 float2 q = i.w.xz; float e = .06, a = hgt(q); float3 n = normalize(float3((a - hgt(q+float2(e,0)))*1.1, 1, (a - hgt(q+float2(0,e)))*1.1)); n = normalize(lerp(float3(0,1,0), n, .55));
@@ -33,7 +36,8 @@ Shader "NewGame/Water"
                 InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.p); uint cnt = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(cnt) Light l = GetAdditionalLight(lightIndex, i.w); float3 lc = l.color * l.distanceAttenuation; dif += lc * .10; spec += lc * pow(saturate(dot(n, normalize(l.direction + vd))), 140) * 1.2; LIGHT_LOOP_END
                 #endif
-                col += _Light.rgb * dif + min(spec, 1.1) + foam * _Light.rgb * (.12 + dif * 1.2); float al = saturate(_Deep.a + foam*.3 + dot(spec, .33));
+                float deep = saturate((scene - own)*2.5); float line_ = caus(q - vd.xz*.25) * deep * saturate(1.6 - (scene - own)*.35); col += (_Light.rgb * .10 + dif * 1.3) * line_ * .85; float edge = pow(1 - saturate(vd.y), 3); col += _Light.rgb * edge * .12;
+                col += _Light.rgb * dif + min(spec, 1.1) + foam * _Light.rgb * (.12 + dif * 1.2); float al = saturate(_Deep.a + foam*.3 + line_*.12 + dot(spec, .33));
                 return float4(MixFog(col, i.fog), al);
             }
             ENDHLSL

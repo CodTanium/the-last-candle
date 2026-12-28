@@ -263,7 +263,23 @@ namespace TypeO.EditorTools
         static void Lava(Rect r, Material mat)
         { _map.Holes.Add(r); var d = new GameObject("Lava").AddComponent<DeathPit>(); d.transform.SetParent(_lv.transform); d.transform.position = new Vector3(r.center.x, 0, r.center.y); d.Size = r.size; d.Surface = -0.6f; d.Lava = true; Rim(r); Sheet(r, -0.55f, mat, "Lava surface"); int k = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(r.width, r.height) / 5f)); for (int i = 0; i < k; i++) { float t = (i + 0.5f) / k; Point(_lv, "Lava light", new Vector3(r.width > r.height ? Mathf.Lerp(r.xMin, r.xMax, t) : r.center.x, 0.7f, r.width > r.height ? r.center.y : Mathf.Lerp(r.yMin, r.yMax, t)), new Color(1f, 0.36f, 0.1f), 11f, 9f, false, 0f); } }
         static void Pool(Rect r, Material floor, Material water)
-        { _map.Water.Add(r); var m = new Mesher(); m.Quad(new Vector3(r.xMin, -0.35f, r.yMin), new Vector3(r.xMin, -0.35f, r.yMax), new Vector3(r.xMax, -0.35f, r.yMax), new Vector3(r.xMax, -0.35f, r.yMin), Vector3.up); m.Save(_lv, "Pool floor", floor); Solid(_lv, "Pool bottom", new Vector3(r.center.x, -0.85f, r.center.y), new Vector3(r.width, 1, r.height)); var w = new GameObject("Pool").AddComponent<WaterPool>(); w.transform.SetParent(_lv.transform); w.transform.position = new Vector3(r.center.x, 0, r.center.y); w.Size = r.size; w.Level = -0.08f; Sheet(r, -0.08f, water, "Water"); }
+        { _map.Water.Add(r); var m = new Mesher(); m.Quad(new Vector3(r.xMin, -0.35f, r.yMin), new Vector3(r.xMin, -0.35f, r.yMax), new Vector3(r.xMax, -0.35f, r.yMax), new Vector3(r.xMax, -0.35f, r.yMin), Vector3.up); m.Save(_lv, "Pool floor", floor); Solid(_lv, "Pool bottom", new Vector3(r.center.x, -0.85f, r.center.y), new Vector3(r.width, 1, r.height)); var w = new GameObject("Pool").AddComponent<WaterPool>(); w.transform.SetParent(_lv.transform); w.transform.position = new Vector3(r.center.x, 0, r.center.y); w.Size = r.size; w.Level = -0.08f; Sheet(r, -0.08f, water, "Water"); Rim(r); Pads(r); }
+        /// <summary>Round leaves and a few flowers that lie on the water, in loose groups near the edges.</summary>
+        static void Pads(Rect r)
+        {
+            var q = new System.Random((int)(r.xMin * 7 + r.yMin * 13)); float N(float a, float b) => a + (float)q.NextDouble() * (b - a); var leaf = new Mesher(); var bloom = new Mesher();
+            for (int g = 0; g < 4; g++)
+            {
+                float cx = N(0, 1) < 0.5f ? N(r.xMin + 0.7f, r.xMin + 2f) : N(r.xMax - 2f, r.xMax - 0.7f), cz = N(r.yMin + 0.9f, r.yMax - 0.9f);
+                for (int i = 0; i < 7; i++)
+                {
+                    float a = N(0, 6.28f), d = N(0, 1.1f), s = N(0.14f, 0.34f), x = cx + Mathf.Cos(a) * d, z = cz + Mathf.Sin(a) * d; if (x < r.xMin + s || x > r.xMax - s || z < r.yMin + s || z > r.yMax - s) continue; float y = -0.065f + i * 0.0035f, cut = N(0, 6.28f); const int n = 11; var c = new Vector3(x, y, z);
+                    for (int k = 0; k < n; k++) { float u = cut + 0.25f + 5.8f * k / n, v = cut + 0.25f + 5.8f * (k + 1) / n; var p = c + new Vector3(Mathf.Cos(u) * s, 0.008f, Mathf.Sin(u) * s); var o = c + new Vector3(Mathf.Cos(v) * s, 0.008f, Mathf.Sin(v) * s); leaf.Quad(c, o, p, c, Vector3.up); }
+                    if (i == 0 && g % 2 == 0) for (int k = 0; k < 8; k++) { float u = k * Mathf.PI / 4; bloom.Block(c + new Vector3(Mathf.Cos(u) * 0.07f, 0.07f, Mathf.Sin(u) * 0.07f), new Vector3(0.05f, 0.12f, 0.02f), 0.008f, Quaternion.Euler(25f, -u * Mathf.Rad2Deg + 90f, 0)); }
+                }
+            }
+            leaf.Save(_lv, "Water leaves", Lit("WaterLeaf", new Color(0.13f, 0.27f, 0.09f), 0.45f), false); bloom.Save(_lv, "Water flowers", Lit("WaterFlower", new Color(0.85f, 0.7f, 0.78f), 0.4f), false);
+        }
         static void Sheet(Rect r, float y, Material mat, string name) { var m = new Mesher(); m.Quad(new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin), Vector3.up); m.Save(_lv, name, mat, false); }
         static void Rim(Rect r) { const float w = 0.35f; _trim.Block(new Vector3(r.center.x, 0.03f, r.yMin - w / 2), new Vector3(r.width + w * 2, 0.12f, w), 0.03f); _trim.Block(new Vector3(r.center.x, 0.03f, r.yMax + w / 2), new Vector3(r.width + w * 2, 0.12f, w), 0.03f); _trim.Block(new Vector3(r.xMin - w / 2, 0.03f, r.center.y), new Vector3(w, 0.12f, r.height), 0.03f); _trim.Block(new Vector3(r.xMax + w / 2, 0.03f, r.center.y), new Vector3(w, 0.12f, r.height), 0.03f); }
         static void Coffin(Vector3 at, float yaw, string enemy)
