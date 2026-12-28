@@ -70,7 +70,8 @@ Run the first group in Git Bash from `~/TheLastCandle`, one at a time (there is 
 | `bash AgentScripts/ng.sh village` / `build` | Makes the village / dungeon scenes again |
 | `... ng.sh check`, `trip`, `quests`, `bot`, `pad`, `ui`, `houses`, `slots`, `orbs`, `air`, `friends` | Tests |
 | `... ng.sh run Face Face.Go 60` | Finds models that look backwards |
-| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls` | Pictures and data for the website |
+| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls`, `... wiki fortress` | Pictures and data for the website and the library |
+| `... ng.sh maps`, then `python tools/library/library.py` | Maps from above, then the numbered library in the README |
 | `bash AgentScripts/forge-import.sh monsters` / `things` | Brings new Blender models into Unity |
 | `... ng.sh dist`, then `exe` | Builds the Windows game and tests it |
 | `bash tools/blender/bake-all.sh`, `bake-objects.sh` | Makes missing models in Blender |

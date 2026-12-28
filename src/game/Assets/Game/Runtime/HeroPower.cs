@@ -62,7 +62,20 @@ namespace TypeO
             _comboUntil = Time.time + (a.Windup + a.Active + a.Recovery) / Mathf.Max(0.3f, A.Stats[StatId.AttackSpeed]) + 0.55f;
         }
         /// <summary>The animation of the chain step.</summary>
-        public void Animate(CharacterVisual v, float hitAt) { Together.Blows++; switch (Combo) { case 1: v.Swing(0, hitAt); break; case 2: v.Swing(1, hitAt); break; case 3: v.Act(CharacterVisual.Move.Chop, hitAt); break; case 4: v.Swing(2, hitAt); break; default: v.Heavy(hitAt); v.Spin(hitAt, 0.3f); break; } }
+        public void Animate(CharacterVisual v, float hitAt)
+        {
+            Together.Blows++; string cls = _pc.Bag.Weapon?.Def.@class ?? "";   // every kind of weapon has its own chain of blows
+            void Do(CharacterVisual.Move m) => v.Act(m, hitAt); if (Combo >= 5 && cls != "" && cls != "club" && cls != "hammer") { v.Heavy(hitAt); v.Spin(hitAt, 0.3f); return; }
+            switch (cls)
+            {
+                case "": switch (Combo) { case 1: Do(CharacterVisual.Move.Jab); return; case 2: Do(CharacterVisual.Move.Cross); return; case 3: Do(CharacterVisual.Move.Rise); return; case 4: Do(CharacterVisual.Move.Jab); return; default: Do(CharacterVisual.Move.Cross); return; }
+                case "spear": case "lance": case "polearm": if (Combo == 2) v.Swing(1, hitAt); else Do(CharacterVisual.Move.Thrust); return;
+                case "dagger": case "claw": switch (Combo) { case 1: v.Swing(0, hitAt); return; case 2: Do(CharacterVisual.Move.Cross); return; case 3: v.Swing(1, hitAt); return; default: Do(CharacterVisual.Move.Thrust); return; }
+                case "axe": switch (Combo) { case 1: v.Swing(1, hitAt); return; case 2: v.Swing(0, hitAt); return; case 3: Do(CharacterVisual.Move.Chop); return; default: v.Swing(2, hitAt); return; }
+                case "club": case "hammer": case "mace": switch (Combo) { case 1: v.Swing(0, hitAt); return; case 2: v.Swing(1, hitAt); return; case 3: v.Heavy(hitAt); return; case 4: v.Swing(2, hitAt); return; default: Do(CharacterVisual.Move.Chop); v.Spin(hitAt, 0.3f); return; }
+            }
+            switch (Combo) { case 1: v.Swing(0, hitAt); break; case 2: v.Swing(1, hitAt); break; case 3: v.Act(CharacterVisual.Move.Chop, hitAt); break; case 4: v.Swing(2, hitAt); break; default: v.Heavy(hitAt); v.Spin(hitAt, 0.3f); break; }
+        }
 
         /// <summary>Everything seen and felt when the blow comes out.</summary>
         public void Show(AbilityDef a, Vector3 at, Vector3 fwd, float range, float arc, bool hit)

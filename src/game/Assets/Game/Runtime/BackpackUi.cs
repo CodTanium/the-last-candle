@@ -9,7 +9,7 @@ namespace TypeO
     /// The backpack window of MasimousII: worn gear around the living hero, 100 cells, drag and drop, marks, salvage and forge.
     /// The left side changes with the mode: worn gear, stash, shop or enchanting.
     /// </summary>
-    public sealed class BackpackUi : MonoBehaviour
+    public sealed partial class BackpackUi : MonoBehaviour
     {
         public enum Mode { Bag, Stash, Shop, Enchant }
         public static readonly Color[] Rar = { new Color(0.78f, 0.76f, 0.72f), new Color(0.4f, 0.85f, 0.4f), new Color(0.4f, 0.62f, 1f), new Color(0.8f, 0.45f, 1f), new Color(1f, 0.72f, 0.2f) }; static readonly string[] RarName = { "Common", "Uncommon", "Rare", "Epic", "Legendary" };
@@ -19,7 +19,7 @@ namespace TypeO
         /// <summary>Somebody who is no trader: sells nothing, buys for about half of what a trader pays.</summary>
         public static void Buyer(string who) { Show(Mode.Shop); _buyer = who; }
         static string _buyer = ""; public static string By = ""; public static void Show(Mode m, string merchant = null) { if (Application.isEditor) By = new System.Diagnostics.StackTrace(1, false).ToString().Replace("\n", " <- "); Boot(); _mode = m; _buyer = ""; _shopTab = 0; _shop = merchant == null ? null : GameData.Merchants.FirstOrDefault(x => x.name == merchant); Open = true; Npc.Close(); Sfx.Play("ui", Vector3.zero, 0.6f); }
-        public static void Hide() { Open = false; if (_i != null) { _i._drag = null; _i._ench = null; } }
+        public static void Hide() { Open = false; if (_i != null) { _i._drag = null; _i._ench = null; _i._select = false; _i._news = ""; } }
 
         static readonly Dictionary<string, Texture2D> _icons = new Dictionary<string, Texture2D>();
         public static Texture2D Icon(string n) { if (string.IsNullOrEmpty(n)) return null; if (_icons.TryGetValue(n, out var t) && t != null) return t; return _icons[n] = Resources.Load<Texture2D>("UI/Items/" + n) ?? Resources.Load<Texture2D>("UI/Items/" + n.Replace('-', '_').Replace('/', '_')); }
@@ -31,7 +31,7 @@ namespace TypeO
         {
             if (PlayerController.Instance == null) return; if (Pad.Bag) { if (Open) Hide(); else Show(Mode.Bag); }
             var kb = UnityEngine.InputSystem.Keyboard.current; if (kb == null) return;
-            if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) { if (Open) Hide(); else Show(Mode.Bag); }
+            ChooseKeys(PlayerController.Instance); if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) { if (Open) Hide(); else Show(Mode.Bag); }
         }
 
         static GUIStyle _title, _head, _c, _l, _r, _small, _wrap;
@@ -50,19 +50,21 @@ namespace TypeO
             GUI.matrix = Matrix4x4.identity; Kit.Begin(_mode == Mode.Bag ? 0f : 0.3f, new Rect(30, 20, 1540, 860)); _tip = null; _tipPrice = ""; var L = new Rect(30, 30, 560, 840); var bag = pc.Bag; if (Event.current.type == EventType.Repaint || Event.current.type == EventType.Layout) { _overSlot = null; _overArr = null; }
             // the right side: worn things on top, the backpack below; the left side only when there is a trader, a stash or an anvil
             var B = new Rect(930, 30, 640, 840); var D = new Rect(646, 30, 274, 840); _areas.Clear(); _areas.Add(Px(B));
-            if (_mode != Mode.Bag) { _areas.Add(Px(L)); if (_mode == Mode.Stash) Stash(pc, L); else if (_mode == Mode.Shop) Shop(pc, L); else Enchanting(pc, L); } if (_details) { _areas.Add(Px(D)); Side(pc, D); }
+            if (_mode != Mode.Bag) { _areas.Add(Px(L)); if (_mode == Mode.Stash) Stash(pc, L); else if (_mode == Mode.Shop) Shop(pc, L); else { Panel(L, "Anvil"); Smithy(pc, L); } } if (_details) { _areas.Add(Px(D)); Side(pc, D); }
             Panel(B, "Inventory"); Doll(pc, B); float ty = B.y + 372; for (int i = 0; i < Tabs.Length; i++) { var tr = new Rect(B.x + 18 + i * 100.8f, ty, 98, 28); if (Btn(tr, Tabs[i])) _tab = i; if (i == _tab) Fill(new Rect(tr.x + 8, tr.yMax - 4, tr.width - 16, 2), Gold); }
             _r.normal.textColor = Gold; _r.alignment = TextAnchor.MiddleLeft; UiText.Label(new Rect(B.x + 20, B.y + 403, 260, 22), $"{bag.Ashes:N0} ashes     {bag.Used} / {Backpack.Size}", _r); _r.normal.textColor = Bone; _r.alignment = TextAnchor.MiddleRight; _l.alignment = TextAnchor.MiddleRight;
-            UiText.Label(new Rect(B.x + 200, B.y + 403, B.width - 220, 22), Pad.Active ? (_mode == Mode.Shop ? "X: sell    B: close" : _mode == Mode.Stash ? "X: put in the stash    B: close" : _mode == Mode.Enchant ? "X: lay on the anvil    B: close" : "A: wear or use    X: mark    B: close") : _mode == Mode.Shop ? "Sell: right click, or drag it to the left" : _mode == Mode.Stash ? "Right click: put in the stash" : _mode == Mode.Enchant ? "Right click: lay on the anvil" : "Double click: wear or use    Drag out: drop", _l); _l.alignment = TextAnchor.MiddleLeft;
-            Grid(pc, bag.Bag, new Rect(B.x + 19, B.y + 428, 604, 372), 13, 46.4f); var y = B.y + 802; int marked = bag.Bag.Count(x => x != null && x.Marked); float bx = B.x + 18; bool Low(string t, float w, bool on = true) { var r = new Rect(bx, y, w, 30); bx += w + 6; return Btn(r, t, on); }
-            if (Low("Sort", 64)) bag.Sort(); if (Low("Wear best", 98)) { int n = WearBest(pc); Say(n > 0 ? $"{n} better things put on" : "You already wear the best you have"); Sfx.Play("ui", Vector3.zero, 0.8f, 0.7f); }
-            if (Low("Mark weak", 98)) for (int i = 0; i < Backpack.Size; i++) if (bag.Bag[i] is { } g && g.Def.Gear && bag.Compare(g) < 0f && g.Def.rarity < 3) g.Marked = true; if (Low($"Salvage ({marked})", 110, marked > 0)) { int n = bag.SalvageMarked(() => Random.value); Say($"{n} things became ore and ashes"); Sfx.Play("break_wood", Vector3.zero, 0.7f, 1.4f); }
-            if (Low(_details ? "Hide details" : "Details", 104)) _details = !_details; if (Low(Pad.Active ? "Close (B)" : "Close (I)", 98)) { Hide(); GUI.matrix = keep; return; }
+            UiText.Label(new Rect(B.x + 200, B.y + 403, B.width - 220, 22), _select ? (Pad.Active ? "A: choose    B: close" : "Click: choose    Shift: a row    L: lock") : Pad.Active ? (_mode == Mode.Shop ? "X: sell    B: close" : _mode == Mode.Stash ? "X: put in the stash    B: close" : _mode == Mode.Enchant ? "X: lay on the anvil    B: close" : "A: wear or use    X: mark    B: close") : _mode == Mode.Shop ? "Sell: right click, or drag it to the left" : _mode == Mode.Stash ? "Right click: put in the stash" : _mode == Mode.Enchant ? "Right click: lay on the anvil" : "Double click: wear    Space: choose    L: lock", _l); _l.alignment = TextAnchor.MiddleLeft;
+            Grid(pc, bag.Bag, new Rect(B.x + 19, B.y + 428, 604, 372), 13, 46.4f); var y = B.y + 802; if (_select || bag.Bag.Any(x => x != null && x.Marked)) ChooseRow(pc, B, y); else
+            {
+                float bx = B.x + 18; bool Low(string t, float w, bool on = true) { var r = new Rect(bx, y, w, 30); bx += w + 6; return Btn(r, t, on); }
+                if (Low("Select & sell", 150)) { _select = true; _last = -1; } if (Low("Sort", 80)) bag.Sort(); if (Low("Wear best", 120)) { int n = WearBest(pc); Say(n > 0 ? $"{n} better things put on" : "You already wear the best you have"); Sfx.Play("ui", Vector3.zero, 0.8f, 0.7f); }
+                if (Low(_details ? "Hide details" : "Details", 118)) _details = !_details; if (Low(Pad.Active ? "Close (B)" : "Close (I)", 110)) { Hide(); GUI.matrix = keep; return; }
+            }
             if (Time.unscaledTime - _msgAt < 4f) { Fill(new Rect(B.x + 120, B.y + 338, B.width - 240, 26), new Color(0f, 0f, 0f, 0.8f)); _c.normal.textColor = Gold; UiText.Label(new Rect(B.x, B.y + 339, B.width, 24), _msg, _c); _c.normal.textColor = Bone; }
             Drop(pc); if (_drag != null && Event.current.type == EventType.Repaint)
             {
                 var m = Event.current.mousePosition; var ic = Icon(_drag.Def.icon); if (ic != null) GUI.DrawTexture(new Rect(m.x - 30, m.y - 30, 60, 60), ic); if ((m - _downAt).sqrMagnitude > 36f && _mode == Mode.Shop && L.Contains(m)) { bool sell = _dragSlot == null && Sellable(_drag); _c.normal.textColor = sell ? Gold : Bad; UiText.Label(new Rect(m.x - 120, m.y + 32, 240, 22), _dragSlot != null ? "Take it off first" : sell ? $"Sell for {SellPrice(_drag)} ashes" : "Nobody buys this", _c); _c.normal.textColor = Bone; }
-                else if ((m - _downAt).sqrMagnitude > 36f && !Covered(m)) { _c.normal.textColor = _drag.Def.Quest ? Bad : Gold; UiText.Label(new Rect(m.x - 120, m.y + 32, 240, 22), _drag.Def.Quest ? "You must keep this" : "Drop on the ground", _c); _c.normal.textColor = Bone; }
+                else if ((m - _downAt).sqrMagnitude > 36f && !Covered(m)) { _c.normal.textColor = _drag.Def.Quest ? Bad : Gold; UiText.Label(new Rect(m.x - 120, m.y + 32, 240, 22), _drag.Def.Quest ? "You must keep this" : _drag.Lock ? "It is locked" : "Drop on the ground", _c); _c.normal.textColor = Bone; }
             }
             else if (_tip != null) Tip(pc, _tip);
             if (Event.current.isMouse) Event.current.Use(); GUI.matrix = keep;
@@ -76,7 +78,7 @@ namespace TypeO
             Fill(new Rect(r.x, r.y, r.width, t), ec); Fill(new Rect(r.x, r.yMax - t, r.width, t), ec); Fill(new Rect(r.x, r.y, t, r.height), ec); Fill(new Rect(r.xMax - t, r.y, t, r.height), ec);
             var ic = Icon(s.Def.icon); float k = Mathf.Min(r.width, r.height) - (over ? 2 : 7); if (ic != null) { var old = GUI.color; GUI.color = new Color(1, 1, 1, _drag == s || dim ? 0.25f : 1f); GUI.DrawTexture(new Rect(r.center.x - k / 2, r.center.y - k / 2, k, k), ic, ScaleMode.ScaleToFit); GUI.color = old; }
             if (s.Count > 1) UiText.Label(new Rect(r.x, r.y, r.width - 5, r.height - 3), s.Count.ToString(), _small); if (s.EnchLvl > 0) { _small.normal.textColor = Gold; UiText.Label(new Rect(r.x, r.y + 3, r.width - 5, 14), "+" + s.EnchLvl, _small); _small.normal.textColor = Color.white; }
-            if (power > 0f && !dim) UiArt.Draw(new Rect(r.x + 3, r.y + 3, 16, 16), Up, Good); if (s.Marked) { Fill(new Rect(r.x + 3, r.yMax - 6, r.width - 6, 3), Bad); UiArt.Draw(r, Kit.Glow, new Color(1f, 0.15f, 0.1f, 0.35f)); }
+            if (!dim) Signs(r, s); if (power > 0f && !dim && !_select) UiArt.Draw(new Rect(r.x + 3, r.y + 3, 16, 16), Up, Good); if (s.Marked) { Fill(new Rect(r.x + 3, r.yMax - 6, r.width - 6, 3), Bad); UiArt.Draw(r, Kit.Glow, new Color(1f, 0.15f, 0.1f, 0.35f)); }
         }
         static Texture2D _up; static Texture2D Up { get { if (_up != null) return _up; _up = new Texture2D(32, 32, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave }; for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) { float u = Mathf.Abs(x - 15.5f), v = 31 - y; bool head = v > 3 && v < 17 && u < (v - 3) * 0.95f, leg = v >= 17 && v < 28 && u < 5; bool rim = v > 0 && v < 20 && u < v * 0.95f + 1 || v >= 17 && v < 31 && u < 8; _up.SetPixel(x, y, head || leg ? Color.white : rim ? new Color(0, 0, 0, 0.85f) : Color.clear); } _up.Apply(); return _up; } }
         /// <summary>Tabs over the backpack: only fade the rest, nothing moves.</summary>
@@ -89,9 +91,9 @@ namespace TypeO
             for (int i = 0; i < arr.Length; i++)
             {
                 var r = new Rect(area.x + i % cols * cell, area.y + i / cols * cell, cell - 3, cell - 3); if (r.y > area.yMax) break; var s = arr[i]; Cell(r, s, s != null && s.Def.Gear && s.Def.lvl <= pc.Progress.Level ? pc.Bag.Compare(s) : 0f, s != null && (_mode == Mode.Enchant && !s.Def.Gear || arr == pc.Bag.Bag && !In(s.Def, _tab))); bool hit = Pad.Hit(r); if (!r.Contains(Pad.Mouse)) continue; _overArr = arr; _overAt = i; _overSlot = null; if (s == null) continue; _tip = s; _tipWorn = false; if (_mode == Mode.Shop) _tipPrice = Sellable(s) ? $"Sells for {SellPrice(s)} ashes" : "Nobody buys this";
-                if (hit) { First(pc, arr, i); continue; } if (Pad.Alt(r)) { Second(pc, arr, i); continue; }
+                if (_select && arr == pc.Bag.Bag && (hit || e.type == EventType.MouseDown && e.button == 0)) { Tick(arr, i, e.shift); if (!hit) e.Use(); continue; } if (hit) { First(pc, arr, i); continue; } if (Pad.Alt(r)) { Second(pc, arr, i); continue; }
                 if (e.type != EventType.MouseDown) continue;
-                if (e.button == 2) { if (arr == pc.Bag.Bag && (_mode == Mode.Shop ? Sellable(s) : Backpack.CanSalvage(s.Def))) s.Marked = !s.Marked; e.Use(); } else if (e.button == 1) { Second(pc, arr, i); e.Use(); } else if (e.clickCount >= 2) { _drag = null; First(pc, arr, i); e.Use(); } else { _drag = s; _dragFrom = arr; _dragAt = i; _dragSlot = null; _downAt = e.mousePosition; e.Use(); }
+                if (e.button == 2) { if (arr == pc.Bag.Bag && !s.Lock && (_mode == Mode.Shop ? Sellable(s) : Backpack.CanSalvage(s.Def))) s.Marked = !s.Marked; e.Use(); } else if (e.button == 1) { Second(pc, arr, i); e.Use(); } else if (e.clickCount >= 2) { _drag = null; First(pc, arr, i); e.Use(); } else { _drag = s; _dragFrom = arr; _dragAt = i; _dragSlot = null; _downAt = e.mousePosition; e.Use(); }
             }
         }
         void First(PlayerController pc, ItemStack[] arr, int i)
@@ -104,7 +106,7 @@ namespace TypeO
             var bag = pc.Bag; var s = arr[i]; switch (_mode)
             {
                 case Mode.Shop: Sell(pc, i); break; case Mode.Stash: Move(arr, i, arr == bag.Bag ? bag.Stash : bag.Bag); bag.Touch(); break; case Mode.Enchant: if (s.Def.Gear) _ench = s; break;
-                default: if (Backpack.CanSalvage(s.Def)) s.Marked = !s.Marked; else Say("This cannot be salvaged"); break;
+                default: if (Markable(s)) s.Marked = !s.Marked; else Say("This cannot be salvaged"); break;
             }
         }
         static bool Move(ItemStack[] from, int i, ItemStack[] to)
@@ -115,7 +117,7 @@ namespace TypeO
         /// <summary>Lays a thing from the backpack, the stash or the body on the ground, where the mouse points (at most 3.5 m away).</summary>
         public static bool Throw(PlayerController pc, ItemStack d, string slot, ItemStack[] from, int at)
         {
-            if (d == null || d.Def.Quest) return false; var bag = pc.Bag; if (slot != null) { if (bag.Worn[slot] != d) return false; bag.Worn[slot] = null; } else { if (from == null || from[at] != d) return false; from[at] = null; } bag.Touch(); d.Marked = false;
+            if (d == null || d.Def.Quest || d.Lock) return false; var bag = pc.Bag; if (slot != null) { if (bag.Worn[slot] != d) return false; bag.Worn[slot] = null; } else { if (from == null || from[at] != d) return false; from[at] = null; } bag.Touch(); d.Marked = false;
             var p = pc.transform.position; var to = (pc.Cursor() - p).WithY(0f); if (to.sqrMagnitude < 0.6f) to = pc.transform.forward * 1.6f; LootDrop.Drop(d, p + Vector3.ClampMagnitude(to, 3.5f), p + Vector3.up, true); return true;
         }
         void Drop(PlayerController pc)
@@ -149,8 +151,8 @@ namespace TypeO
         void Stash(PlayerController pc, Rect p) { Panel(p, "Stash"); UiText.Label(new Rect(p.x + 20, p.y + 62, 500, 22), "Safe here, also after death. Right click moves things.", _l); Grid(pc, pc.Bag.Stash, new Rect(p.x + 18, p.y + 92, 524, 540), 10, 52.4f); var bag = pc.Bag; UiText.Label(new Rect(p.x + 20, p.y + 650, 300, 24), $"Ashes in the chest: {bag.Banked:N0}", _l); int n = Mathf.Max(1, bag.Ashes / 2); if (Btn(new Rect(p.x + 20, p.y + 682, 160, 34), $"Put in {n}", bag.Ashes > 0)) { bag.Ashes -= n; bag.Banked += n; } if (Btn(new Rect(p.x + 190, p.y + 682, 160, 34), "Take all", bag.Banked > 0)) { bag.Ashes += bag.Banked; bag.Banked = 0; } }
 
         // ------------------------------------------------------------------ shop
-        static int SellPrice(ItemStack s) { float rate = 0.22f; if (_shop != null) foreach (var b in _shop.buys) if (b.what == s.Def.type || b.what == s.Def.id) rate = Mathf.Max(rate, b.rate); return Mathf.Max(1, Mathf.RoundToInt((s.Def.value * rate + s.Mods.Count * 6 + s.EnchLvl * 20) * s.Count * (_shop == null ? 0.5f : 1f))); }
-        static bool Sellable(ItemStack s) => s != null && !s.Def.Quest && s.Def.value > 0;
+        static int SellPrice(ItemStack s) { float rate = 0.22f; if (_shop != null) foreach (var b in _shop.buys) if (b.what == s.Def.type || b.what == s.Def.id) rate = Mathf.Max(rate, b.rate); return Mathf.Max(1, Mathf.RoundToInt((s.Def.value * rate + s.Mods.Count * 6 + s.EnchLvl * 20 + s.Rank * 12 + s.Tier * 40) * s.Count * (_shop == null ? 0.5f : 1f))); }
+        static bool Sellable(ItemStack s) => s != null && !s.Lock && !s.Def.Quest && s.Def.value > 0;
         /// <summary>The last things sold, newest first: the hero can have them back for the same price.</summary>
         public static readonly List<(ItemStack s, int paid)> Sold = new List<(ItemStack, int)>(); static Backpack _soldFrom; const int SoldMax = 8; static int _shopTab;
         public static bool BuyBack(PlayerController pc, int i) { if (i < 0 || i >= Sold.Count) return false; var (s, paid) = Sold[i]; int k = System.Array.IndexOf(pc.Bag.Bag, null); if (pc.Bag.Ashes < paid || k < 0) return false; pc.Bag.Bag[k] = s; pc.Bag.Ashes -= paid; Sold.RemoveAt(i); pc.Bag.Touch(); return true; }
@@ -162,7 +164,7 @@ namespace TypeO
         {
             Panel(p, _shop?.name ?? (_buyer != "" ? _buyer : "Merchant")); if (_soldFrom != pc.Bag) { Sold.Clear(); _soldFrom = pc.Bag; } if (_shop == null) _shopTab = 1; float y = p.y + 106;
             if (_shop != null && Btn(new Rect(p.x + 18, p.y + 66, 150, 32), "Buy")) _shopTab = 0; if (Btn(new Rect(p.x + (_shop != null ? 174 : 18), p.y + 66, 190, 32), $"Buy back ({Sold.Count})")) _shopTab = 1; Fill(new Rect(p.x + (_shopTab == 1 && _shop != null ? 182 : 26), p.y + 94, _shopTab == 1 ? 174 : 134, 2), Gold);
-            int mark = 0, worth = 0; foreach (var b in pc.Bag.Bag) if (b != null && b.Marked && Sellable(b)) { mark++; worth += SellPrice(b); } if (Btn(new Rect(p.x + 18, p.yMax - 50, 300, 34), mark > 0 ? $"Sell marked ({mark}) for {worth:N0}" : "Sell marked (0)", mark > 0)) { int got = SellMarked(pc); Say($"Sold {mark} things for {got} ashes"); Sfx.Play("loot", Vector3.zero, 0.9f); } UiText.Label(new Rect(p.x + 330, p.yMax - 45, 214, 24), "Middle click: mark", _l);
+            int mark = 0, worth = 0; foreach (var b in pc.Bag.Bag) if (b != null && b.Marked && Sellable(b)) { mark++; worth += SellPrice(b); } if (Btn(new Rect(p.x + 18, p.yMax - 50, 300, 34), mark > 0 ? $"Sell marked ({mark}) for {worth:N0}" : "Sell marked (0)", mark > 0)) { int got = SellMarked(pc); Say($"Sold {mark} things for {got} ashes"); Sfx.Play("loot", Vector3.zero, 0.9f); } UiText.Label(new Rect(p.x + 330, p.yMax - 45, 214, 24), "Space: choose", _l);
             if (_shopTab == 1)
             {
                 if (Sold.Count == 0) UiText.Label(new Rect(p.x + 24, y + 8, 510, 90), _shop == null ? $"{_buyer} has nothing to sell, but buys your things for about half of what a trader pays. Drag them here." : "Drag things from your backpack to this side to sell them. The last 8 lie here, and you can have them back for the same price.", _wrap);
@@ -179,14 +181,14 @@ namespace TypeO
         // ------------------------------------------------------------------ enchanting + forge
         void Enchanting(PlayerController pc, Rect p)
         {
-            Panel(p, "Anvil"); if (Event.current.type == EventType.Repaint || Event.current.type == EventType.Layout) _overSlot = null; var bag = pc.Bag; UiText.Label(new Rect(p.x + 20, p.y + 62, 520, 22), "Worn gear (right click to choose):", _l); string[] sl = { "weapon", "shield", "head", "chest", "hands", "legs", "ring1", "ring2", "amulet" }; for (int i = 0; i < 9; i++) Slot(pc, sl[i], new Rect(p.x + 18 + i * 58.4f, p.y + 90, 55, 55), "");
-            var box = new Rect(p.x + 18, p.y + 164, 524, 420); Fill(box, new Color(0.08f, 0.06f, 0.055f)); if (_ench == null) { UiText.Label(box, "Right click a weapon, armour or jewel", _c); }
+            var bag = pc.Bag; UiText.Label(new Rect(p.x + 20, p.y + 98, 520, 22), "Worn gear (right click to choose):", _l); string[] sl = { "weapon", "shield", "head", "chest", "hands", "legs", "ring1", "ring2", "amulet" }; for (int i = 0; i < 9; i++) Slot(pc, sl[i], new Rect(p.x + 18 + i * 58.4f, p.y + 122, 55, 55), "");
+            var box = new Rect(p.x + 18, p.y + 190, 524, 420); Fill(box, new Color(0.08f, 0.06f, 0.055f)); if (_ench == null) { UiText.Label(box, "Right click a weapon, armour or jewel", _c); }
             else
             {
                 Cell(new Rect(box.x + 14, box.y + 14, 84, 84), _ench); _head.normal.textColor = Rar[_ench.Def.rarity]; UiText.Label(new Rect(box.x + 112, box.y + 20, 400, 34), _ench.Name, _head); _head.normal.textColor = Gold; UiText.Label(new Rect(box.x + 112, box.y + 56, 400, 24), _ench.EnchLvl >= 3 ? "Fully enchanted" : $"Next step: {Backpack.EnchCost(_ench)} ore and {Backpack.EnchAshes(_ench)} ashes", _l);
                 for (int i = 0; i < 4; i++) { string id = Backpack.EnchIds[i]; var r = new Rect(box.x + 14, box.y + 116 + i * 74, 496, 66); Fill(r, new Color(0.12f, 0.09f, 0.075f)); var ic = Icon(ItemDb.Get(Backpack.Ores[i])?.icon); if (ic != null) GUI.DrawTexture(new Rect(r.x + 8, r.y + 8, 50, 50), ic); UiText.Label(new Rect(r.x + 70, r.y + 8, 300, 24), $"{Backpack.EnchNames[i]}   (you have {bag.Count(Backpack.Ores[i])})", _l); UiText.Label(new Rect(r.x + 70, r.y + 34, 240, 24), Backpack.EnchText(_ench.Def, id, Mathf.Min(3, (_ench.Ench == id ? _ench.EnchLvl : 0) + 1)), _wrap); if (Btn(new Rect(r.xMax - 108, r.y + 16, 98, 34), "Enchant", bag.CanEnchant(_ench, id)) && bag.Enchant(_ench, id)) { Say(_ench.Name + " hums with power"); Sfx.Play("boss_phase", Vector3.zero, 0.5f, 1.8f); } }
             }
-            var f = new Rect(p.x + 18, p.y + 604, 524, 130); Fill(f, new Color(0.08f, 0.06f, 0.055f)); UiText.Label(new Rect(f.x + 14, f.y + 8, 400, 34), $"Forge arm  {bag.Forge} / 10", _head); UiText.Label(new Rect(f.x + 14, f.y + 42, 500, 24), $"Every weapon hits {bag.Forge * 10}% harder. Next: {bag.ForgeCost} ashes + 3 materials (you have {bag.Materials})", _l); if (Btn(new Rect(f.x + 14, f.y + 80, 160, 36), "Forge", bag.CanForge) && bag.DoForge()) { Say("The forge arm grows"); Sfx.Play("hit_heavy", Vector3.zero, 1f, 0.8f); }
+            var f = new Rect(p.x + 18, p.y + 620, 524, 130); Fill(f, new Color(0.08f, 0.06f, 0.055f)); UiText.Label(new Rect(f.x + 14, f.y + 8, 400, 34), $"Forge arm  {bag.Forge} / 10", _head); UiText.Label(new Rect(f.x + 14, f.y + 42, 500, 24), $"Every weapon hits {bag.Forge * 10}% harder. Next: {bag.ForgeCost} ashes + 3 materials (you have {bag.Materials})", _l); if (Btn(new Rect(f.x + 14, f.y + 80, 160, 36), "Forge", bag.CanForge) && bag.DoForge()) { Say("The forge arm grows"); Sfx.Play("hit_heavy", Vector3.zero, 1f, 0.8f); }
         }
 
         void Side(PlayerController pc, Rect p)
@@ -208,7 +210,7 @@ namespace TypeO
             if (d.type == "weapon") { yield return ($"Damage x{0.55f + 0.45f * d.dmg:0.00}    speed {d.spd:0.0}    reach {d.reach:0}", Bone); if (d.elem != "" && d.elem != "physical") yield return ("Burns with " + d.elem, HeroPower.Glow(d.elem)); } if (d.type == "skill") yield return ($"{d.mana:0} mana, every {d.cd:0.0} s", new Color(0.5f, 0.7f, 1f));
             if (d.def > 0) yield return ($"+{d.def * 1.5f:0} armor", Bone); if (d.hp > 0) yield return ($"+{d.hp:0} health", Bone); if (d.type != "skill" && d.type != "potion" && d.mana > 0) yield return ($"+{d.mana:0} mana", Bone); if (d.stam > 0) yield return ($"+{d.stam:0} stamina", Bone); if (d.Gear && d.crit > 0) yield return ($"+{d.crit * 100:0}% crit chance", Bone); if (d.spellpow > 0) yield return ($"+{d.spellpow * 100:0}% spell power", Bone); if (d.heal > 0) yield return ($"Heals {d.heal:0}", Bone); if (d.type == "potion" && d.mana > 0) yield return ($"Gives {d.mana:0} mana", Bone);
             foreach (var m in s.Mods) { bool whole = m.Stat is StatId.MaxHealth or StatId.Armor or StatId.MaxMana or StatId.MaxStamina; yield return (m.Pct != 0f ? $"+{m.Pct * 100:0}% {Nice(m.Stat)}" : whole ? $"+{m.Flat:0} {Nice(m.Stat)}" : m.Stat == StatId.HealthRegen ? $"+{m.Flat:0.0} {Nice(m.Stat)}" : $"+{m.Flat * 100:0}% {Nice(m.Stat)}", new Color(0.55f, 0.75f, 1f)); }
-            if (s.EnchLvl > 0) yield return (Backpack.EnchText(d, s.Ench, s.EnchLvl), Gold); if (d.set != "" && ItemDb.Sets.TryGetValue(d.set, out var set)) yield return ($"{set.name} ({pc.Bag.SetCount(d.set)}/{set.pieces})", Good);
+            if (s.Rank + s.Tier > 0) yield return ($"Rank {s.Rank}, tier {s.Tier}: +{(s.Boost - 1f) * 100:0}% on its own numbers", Gold); if (s.EnchLvl > 0) yield return (Backpack.EnchText(d, s.Ench, s.EnchLvl), Gold); if (d.set != "" && ItemDb.Sets.TryGetValue(d.set, out var set)) yield return ($"{set.name} ({pc.Bag.SetCount(d.set)}/{set.pieces})", Good);
             if (d.Gear) { float c = pc.Bag.Compare(s); yield return (worn ? $"Worn, power {s.Power:0}" : $"Power {s.Power:0}  ({(c >= 0 ? "+" : "")}{c:0} against yours)", worn ? Gold : c > 0 ? Good : Bad); }
         }
         void Tip(PlayerController pc, ItemStack s)

@@ -28,25 +28,27 @@ namespace TypeO.Core
 
     public sealed class ItemStack
     {
-        public ItemDef Def; public int Count = 1, EnchLvl; public string Ench = ""; public bool Marked; public readonly List<StatMod> Mods = new List<StatMod>();
+        public ItemDef Def; public int Count = 1, EnchLvl; public string Ench = ""; public bool Marked, Lock; public int Rank, Tier, Temper; public readonly List<StatMod> Mods = new List<StatMod>();
         public ItemStack(ItemDef d, int n = 1) { Def = d; Count = n; }
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        public bool Plain => EnchLvl == 0 && Mods.Count == 0;
-        public string Key => $"{Def.id}:{Count}:{Ench}:{EnchLvl}:{string.Join(";", Mods.Select(m => $"{(int)m.Stat},{m.Flat.ToString("R", Inv)},{m.Pct.ToString("R", Inv)}"))}";
+        public bool Plain => EnchLvl == 0 && Mods.Count == 0 && Rank == 0 && Tier == 0 && !Lock;
+        /// <summary>Smith work makes the thing itself stronger: 5% a rank, 8% a tier.</summary>
+        public float Boost => 1f + 0.05f * Rank + 0.08f * Tier;
+        public string Key => $"{Def.id}:{Count}:{Ench}:{EnchLvl}:{string.Join(";", Mods.Select(m => $"{(int)m.Stat},{m.Flat.ToString("R", Inv)},{m.Pct.ToString("R", Inv)}"))}" + (Rank + Tier + Temper > 0 || Lock ? $":{Rank}:{Tier}:{Temper}:{(Lock ? 1 : 0)}" : "");
         public static ItemStack Parse(string s)
         {
             var p = s.Split(':'); if (p.Length < 5 || !(ItemDb.Get(p[0]) is { } d)) return null; var st = new ItemStack(d, int.Parse(p[1], Inv)) { Ench = p[2], EnchLvl = int.Parse(p[3], Inv) };
-            foreach (var m in p[4].Split(';')) { var q = m.Split(','); if (q.Length == 3) st.Mods.Add(new StatMod((StatId)int.Parse(q[0], Inv), float.Parse(q[1], Inv), float.Parse(q[2], Inv), "gear")); } return st;
+            foreach (var m in p[4].Split(';')) { var q = m.Split(','); if (q.Length == 3) st.Mods.Add(new StatMod((StatId)int.Parse(q[0], Inv), float.Parse(q[1], Inv), float.Parse(q[2], Inv), "gear")); } if (p.Length >= 9) { st.Rank = int.Parse(p[5], Inv); st.Tier = int.Parse(p[6], Inv); st.Temper = int.Parse(p[7], Inv); st.Lock = p[8] == "1"; } return st;
         }
         static string Pre(StatId s) => s switch { StatId.Damage => "Cruel", StatId.CritChance => "Keen", StatId.CritDamage => "Deadly", StatId.AttackSpeed => "Quick", StatId.MaxHealth => "Hale", StatId.Armor => "Warded", StatId.MoveSpeed => "Fleet", StatId.SpellPower => "Arcane", StatId.MaxMana => "Sage's", StatId.HealthRegen => "Mending", StatId.CooldownReduction => "Restless", _ => "Tempered" };
         static string Post(StatId s) => s switch { StatId.Damage => "of Slaughter", StatId.CritChance => "of the Hawk", StatId.CritDamage => "of Ruin", StatId.AttackSpeed => "of Haste", StatId.MaxHealth => "of the Ox", StatId.Armor => "of the Wall", StatId.MoveSpeed => "of the Wind", StatId.SpellPower => "of the Choir", StatId.MaxMana => "of Dreams", StatId.HealthRegen => "of Mercy", StatId.ResistFire => "of the Salamander", StatId.ResistCold => "of the Hearth", StatId.ResistPoison => "of the Antidote", _ => "of the Pilgrim" };
-        public string Name => (Mods.Count > 0 ? Pre(Mods[0].Stat) + " " : "") + Def.name + (Mods.Count > 1 ? " " + Post(Mods[1].Stat) : "") + (EnchLvl > 0 ? $" +{EnchLvl}" : "");
+        public string Name => (Mods.Count > 0 ? Pre(Mods[0].Stat) + " " : "") + Def.name + (Mods.Count > 1 ? " " + Post(Mods[1].Stat) : "") + (EnchLvl > 0 ? $" +{EnchLvl}" : "") + (Tier > 0 ? " " + new[] { "", "I", "II", "III", "IV", "V" }[Math.Min(5, Tier)] : "");
         /// <summary>One number for "is this better?".</summary>
         public float Power
         {
             get
             {
-                var d = Def; float p = d.dmg * 30f * d.spd + d.crit * 120f + d.def * 1.6f + d.hp * 0.6f + d.mana * 0.4f + d.stam * 0.3f + d.spellpow * 90f + d.rarity * 4f + EnchLvl * 9f;
+                var d = Def; float p = (d.dmg * 30f * d.spd + d.crit * 120f + d.def * 1.6f + d.hp * 0.6f + d.mana * 0.4f + d.stam * 0.3f + d.spellpow * 90f) * Boost + d.rarity * 4f + EnchLvl * 9f;
                 foreach (var m in Mods) p += m.Stat is StatId.MaxHealth or StatId.Armor or StatId.MaxMana or StatId.MaxStamina ? m.Flat * 0.5f : m.Stat == StatId.HealthRegen ? m.Flat * 5f : (m.Flat + m.Pct) * 100f; return p;
             }
         }
@@ -73,7 +75,7 @@ namespace TypeO.Core
             foreach (var kv in Worn)
             {
                 var s = kv.Value; if (s == null || s.Def.type == "skill") continue; var d = s.Def; int l = s.EnchLvl;
-                A(StatId.MaxHealth, d.hp); A(StatId.Armor, d.def * 1.5f); A(StatId.MaxStamina, d.stam); A(StatId.MaxMana, d.mana); A(StatId.CritChance, d.crit); A(StatId.SpellPower, d.spellpow); foreach (var m in s.Mods) A(m.Stat, m.Flat, m.Pct);
+                float q = s.Boost; A(StatId.MaxHealth, d.hp * q); A(StatId.Armor, d.def * 1.5f * q); A(StatId.MaxStamina, d.stam * q); A(StatId.MaxMana, d.mana * q); A(StatId.CritChance, d.crit * q); A(StatId.SpellPower, d.spellpow * q); foreach (var m in s.Mods) A(m.Stat, m.Flat, m.Pct);
                 if (d.type == "weapon") { A(StatId.AttackSpeed, (d.spd - 1f) * 0.8f); if (s.Ench == "silver") A(StatId.CritChance, 0.04f * l); else if (s.Ench == "void") A(StatId.SpellPower, 0.08f * l); }
                 else switch (s.Ench) { case "iron": A(StatId.Armor, 7.5f * l); break; case "silver": A(StatId.CritChance, 0.03f * l); break; case "ember": A(StatId.MaxHealth, 12 * l); break; case "void": A(StatId.MaxMana, 12 * l); A(StatId.SpellPower, 0.05f * l); break; }
             }
@@ -81,7 +83,7 @@ namespace TypeO.Core
         }
         public int SetCount(string set) => string.IsNullOrEmpty(set) ? 0 : Worn.Values.Count(s => s != null && s.Def.set == set);
         /// <summary>Damage of the worn weapon as a multiplier (rusted sword = 1), with forge and enchant.</summary>
-        public float WeaponMul { get { var w = Weapon; if (w == null) return 0.7f; return (0.55f + 0.45f * w.Def.dmg) * (1f + 0.1f * Forge) * (1f + (w.Ench == "iron" ? 0.06f : w.Ench == "ember" ? 0.12f : 0f) * w.EnchLvl); } }
+        public float WeaponMul { get { var w = Weapon; if (w == null) return 0.7f; return (0.55f + 0.45f * w.Def.dmg) * w.Boost * (1f + 0.1f * Forge) * (1f + (w.Ench == "iron" ? 0.06f : w.Ench == "ember" ? 0.12f : 0f) * w.EnchLvl); } }
 
         public int Add(string id, int n = 1)
         {
@@ -130,9 +132,9 @@ namespace TypeO.Core
                 case "ring": case "amulet": G("ore_silver", (1 + r) * c); if (r >= 2) G("ore_void", (r - 1) * c); break;
                 case "skill": case "scroll": G("ore_void", (1 + r / 2) * c); break; case "potion": G("ore_ember", c / 3); break; default: G(r >= 2 ? "ore_void" : luck > 0.5f ? "ore_ember" : "ore_iron", Math.Max(1, c / 2)); break;
             }
-            if (r >= 3 && luck > 0.4f) G("ore_ember", 1); if (r >= 4) G("ore_void", 2); if (s.Mods.Count > 1) G("ore_silver", s.Mods.Count / 2); if (s.EnchLvl > 0) G("ore_" + s.Ench, s.EnchLvl * 2); return y;
+            if (r >= 3 && luck > 0.4f) G("ore_ember", 1); if (r >= 4) G("ore_void", 2); if (s.Mods.Count > 1) G("ore_silver", s.Mods.Count / 2); if (s.EnchLvl > 0) G("ore_" + s.Ench, s.EnchLvl * 2); Smith.Yield(s, G); return y;
         }
-        public Dictionary<string, int> Salvage(int i, float luck) { var s = Bag[i]; if (s == null || !CanSalvage(s.Def)) return null; var y = Yield(s, luck); Bag[i] = null; int ash = Math.Max(1, s.Def.value / 5) * s.Count; foreach (var kv in y) Add(kv.Key, kv.Value); Ashes += ash; y["ashes"] = ash; Touch(); return y; }
+        public Dictionary<string, int> Salvage(int i, float luck) { var s = Bag[i]; if (s == null || s.Lock || !CanSalvage(s.Def)) return null; var y = Yield(s, luck); Bag[i] = null; Smith.Worked?.Invoke("salvage"); int ash = Math.Max(1, s.Def.value / 5) * s.Count; foreach (var kv in y) Add(kv.Key, kv.Value); Ashes += ash; y["ashes"] = ash; Touch(); return y; }
         public int SalvageMarked(Func<float> luck) { int n = 0; for (int i = 0; i < Size; i++) if (Bag[i] is { Marked: true } && Salvage(i, luck()) != null) n++; return n; }
         static readonly string[] Order = { "weapon", "shield", "head", "chest", "hands", "legs", "ring", "amulet", "skill", "scroll", "potion", "ore", "material", "trophy", "quest" };
         public void Sort() { var all = Bag.Where(s => s != null).OrderBy(s => Array.IndexOf(Order, s.Def.type)).ThenByDescending(s => s.Def.rarity).ThenBy(s => s.Def.name).ToList(); Array.Clear(Bag, 0, Size); for (int i = 0; i < all.Count; i++) Bag[i] = all[i]; Changed?.Invoke(); }
@@ -169,13 +171,18 @@ namespace TypeO.Core
         }
         public static void Roll(ItemStack s, Rng rng, int level)
         {
-            int n = s.Def.rarity == 0 ? (rng.Chance(0.35f) ? 1 : 0) : s.Def.rarity == 1 ? rng.Range(1, 3) : s.Def.rarity; float k = 1f + level * 0.08f; var used = new HashSet<StatId>();
+            int n = s.Def.rarity == 0 ? (rng.Chance(0.35f) ? 1 : 0) : s.Def.rarity == 1 ? rng.Range(1, 3) : s.Def.rarity; var used = new HashSet<StatId>();
             while (used.Count < n)
             {
-                var t = Rolls[rng.Range(0, Rolls.Length)]; if (!used.Add(t)) continue; bool pct = t == StatId.MoveSpeed;
-                float v = t switch { StatId.MaxHealth => rng.Range(8f, 20f) * k, StatId.Armor => rng.Range(5f, 13f) * k, StatId.MaxMana => rng.Range(6f, 16f) * k, StatId.HealthRegen => rng.Range(0.5f, 1.6f) * k, StatId.MoveSpeed => rng.Range(0.02f, 0.07f), StatId.CritChance => rng.Range(0.01f, 0.05f), StatId.CritDamage => rng.Range(0.05f, 0.2f), _ => rng.Range(0.03f, 0.11f) };
-                s.Mods.Add(new StatMod(t, pct ? 0f : v, pct ? v : 0f, "gear"));
+                var t = Rolls[rng.Range(0, Rolls.Length)]; if (used.Add(t)) s.Mods.Add(RollOne(t, rng, level));
             }
+        }
+        /// <summary>One magic property of this kind, as strong as the level allows.</summary>
+        public static StatMod RollOne(StatId t, Rng rng, int level)
+        {
+            float k = 1f + level * 0.08f; bool pct = t == StatId.MoveSpeed;
+                float v = t switch { StatId.MaxHealth => rng.Range(8f, 20f) * k, StatId.Armor => rng.Range(5f, 13f) * k, StatId.MaxMana => rng.Range(6f, 16f) * k, StatId.HealthRegen => rng.Range(0.5f, 1.6f) * k, StatId.MoveSpeed => rng.Range(0.02f, 0.07f), StatId.CritChance => rng.Range(0.01f, 0.05f), StatId.CritDamage => rng.Range(0.05f, 0.2f), _ => rng.Range(0.03f, 0.11f) };
+            return new StatMod(t, pct ? 0f : v, pct ? v : 0f, "gear");
         }
         public static ItemStack Common(Rng rng, int level)
         {

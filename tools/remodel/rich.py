@@ -215,7 +215,45 @@ def weapon_spear(k):
     w, le, st, g = objects.wood((.23, .14, .07)), leather(), steel((.32, .33, .36)), gold(); _haft(k, 1.62, .0155, .62, .98, w, le, st); k.lathe([(.017, 1.48), (.024, 1.50), (.0235, 1.58), (.028, 1.60), (.020, 1.66), (.012, 1.72)], (0, 0, 0), st, 'x', 18); [k.ring((0, 0, z), .025, .0055, g, 'x') for z in (1.505, 1.59)]
     n = 26; ring = [(1, 0), (.5, .55), (.13, .7), (0, 1.0), (-.13, .7), (-.5, .55), (-1, 0), (-.5, -.55), (-.13, -.7), (0, -1.0), (.13, -.7), (.5, -.55)]; vs = [V((x * (.014 + .046 * sin(min(1, t * 1.9) * math.pi / 2) * (1 - t) ** .8), y * .0135 * (1 - .75 * t), 1.66 + .33 * t)) for t in [i / n for i in range(n + 1)] for x, y in ring]; q = len(ring); k.mesh('blade', vs, [(i * q + j, i * q + (j + 1) % q, (i + 1) * q + (j + 1) % q, (i + 1) * q + j) for i in range(n) for j in range(q)] + [tuple(range(q))[::-1], tuple(range(n * q, n * q + q))], st, 'x', False)
     [_moon(k, s, 1.635, .012, .075, .014, .030, .009, st, .02) for s in (1, -1)]; red = cloth((.36, .03, .025)); [k.tube([V((cos(a) * .020, sin(a) * .020, 1.50)), V((cos(a) * .040, sin(a) * .040, 1.44)), V((cos(a) * .034, sin(a) * .034, 1.35 + .02 * (i % 3)))], [.0045, .0065, .002], red, 'x', 5) for i, a in enumerate([j * math.tau / 16 for j in range(16)])]
-objects.OBJ.update({f.__name__: f for f in (weapon_axe, weapon_club, weapon_dagger, weapon_spear)})
+def _disc(k, r, dome, th, m, n=64, rings=10, out=lambda a: 1.0, cy=.5):
+    """a domed plate that stands upright and looks to -y; out(angle) = its outline"""
+    vs = [V((0, -dome, cy)), V((0, -dome + th, cy))]; fs = []
+    for s in (0, 1):
+        for i in range(1, rings + 1):
+            for j in range(n): a = math.tau * j / n; u = i / rings; q = r * u * out(a); vs.append(V((cos(a) * q, -dome * (1 - u * u) + s * th, cy + sin(a) * q)))
+    I = lambda s, i, j: 2 + s * rings * n + (i - 1) * n + j % n
+    for s in (0, 1):
+        for j in range(n): t = (s, I(s, 1, j), I(s, 1, j + 1)); fs.append(t if s == 0 else t[::-1])
+        for i in range(1, rings):
+            for j in range(n): q = (I(s, i, j), I(s, i + 1, j), I(s, i + 1, j + 1), I(s, i, j + 1)); fs.append(q if s == 0 else q[::-1])
+    fs += [(I(0, rings, j), I(1, rings, j), I(1, rings, j + 1), I(0, rings, j + 1)) for j in range(n)]; return k.mesh('plate', vs, fs, m, 'x', True)
+def weapon_shield1(k):
+    w, st, le = objects.wood((.27, .16, .08)), steel((.27, .28, .30)), leather(); _disc(k, .47, .075, .022, w); [k.box((x, -.071 + .30 * x * x, .5), (.006, .014, 2 * (.45 ** 2 - x * x) ** .5), mat('gap', (.05, .03, .02), (.02, .012, .008), 9), 'x') for x in (-.33, -.22, -.11, .11, .22, .33)]
+    k.ring((0, -.004, .5), .465, .017, st, 'x', axis='Y', n=60); k.ball((0, -.075, .5), (.105, .058, .105), st, 'x', seg=30); k.ring((0, -.070, .5), .118, .010, st, 'x', axis='Y', n=30); [k.ball((cos(a) * .465, -.022, .5 + sin(a) * .465), .0105, st, 'x', seg=10) for a in [math.tau * i / 18 for i in range(18)]]; [k.ball((cos(a) * .135, -.078, .5 + sin(a) * .135), .009, st, 'x', seg=10) for a in [math.tau * i / 6 for i in range(6)]]
+    [k.tube([V((cos(a) * r, -.082 + .32 * r * r, .5 + sin(a) * r)) for r in (.13, .22, .32, .45)], [.020, .017, .014, .012], st, 'x', 8, flat=.45, up=V((0, 1, 0))) for a in [math.tau * i / 4 + math.pi / 4 for i in range(4)]]; k.tube([V((-.16, .02, .5)), V((0, .075, .5)), V((.16, .02, .5))], .016, le, 'x', 10)
+def weapon_shield2(k):
+    st, g, bl, le = steel((.33, .34, .37)), gold(), cloth((.30, .03, .03)), leather(); out = lambda a: (1.0 if sin(a) >= 0 else 1 + .42 * (-sin(a)) ** 3) * (.80 + .20 * abs(sin(a)) if sin(a) < .3 else min(1.05, .82 / max(.60, abs(cos(a))) if abs(cos(a)) > .72 else .93 / max(.7, sin(a)))) * .92
+    _disc(k, .47, .085, .016, st, 72, 12, out, .56); rim = [V((cos(a) * .47 * out(a), -.006, .56 + sin(a) * .47 * out(a))) for a in [math.tau * i / 72 for i in range(73)]]; Plain.tube(k, rim, .0135, g, 'x', 10); inn = [V((cos(a) * .40 * out(a), -.030, .56 + sin(a) * .40 * out(a))) for a in [math.tau * i / 72 for i in range(73)]]; Plain.tube(k, inn, .0055, g, 'x', 8)
+    k.tube([V((0, -.045, .20)), V((0, -.080, .40)), V((0, -.092, .58)), V((0, -.052, .88))], [.014, .024, .030, .018], g, 'x', 10, flat=.5, up=V((0, 1, 0))); k.tube([V((-.29, -.050, .66)), V((-.12, -.086, .66)), V((.12, -.086, .66)), V((.29, -.050, .66))], [.016, .026, .026, .016], g, 'x', 10, flat=.5, up=V((1, 0, 0))); k.ball((0, -.104, .66), (.036, .022, .036), mat('ruby', (.45, .015, .02), (.18, .004, .006), 6, .1), 'x', seg=18); [k.ball((cos(a) * .435 * out(a), -.022, .56 + sin(a) * .435 * out(a)), .008, g, 'x', seg=10) for a in [math.tau * i / 20 for i in range(20)]]; k.tube([V((-.16, .02, .56)), V((0, .075, .56)), V((.16, .02, .56))], .016, le, 'x', 10)
+def _sword(k, L, w0, w1, th, guard, grip, m, le, g, curve=0.0, waves=0.0, fuller=True):
+    _haft(k, grip, .0145, .03, grip - .03, le, le, g); k.ball((0, 0, -.006), (.026, .018, .026), g, 'x', seg=18); z0 = grip + .012; Plain.tube(k, [V((x * guard, 0, z0 - .004 + .028 * abs(x) ** 2.4)) for x in [i / 9 - 1 for i in range(19)]], [.0085 + .005 * abs(i / 9 - 1) ** 2 for i in range(19)], g, 'x', 12); [k.ball((s * guard, 0, z0 + .026), .0145, g, 'x', seg=14) for s in (1, -1)]; k.box((0, 0, z0 + .006), (.050, .032, .036), g, 'x', bevel=.007)
+    n = 44; ring = [(1, 0), (.62, .72), (.24, 1.0), (.10, .45 if fuller else 1.05), (-.10, .45 if fuller else 1.05), (-.24, 1.0), (-.62, .72), (-1, 0), (-.62, -.72), (-.24, -1.0), (-.10, -.45 if fuller else -1.05), (.10, -.45 if fuller else -1.05), (.24, -1.0), (.62, -.72)]; q = len(ring); vs = []
+    for i in range(n + 1):
+        t = i / n; w = (w0 + (w1 - w0) * t) * min(1, ((1.0 - t) / .11) ** .7 if t > .89 else 1) + 1e-4; mid = curve * t * t + waves * sin(t * 19) * (1 - t)
+        for x, y in ring: yy = y if t < .74 or abs(x) > .11 or not fuller else y * (1 + min(1, (t - .74) / .06) * 1.1); vs.append(V((mid + x * w, yy * th * (1 - .55 * t), z0 + .012 + L * t)))
+    k.mesh('blade', vs, [(i * q + j, i * q + (j + 1) % q, (i + 1) * q + (j + 1) % q, (i + 1) * q + j) for i in range(n) for j in range(q)] + [tuple(range(q))[::-1], tuple(range(n * q, n * q + q))], m, 'x', False)
+def weapon_sword(k): _sword(k, .86, .030, .021, .0062, .115, .19, steel((.38, .39, .42)), leather((.12, .05, .03)), steel((.24, .23, .22)))
+def weapon_greatsword(k): _sword(k, 1.12, .044, .030, .0075, .175, .30, steel((.30, .32, .36)), leather((.05, .05, .07)), gold()); st = steel((.30, .32, .36)); [k.spike((s * .035, 0, .40), (s * .10, 0, .47), .016, st, 'x', n=8) for s in (1, -1)]
+def weapon_flame(k): _sword(k, .95, .038, .024, .0068, .13, .21, steel((.33, .27, .25)), leather((.20, .04, .03)), gold(), waves=.022); k.ball((0, -.018, .222), (.016, .010, .016), glow((1, .35, .05), 6), 'x', seg=14)
+def weapon_curved(k): _sword(k, .80, .030, .034, .0062, .07, .18, steel((.40, .40, .40)), leather((.03, .10, .10)), gold(), curve=.13, fuller=False)
+def weapon_katana(k): _sword(k, .92, .019, .016, .0060, .055, .26, steel((.44, .45, .48)), leather((.03, .03, .05)), steel((.12, .11, .11)), curve=-.075, fuller=False)
+def weapon_hammer(k):
+    w, le, st, g = objects.wood((.20, .12, .06)), leather(), steel((.26, .27, .30)), gold(); _haft(k, .90, .0175, .05, .30, w, le, st); k.box((0, 0, .80), (.27, .105, .115), st, 'x', bevel=.014); [k.box((s * .145, 0, .80), (.045, .135, .145), st, 'x', bevel=.012) for s in (1, -1)]; [k.box((s * .085, 0, .80), (.014, .113, .123), g, 'x', bevel=.004) for s in (1, -1)]; k.box((0, 0, .80), (.055, .116, .126), g, 'x', bevel=.006); k.spike((0, 0, .86), (0, 0, .99), .021, st, 'x', n=10); [k.ball((s * .172, y * .040, .80 + z * .044), .0085, st, 'x', seg=8) for s in (1, -1) for y in (1, -1) for z in (1, -1)]
+def weapon_staff(k):
+    w, le, g = objects.wood((.17, .11, .07)), leather((.10, .05, .12)), gold(); k.tube([(0, 0, 0), (.008, 0, .3), (-.006, .004, .7), (.008, 0, 1.1), (0, 0, 1.45)], [.019, .017, .0175, .019, .024], w, 'x', 14); Plain.tube(k, [V((cos(i * .7) * .0195, sin(i * .7) * .0195, .42 + .36 * i / 300)) for i in range(301)], .0055, le, 'x', 6); [k.ring((0, 0, z), .024, .006, g, 'x') for z in (.41, .79, 1.36)]
+    for i in range(4): a = i * math.tau / 4; k.tube([V((cos(a) * .015, sin(a) * .015, 1.40)), V((cos(a) * .085, sin(a) * .085, 1.50)), V((cos(a) * .088, sin(a) * .088, 1.62)), V((cos(a) * .030, sin(a) * .030, 1.72))], [.013, .012, .010, .004], w, 'x', 10)
+    k.ball((0, 0, 1.575), .056, glow((.55, .35, 1), 6), 'x', seg=22)
+objects.OBJ.update({f.__name__: f for f in (weapon_axe, weapon_club, weapon_dagger, weapon_spear, weapon_shield1, weapon_shield2, weapon_sword, weapon_greatsword, weapon_flame, weapon_curved, weapon_katana, weapon_hammer, weapon_staff)})
 # monsters that were borrowed mannequins before (same columns as bestiary.txt); GameData.cs gives them to the enemies husk and archer
 NEW = """hollow_husk|Hollow Husk|M|crypt|norm|flesh:ash|ghoul|orange|rags:brown,leather:brown|none|none|physical
 gloam_archer|Gloam Archer|R|crypt|thin|flesh:pale|skull|green|leather:brown,rags:black,cape:black,mantle:brown,hood:brown|none|bow|physical"""
@@ -442,10 +480,13 @@ def make_rich(name):
     n = R.triangles(low); R.gpu(); pictures_of(name, tall); print(f'RICH OK {name}: {n} triangles, {len(low.data.materials)} materials, {tall:.2f} m, {time.time() - t0:.0f} s', flush=True)
 
 def make_thing(name):
-    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); R.Mat.all.clear(); random.seed(7); k = Kit(); k.rnd = random.Random(zlib.crc32(name.encode())); objects.OBJ[name](k)
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); R.Mat.all.clear(); random.seed(7); k = Kit(); k.rnd = random.Random(zlib.crc32(name.encode())); skin = objects.OBJ[name](k); opt = dict(voxel=.011, smooth=5, amp=.006, scale=9, ridge=0.0, squash=(1, 1, 1), fine=.0008, tris=9000); living = isinstance(skin, dict)
     if name in EXTRA: EXTRA[name](k, sys.modules['__main__'])
-    for o in k.body: o['bone'] = 'Hips'
-    k.parts += k.body; k.body = []; low, tall = finish(k, name, {}, {'village_flower_cart': 22000, 'brass_gear_pile': 18000, 'crypt_bone_pile': 18000}.get(name, 12000), 1024, False); w = max(max(abs(v.co.x), abs(v.co.y)) for v in low.data.vertices) * 2
+    if living: opt.update(skin)       # an animal: the body stays one skin
+    else:
+        for o in k.body: o['bone'] = 'Hips'
+        k.parts += k.body; k.body = []
+    low, tall = finish(k, name, opt if living else {}, {'village_flower_cart': 22000, 'brass_gear_pile': 18000, 'crypt_bone_pile': 18000}.get(name, 12000), 1024, False); w = max(max(abs(v.co.x), abs(v.co.y)) for v in low.data.vertices) * 2
     if not DRAFT:
         active(low); bpy.ops.object.material_slot_remove_unused(); folder = os.path.join(MODELS, name); os.makedirs(folder, exist_ok=True)
         bpy.ops.export_scene.fbx(filepath=os.path.join(folder, name + '.fbx'), use_selection=True, bake_anim=False, mesh_smooth_type='FACE', object_types={'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True)

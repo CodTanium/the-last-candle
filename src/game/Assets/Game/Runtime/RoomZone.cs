@@ -10,8 +10,9 @@ namespace TypeO
     public sealed class RoomZone : MonoBehaviour
     {
         [System.Serializable] public struct Pack { public string Id; public int Count; public Vector3 At; public float Spread; public bool Elite; public bool Guardian; }
-        public string Title = ""; public Vector2 Size; public List<Pack> Packs = new List<Pack>(); public Color Sky = new Color(0.17f, 0.2f, 0.28f), Fog = new Color(0.012f, 0.016f, 0.024f); public float Moon = 0.9f; public bool HasSeal;
-        public bool Entered { get; private set; } public bool Woken { get; private set; } public EnemyBrain Guardian { get; private set; } public bool SealBroken { get; private set; }
+        public string Title = ""; public Vector2 Size; public List<Pack> Packs = new List<Pack>(), Later = new List<Pack>(); public Color Sky = new Color(0.17f, 0.2f, 0.28f), Fog = new Color(0.012f, 0.016f, 0.024f); public float Moon = 0.9f; public bool HasSeal;
+        bool _late, _quiet; /// <summary>Everything that lived here is dead, the second wave too.</summary>
+        public bool Quiet => _quiet; public bool Entered { get; private set; } public bool Woken { get; private set; } public EnemyBrain Guardian { get; private set; } public bool SealBroken { get; private set; }
         public readonly List<EnemyBrain> Alive = new List<EnemyBrain>();
         public static readonly List<RoomZone> All = new List<RoomZone>(); void OnEnable() => All.Add(this); void OnDisable() => All.Remove(this);
         public bool Inside(Vector3 p, float grow = 0f) { var d = transform.InverseTransformPoint(p); return Mathf.Abs(d.x) < Size.x / 2 + grow && Mathf.Abs(d.z) < Size.y / 2 + grow; }
@@ -22,6 +23,8 @@ namespace TypeO
             if (!Woken && Inside(p, 11f)) { Woken = true; foreach (var k in Packs) Spawn(k); }
             if (!Entered && Inside(p, -0.5f)) { Entered = true; DungeonRun.Current?.Enter(this); }
             Alive.RemoveAll(e => e == null || e.State == AiState.Dead);
+            if (!_late && Entered && Later.Count > 0 && Alive.Count <= 3 && Inside(p, 2f)) { _late = true; Hud.Toast("More of them are coming!"); Sfx.Play("boss_phase", p, 0.35f, 1.5f); int n = Alive.Count; foreach (var k in Later) Spawn(k); for (int i = n; i < Alive.Count; i++) { var e = Alive[i]; Fx.Ring(e.transform.position, 1.2f, new Color(1f, 0.35f, 0.1f, 0.8f)); Particles.Puff(e.transform.position, 1.4f); e.Hear(pc.Actor); } }
+            if (!_quiet && Entered && Packs.Count > 0 && Alive.Count == 0 && (_late || Later.Count == 0)) { _quiet = true; QuestBook.Event(ObjectiveKind.ClearCamp, Title); if (Later.Count > 0) { Hud.Toast(Realm.Room(Title) + " is quiet."); LootDrop.Spawn(p + pc.transform.forward * 1.5f, false, true); } }
             if (HasSeal && Woken && !SealBroken && Guardian == null) { SealBroken = true; DungeonRun.Current?.BreakSeal(this); }
             if (Guardian != null && Guardian.State == AiState.Dead) Guardian = null;
         }

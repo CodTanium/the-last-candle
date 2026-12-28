@@ -14,7 +14,7 @@
 - Goal: isometric 3D action RPG, graphics in the direction of Diablo and Path of Exile.
 - Own code and content go in `Assets/Game`. Do not edit `Assets/Mirror`.
 - Every MonoBehaviour needs its own file with the same name, or Unity loses it when the scene is saved.
-- Never edit scenes by hand. `Editor/VillageBuilder.cs` + `HouseBuilder.cs` make the village (`ng.sh village`); `Editor/DepthsBuilder.cs` + `DepthsTwo.cs` make the two dungeons (`ng.sh build`).
+- Never edit scenes by hand. `Editor/VillageBuilder.cs` + `HouseBuilder.cs` make the village (`ng.sh village`); `Editor/DepthsBuilder.cs` + `DepthsTwo.cs` + `DepthsWings.cs` make the two dungeons (`ng.sh build`). They do not compile: run `ng.sh compile` first after a code change.
 - Files in `AgentScripts` must not have the same name as a game file.
 
 ## Where things are
@@ -25,6 +25,13 @@
 | Bodies of monsters and objects | `tools/blender`, then `AgentScripts/forge-import.sh`, `Editor/ForgeBuilder.cs`, `ObjectBuilder.cs` |
 | Better character models | `tools/remodel` (guide: its `README.md`), Unity side `Editor/RemodelBuilder.cs`. Change the recipe and run it again, never `Models/Remodel/<id>` by hand; `Backup/` there is the old prefab. Villagers use `Warden_Classic.prefab` (`Folk.cs`) |
 | Better monsters, objects, weapons, house pieces | `tools/remodel/rich.sh` and `pieces.sh` (same `README.md`). The game uses `Models/Remodel/<id>` when it is there, else the first version in `Models/Forge` or `Models/Objects`. Look with `ng.sh run Lineup Lineup.Monsters`, check with `ng.sh run RichCheck RichCheck.Go` |
+| **Numbers of things** ("House 1", "Stage 2", "Boss 7", "Room A5") | the library in `README.md`, ids in `docs/library/codes.json`. After a change: `ng.sh wiki village`, `DEPTH=1..5 ng.sh wiki halls`, `ng.sh wiki fortress`, `ng.sh maps`, then `python tools/library/library.py`. Never change a number |
+| Bosses | `Runtime/BossMind.cs` (`Kits`: kin, two changes, attacks, second life), `BossSigns.cs`; test `BossTest` |
+| Second groups, quiet camps | `RoomZone.Later`, `RoomZone.Quiet`; test `RoomTest` (`DEPTH=1` or `2`) |
+| Weapon in the hand | `Runtime/HandGrip.cs`, model by name in `CharacterVisual.ModelOf`; pictures `GripShot` |
+| Bends, looks, leans | `Runtime/BodyMotion.cs`; moves come into the controllers with `ng.sh run Kit2 Kit2.Go`; test `MotionTest` |
+| Craft, salvage, ranks | `Core/Smith.cs`, `Runtime/CraftUi.cs`; test `SmithTest` |
+| Animals | shape `tools/blender/animals.py`, bones `Editor/AnimalBuilder.cs`, life `Runtime/Grazer.cs`; test `AnimalTest` |
 | Combat, spells | `Runtime/HeroPower.cs`, `Strike.cs`, `WeaponMoves.cs`, `BossSigns.cs` |
 | Items and traders | `Resources/Data/items.json`, `merchants.json`, `Core/Items.cs` |
 | Old stone (temple, rocks, palms, stalls) | `tools/blender/ruins.py` makes the pieces, `Shaders/Carved.shader` the look, `Editor/OldStoneBuilder.cs` places them in the village, `Editor/OldHallsBuilder.cs` in the dungeon |

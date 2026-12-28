@@ -11,7 +11,7 @@ namespace TypeO
     /// knockback through NavMeshAgent.Move so enemies never leave the mesh. Elites add affix behaviour; bosses add phases.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(Actor))]
-    public sealed class EnemyBrain : MonoBehaviour
+    public sealed partial class EnemyBrain : MonoBehaviour
     {
         public string EnemyId = "husk";
         public EliteAffix[] Affixes = new EliteAffix[0];
@@ -61,6 +61,7 @@ namespace TypeO
             if (IsBoss) { var glow = new GameObject("boss light").AddComponent<Light>(); glow.transform.SetParent(transform, false); var side = Quaternion.Inverse(transform.rotation) * -CameraRig.Forward; glow.transform.localPosition = side * (Actor.Radius + 3.5f) + Vector3.up * 8f; glow.type = LightType.Point; glow.color = Color.Lerp(new Color(1f, 0.72f, 0.5f), BossGlow, 0.35f); glow.range = 16f; glow.intensity = 55f; glow.shadows = LightShadows.None; }   // so the giant is seen in a dark hall
             if (Small) { stats.Add(new StatMod(StatId.MaxHealth, 0f, -0.65f, "small")); stats.Add(new StatMod(StatId.Damage, -0.4f, 0f, "small")); transform.localScale = Vector3.one * 0.68f; Actor.Health.Revive(1f); }
             if (Has(EliteAffix.Shielded)) Actor.Guard = Ward; if (Buried) foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            if (IsBoss) MindStart(); if (_echo) { Actor.SetTint(BossGlow * 0.25f); }
             Actor.OnHit += OnHit;
             Actor.OnDeath += OnDeath;
             _agent.speed = stats[StatId.MoveSpeed];
@@ -80,27 +81,13 @@ namespace TypeO
             EliteAffix.Summoner => new Color(0.6f, 0.2f, 1f), EliteAffix.Shielded => new Color(0.35f, 0.65f, 1f), EliteAffix.Volatile => new Color(1f, 0.75f, 0.1f), EliteAffix.Splitter => new Color(0.4f, 1f, 0.35f), _ => new Color(0.6f, 0f, 0.2f)
         };
 
+        BodyMotion _motion;
         void OnHit(Actor attacker, DamageResult r, HitReaction reaction)
         {
+            if (_motion == null) _motion = BodyMotion.On(Visual, IsBoss ? 2.4f : Def.Role == EnemyRole.Brute ? 1.6f : 1f); if (_motion != null) _motion.Kick(attacker != null ? transform.position - attacker.transform.position : -transform.forward, 0.6f + r.Weight * 0.9f + (r.Crit ? 0.5f : 0f));
             if (_target == null && attacker != null) _target = attacker;   // aggro on hit
-            if (reaction == HitReaction.Stagger) { Enter(AiState.Stagger); Visual?.Hit(); }
+            if (reaction == HitReaction.Stagger) { Enter(AiState.Stagger); if (Visual != null) { if (r.Weight >= 0.7f && !IsBoss) Visual.Act(CharacterVisual.Move.Knock, 0.3f); else Visual.Act(CharacterVisual.Move.HitHead, 0.3f); } }
             else if (reaction == HitReaction.Flinch && State != AiState.Windup && Def.Role != EnemyRole.Boss) Visual?.Hit();   // flinch on every hit, but never cancels a telegraphed attack
-            if (IsBoss)
-            {
-                int p = BossPhases.PhaseFor(Actor.Health.Fraction);
-                if (p != BossPhase)
-                {
-                    BossPhase = p;
-                    Actor.Stats.Add(new StatMod(StatId.AttackSpeed, 0f, 0.2f, "phase"));
-                    Actor.Stats.Add(new StatMod(StatId.MoveSpeed, 0f, 0.15f, "phase"));
-                    Actor.Health.InvulnerableTime = 1.2f;   // roar: short break the player can read
-                    CameraRig.Shake(0.7f);
-                    Sfx.Play("boss_phase", transform.position, 1f, 0.6f);
-                    Fx.Ring(transform.position, 6f, new Color(1f, 0.3f, 0.1f));
-                    Enter(AiState.Recover); _stateTime = -0.8f;
-                    BossPhaseChanged?.Invoke(this, p);
-                }
-            }
         }
 
         // ---- MasimousII monster mods
@@ -149,7 +136,7 @@ namespace TypeO
             if (_agent.isOnNavMesh) _agent.isStopped = true;
             _agent.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
-            LastWish(); if (!Small) LootDrop.Spawn(transform.position, IsBoss, IsElite, transform.position + Vector3.up);
+            if (IsBoss) MindEnd(); LastWish(); if (!Small && !_echo) LootDrop.Spawn(transform.position, IsBoss, IsElite, transform.position + Vector3.up);
             Killed?.Invoke(this);
             PlayerController.Instance?.OnEnemyDown(this);
         }
@@ -164,7 +151,7 @@ namespace TypeO
             if (_agent.isOnNavMesh) _agent.speed = Actor.Stats[StatId.MoveSpeed] * Actor.Status.MoveFactor;
 
             if (Buried_Tick()) return; if (FallIntoPit()) return;
-            if (Rush(dt)) return; if (IsBoss) BossRain(dt);
+            if (Rush(dt)) return; _life += dt; if (IsBoss) { MindTick(dt); BossRain(dt); }
             if (Actor.Knockback.sqrMagnitude > 0.01f && _agent.isOnNavMesh) _agent.Move(Actor.Knockback * dt);   // stays on the navmesh
             if (Actor.Status.CannotAct) { Stop(); if (_tele != null) { _tele.Cancel(); _tele = null; State = AiState.Recover; } return; }
 
@@ -267,9 +254,26 @@ namespace TypeO
             else if (Def.Role == EnemyRole.Brute) { _teleArc = 70f; _teleRadius = Range + 0.8f; }
             else if (IsBoss) PickBossAttack(tp, ref windup);
             if (_teleRadius > 0f && (Def.Role != EnemyRole.Swarm)) _tele = Telegraph.Show(_telePos, _teleFwd, _teleRadius, _teleArc, windup);
-            if (Visual != null) { if (Def.Role == EnemyRole.Brute || IsBoss) Visual.Heavy(windup); else if (_attackKind == "shoot") Visual.Shout(windup); else Visual.Attack(9f, windup); }
+            if (Visual != null && windup > 0.1f) Swing(windup);
             Enter(AiState.Windup);
             _stateTime = 0f; _windupTime = windup; _glint = false;
+        }
+        int _last = -1;
+        /// <summary>Which move the body shows: by weapon and by kind of attack, never the same twice in a row.</summary>
+        void Swing(float w)
+        {
+            void Do(CharacterVisual.Move m) => Visual.Act(m, w); int Roll(int n) { int i = Random.Range(0, n); if (i == _last) i = (i + 1) % n; _last = i; return i; }
+            if (IsBoss) { switch (_attackKind) { case "slam": if (Roll(2) == 0) Do(CharacterVisual.Move.Chop); else Visual.Heavy(w); return; case "sweep": if (Roll(3) == 0) Visual.Heavy(w); else Visual.Swing(_last, w); return; case "nova": case "sign": case "rain": case "summon": Visual.Shout(w); return; case "barrage": Do(CharacterVisual.Move.Throw); return; default: Visual.Heavy(w); return; } }
+            if (_attackKind == "shoot") { if (Def.Weapon is "staff" or "bow" or "") Visual.Shout(w); else Do(CharacterVisual.Move.Throw); return; }
+            if (Def.Role == EnemyRole.Brute) { int r = Roll(4); if (r == 0) Do(CharacterVisual.Move.Chop); else if (r == 1) Visual.Swing(2, w); else if (r == 2 && Def.Weapon == "none") Do(CharacterVisual.Move.Rise); else Visual.Heavy(w); return; }
+            switch (Def.Weapon)
+            {
+                case "none": switch (Roll(4)) { case 0: Do(CharacterVisual.Move.Cross); return; case 1: Do(CharacterVisual.Move.Rise); return; default: Visual.Attack(9f, w); return; }
+                case "spear": case "scythe": switch (Roll(3)) { case 0: Visual.Swing(1, w); return; default: Do(CharacterVisual.Move.Thrust); return; }
+                case "dagger": switch (Roll(4)) { case 0: Do(CharacterVisual.Move.Thrust); return; case 1: Do(CharacterVisual.Move.Cross); return; default: Visual.Swing(_last - 2, w); return; }
+                case "": Visual.Swing(Roll(3), w); return;
+                default: switch (Roll(4)) { case 3: Do(CharacterVisual.Move.Chop); return; default: Visual.Swing(_last, w); return; }
+            }
         }
         float _windupTime, _rush = -1f; bool _rushHit; public static int Charges;
         void BeginCharge(Vector3 tp)
@@ -291,8 +295,8 @@ namespace TypeO
 
         void PickBossAttack(Vector3 tp, ref float windup)
         {
-            float r = Random.value;
-            if (BossPhase >= 2 && _summonCd <= 0f) { _attackKind = "summon"; _teleRadius = 0f; windup = 0.8f; _summonCd = 12f; return; }
+            if (PickMove(tp, ref windup)) return; float r = Random.value;
+            if (BossPhase >= 2 && _summonCd <= 0f) { _summonCd = 22f; if (KinAlive < 2) { _attackKind = "summon"; _teleRadius = 0f; windup = 0.8f; return; } }
             if (BossPhase >= 3 && r < 0.3f) { _attackKind = "nova"; _telePos = transform.position; _teleRadius = 11f; _teleArc = 360f; windup = 1.4f; return; }
             if (r > 0.88f || (BossPhase >= 2 && r > 0.8f)) { _attackKind = "sign"; _teleRadius = 0f; windup = 0.9f; return; }
             if (r > 0.74f) { _attackKind = "barrage"; _teleRadius = 0f; windup = 0.75f; return; }
@@ -303,9 +307,9 @@ namespace TypeO
 
         void Windup()
         {
-            if (!_glint && _stateTime > _windupTime - 0.26f && Def.Role != EnemyRole.Swarm && _attackKind != "summon") { _glint = true; Strike.Glint(transform.position + Vector3.up * (Actor.Radius * 2f + 0.9f) + transform.forward * 0.5f, _attackKind == "nova" ? new Color(1f, 0.3f, 0.1f) : new Color(1f, 0.85f, 0.4f)); }   // "parry now"
+            if (!_glint && _windupTime > 0.3f && _stateTime > _windupTime - 0.26f && Def.Role != EnemyRole.Swarm && _attackKind != "summon") { _glint = true; Strike.Glint(transform.position + Vector3.up * (Actor.Radius * 2f + 0.9f) + transform.forward * 0.5f, _attackKind == "nova" ? new Color(1f, 0.3f, 0.1f) : new Color(1f, 0.85f, 0.4f)); }   // "parry now"
             if (_stateTime < _windupTime) { if (_attackKind == "shoot" && _target != null) Face(_target.transform.position, Time.deltaTime); return; }
-            _tele = null;
+            _tele = null; if (IsBoss && Move(_attackKind)) return;
             var hit = new HitSpec { BaseDamage = Def.Damage, Type = DamageType.Physical, Force = Def.Force, PoiseDamage = Def.Damage, Weight = IsBoss ? 1f : Def.Role == EnemyRole.Brute ? 0.8f : 0.3f };
             if (Affixes != null && System.Array.IndexOf(Affixes, EliteAffix.Brutal) >= 0) hit.BaseDamage *= 1.6f;
             if (Def.HitType != DamageType.Physical) { hit.Type = Def.HitType; hit.ApplyChill = Def.HitChill; hit.ApplyBurnDps = Def.HitBurnDps; hit.ApplyPoisonDps = Def.HitPoisonDps; }
@@ -320,8 +324,7 @@ namespace TypeO
                     if (_target != null) Projectile.Fire(transform.position + Vector3.up * 1.2f + transform.forward * 0.6f, Flat(_target.transform.position - transform.position).normalized, 16f, hit, Actor);
                     break;
                 case "summon":
-                    for (int i = 0; i < 3; i++) Spawner.SpawnEnemy("thrall", transform.position + Quaternion.Euler(0, i * 120f, 0) * Vector3.forward * 3f, null);
-                    CameraRig.Shake(0.3f);
+                    Call(3); CameraRig.Shake(0.3f);
                     break;
                 case "nova": hit.Type = DamageType.Fire; hit.ApplyBurnDps = 6f; DealArea(hit, _telePos, _teleFwd, _teleRadius, 360f); break;
                 default: DealArea(hit, _telePos, _teleFwd, _teleRadius, _teleArc); break;
@@ -364,7 +367,7 @@ namespace TypeO
 
         void AnimateBody(float dt)
         {
-            if (Visual != null) { Visual.Stepping(_agent.enabled ? _agent.velocity : Vector3.zero); return; }   // the Animator shows it
+            if (Visual != null) { if (_motion == null && _target != null) _motion = BodyMotion.On(Visual, IsBoss ? 2.4f : Def.Role == EnemyRole.Brute ? 1.6f : 1f); if (_motion != null) _motion.Watch = _target != null && State != AiState.Dead ? _target.transform : null; Visual.Stepping(_agent.enabled ? _agent.velocity : Vector3.zero); return; }   // the Animator shows it
             if (Body == null) return;
             float lean = State == AiState.Windup ? -15f * Mathf.Clamp01(_stateTime / Mathf.Max(0.01f, _windupTime))
                 : State == AiState.Recover && _stateTime < 0.15f ? 25f : State == AiState.Stagger ? -25f : Actor.FlinchTime > 0f ? -10f : 0f;

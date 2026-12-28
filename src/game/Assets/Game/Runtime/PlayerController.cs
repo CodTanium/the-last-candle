@@ -340,7 +340,7 @@ namespace TypeO
         public void FaceTo(Vector3 dir) { _face = dir; transform.rotation = Quaternion.LookRotation(dir); _hasTarget = false; }
         public void Teleport(Vector3 p) { _cc.enabled = false; transform.position = p + Vector3.up * 0.1f; _cc.enabled = true; if (DeathPit.At(p, 0.5f) == null) _safe = p; _vel = Vector3.zero; _hasTarget = false; _attackTarget = null; }
         public Vector3 Cursor() { if (_cam == null) _cam = Camera.main; if (Pad.Active) return Pad.Aim(this, _face, CameraRelative(Input.MoveVector)); return Input.CursorGround(_cam, transform.position.y, out var c, _groundMask) ? c : transform.position + _face * 4f; }
-        string _look; void Look() { if (Visual == null) return; var w = Bag.Weapon?.Def; var k = w == null ? "" : w.@class + w.elem + w.rarity; if (k == _look) return; _look = k; Visual.Wield(w?.@class, w == null ? Color.white : HeroPower.Glow(w.elem), w?.rarity ?? 0, w?.reach ?? 76f); }
+        string _look; void Look() { if (Visual == null) return; var w = Bag.Weapon?.Def; var sh = Bag.Worn["shield"]?.Def; var k = (w == null ? "" : w.id) + "/" + sh?.id; if (k == _look) return; _look = k; Visual.Shield(sh); Visual.Wield(w?.@class, w == null ? Color.white : HeroPower.Glow(w.elem), w?.rarity ?? 0, w?.reach ?? 76f, CharacterVisual.ModelOf(w)); }
 
         public void SetMoveTarget(Vector3 p)
         {
@@ -450,16 +450,21 @@ namespace TypeO
         }
         public int ShoulderPushes { get; private set; }
 
+        BodyMotion _motion; float _watchAt, _blow;
+        /// <summary>The nearest living enemy: the hero keeps an eye on it.</summary>
+        Transform Foe(float far) { Transform best = null; float d = far * far; foreach (var a in Actor.All) { if (a == null || !a.Alive || a.Team != Team.Enemy) continue; float q = (a.transform.position - transform.position).sqrMagnitude; if (q < d) { d = q; best = a.transform; } } return best; }
+        void Struck(Actor by, DamageResult r, HitReaction how) { _blow = r.Weight; if (_motion != null) _motion.Kick(by != null ? transform.position - by.transform.position : -transform.forward, 0.6f + r.Weight); }
         void AnimateBody(float dt)
         {
             if (Visual != null)
             {
-                if (_fx == null) { Visual.Pace = 1.12f; _fx = HeroFx.Add(this); }
+                if (_fx == null) { Visual.Pace = 1.12f; _fx = HeroFx.Add(this); _motion = BodyMotion.On(Visual); Actor.OnHit += Struck; }
+                if (_motion != null && Time.time > _watchAt) { _watchAt = Time.time + 0.25f; _motion.Watch = Foe(9f); }
                 var real = _cc.velocity - Actor.Knockback; real.y = 0f; if (Time.deltaTime > 0f) RealVelocity = Vector3.Lerp(RealVelocity, Vector3.ClampMagnitude(real, _vel.magnitude + 0.5f), 1f - Mathf.Exp(-35f * dt)); Visual.Stepping(RealVelocity);   // the way really covered: legs stop at a wall
                 var cur = Runner.Current;   // trail from the second half of the wind-up through the first part of recovery
                 Visual.SetTrail(cur != null && cur.Shape != AbilityShape.Self && (Runner.Phase == AttackPhase.Active || (Runner.Phase == AttackPhase.Windup && Runner.PhaseTime > cur.Windup * 0.5f) || (Runner.Phase == AttackPhase.Recovery && Runner.PhaseTime < 0.12f)));
                 Visual.Dead(!Actor.Alive);
-                if (Actor.Health.Staggered && !_wasStaggered) Visual.Hit();
+                if (Actor.Health.Staggered && !_wasStaggered) { if (_blow >= 0.75f) Visual.Act(CharacterVisual.Move.Knock, 0.3f); else Visual.Hit(); }
                 _wasStaggered = Actor.Health.Staggered;
                 return;
             }

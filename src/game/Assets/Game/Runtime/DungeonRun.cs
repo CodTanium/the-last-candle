@@ -41,7 +41,7 @@ namespace TypeO
             {
                 if (_moonAt < 0f) { _moonAt = Room.Moon; _sky = Sky(Room); _fog = Fog(Room); }
                 float k = 1f - Mathf.Exp(-1.6f * Time.deltaTime); _moonAt = Mathf.Lerp(_moonAt, Room.Moon, k); _sky = Color.Lerp(_sky, Sky(Room), k); _fog = Color.Lerp(_fog, Fog(Room), k);
-                if (Moon != null) Moon.intensity = _moonAt; RenderSettings.ambientSkyColor = _sky; RenderSettings.ambientEquatorColor = _sky * 0.75f; RenderSettings.ambientGroundColor = _sky * 0.45f; RenderSettings.fogColor = _fog; if (Camera.main != null) Camera.main.backgroundColor = _fog;
+                if (Moon != null) Moon.intensity = _moonAt; RenderSettings.ambientSkyColor = _sky; RenderSettings.ambientEquatorColor = _sky * 0.75f; RenderSettings.ambientGroundColor = _sky * 0.45f; RenderSettings.fogColor = _fog; if (Camera.main != null) Camera.main.backgroundColor = _fog * 0.4f;
             }
             if (Time.time > _nextLights)
             {

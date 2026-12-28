@@ -9,11 +9,11 @@ namespace TypeO.EditorTools
     public static class ObjectBuilder
     {
         const string Root = "Assets/Game/Models/Objects", Out = "Assets/Game/Resources/Props";
-        static readonly string[] Arms = { "weapon_axe", "weapon_club", "weapon_dagger", "weapon_spear" };   // tools/remodel/rich.py: they become the weapon in the hand, Characters/W_axe ...
+        static readonly string[] Arms = { "weapon_axe", "weapon_club", "weapon_dagger", "weapon_spear", "weapon_sword", "weapon_greatsword", "weapon_flame", "weapon_curved", "weapon_katana", "weapon_hammer", "weapon_staff", "weapon_shield1", "weapon_shield2" };   // tools/remodel/rich.py: they become the weapon in the hand, Characters/W_axe ...
         public static string Build(int max = 20, bool all = false)
         {
             AssetDatabase.Refresh(); Directory.CreateDirectory(Out); string log = ""; int made = 0;
-            foreach (var first in AssetDatabase.GetSubFolders(Root).Concat(Arms.Select(a => $"{ForgeBuilder.Rich}/{a}")))
+            foreach (var first in AssetDatabase.GetSubFolders(Root).Concat(AssetDatabase.GetSubFolders(ForgeBuilder.Rich).Where(d => new[] { "crypt_", "frost_", "elder_", "rift_", "brass_", "village_" }.Any(p => Path.GetFileName(d).StartsWith(p)) && !AssetDatabase.IsValidFolder(Root + "/" + Path.GetFileName(d)) && !File.Exists($"Assets/Game/Models/Forge/{Path.GetFileName(d)}/{Path.GetFileName(d)}.fbx"))).Concat(Arms.Select(a => $"{ForgeBuilder.Rich}/{a}")))
             {
                 string n = Path.GetFileName(first), dir = ForgeBuilder.Best(first, n), fbx = $"{dir}/{n}.fbx", hand = System.Array.IndexOf(Arms, n) >= 0 ? "Assets/Game/Resources/Characters/W_" + n.Substring(7) + ".prefab" : null, done = hand ?? $"{Out}/{n}.prefab"; if (!File.Exists(fbx) || !ForgeBuilder.HasPicture(dir, n) || !all && File.Exists(done) && File.GetLastWriteTimeUtc(done) > File.GetLastWriteTimeUtc(fbx)) continue; if (made++ >= max) { log += "MORE\n"; break; }
                 ForgeBuilder.Pictures(dir, n); var mi = (ModelImporter)AssetImporter.GetAtPath(fbx); mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab; mi.importAnimation = mi.importCameras = mi.importLights = false; mi.animationType = ModelImporterAnimationType.None; mi.isReadable = true; mi.SaveAndReimport();

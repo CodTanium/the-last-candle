@@ -209,7 +209,7 @@ namespace TypeO
                 var bb = UiSize.Push(UiSize.Part.Bars, W * 0.5f, 8f, (W - 20f) / 608f);
                 UiArt.Draw(new Rect(W * 0.5f - 304, 28, 608, 22), UiArt.Frame, Color.white);
                 UiArt.Draw(new Rect(W * 0.5f - 299, 33, 598 * Boss.Actor.Health.Fraction, 12), UiArt.Bar, new Color(0.65f, 0.06f, 0.05f));
-                UiText.Label(new Rect(W * 0.5f - 300, 8, 600, 22), $"{Boss.Def.Name}  -  phase {Boss.BossPhase}", Center()); UiSize.End(bb);
+                UiText.Label(new Rect(W * 0.5f - 300, 8, 600, 22), Boss.Title + (Boss.Shell ? $"   (shielded: {Boss.KinAlive})" : ""), Center()); foreach (var notch in new[] { 1f / 3f, 2f / 3f }) UiArt.Draw(new Rect(W * 0.5f - 300 + 598 * notch, 31, 2, 16), Texture2D.whiteTexture, new Color(1f, 0.85f, 0.5f, 0.8f)); for (int i = 0; i < 3; i++) UiArt.Draw(new Rect(W * 0.5f - 22 + i * 16, 50, 10, 5), Texture2D.whiteTexture, i < Boss.BossPhase ? new Color(1f, 0.6f, 0.2f) : new Color(0.3f, 0.25f, 0.2f)); UiSize.End(bb);
             }
             if (pc != null && !PauseMenu.Open && !BackpackUi.Open) { if (_tree) { if (SkillsUi.Draw(pc)) _tree = false; } else if (Npc.Talking != null) Npc.Talking.DrawDialog(); }
             _toasts.RemoveAll(t => t.until < Time.unscaledTime);

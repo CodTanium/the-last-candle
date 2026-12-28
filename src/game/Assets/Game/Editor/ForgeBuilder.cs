@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using TypeO.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -39,7 +40,8 @@ namespace TypeO.EditorTools
         public static void Pictures(string dir, string n) { Picture(Pic(dir, n, "Color"), true, false); Picture(Pic(dir, n, "Normal"), false, true); Picture(Pic(dir, n, "Mask"), false, false); }
         static void Picture(string path, bool colour, bool normal)
         {
-            var t = (TextureImporter)AssetImporter.GetAtPath(path); t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = colour; t.alphaSource = colour || normal ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; bool rich = path.StartsWith(Rich); t.maxTextureSize = rich ? 2048 : 1024; t.mipmapEnabled = true; if (rich) { t.anisoLevel = 4; t.textureCompression = colour || normal ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed; } t.SaveAndReimport();
+            var t = (TextureImporter)AssetImporter.GetAtPath(path); t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = colour; t.alphaSource = colour || normal ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; bool rich = path.StartsWith(Rich); bool boss = Bestiary.Bosses.Any(b => path.Contains("/" + b.Model + "/")); t.maxTextureSize = rich && boss ? 2048 : 1024;   // seen from above 1024 is enough; the grain below fills in the rest up close
+            t.mipmapEnabled = true; if (rich) { t.anisoLevel = 4; t.textureCompression = colour || normal ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed; } t.SaveAndReimport();
         }
 
         static HumanDescription Human(string fbx)
@@ -54,7 +56,19 @@ namespace TypeO.EditorTools
         public static Material Skin(string dir, string n)
         {
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = n + "_Skin" }; m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Color"))); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Normal"))); m.EnableKeyword("_NORMALMAP");
-            var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{n}_Mask.png"); m.SetTexture("_MetallicGlossMap", mask); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 0.85f); m.SetTexture("_OcclusionMap", mask); m.EnableKeyword("_OCCLUSIONMAP"); m.SetColor("_BaseColor", Color.white); m.enableInstancing = true; return Keep($"{dir}/{n}_Skin.mat", m);
+            var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{n}_Mask.png"); m.SetTexture("_MetallicGlossMap", mask); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 0.85f); m.SetTexture("_OcclusionMap", mask); m.EnableKeyword("_OCCLUSIONMAP"); m.SetColor("_BaseColor", Color.white); m.enableInstancing = true; Detail(m, dir.StartsWith(Rich) ? 1f : 0f); return Keep($"{dir}/{n}_Skin.mat", m);
+        }
+        /// <summary>A second, finely tiled relief on top of the baked one (pores, pitting, scratches): sharp from very near without larger pictures.</summary>
+        public static void Detail(Material m, float power, float tiles = 9f)
+        {
+            if (power <= 0f) return; const string P = "Assets/Game/Resources/Materials/DetailGrain.png"; var ti = AssetImporter.GetAtPath(P) as TextureImporter; if (ti == null) return; if (ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.anisoLevel = 4; ti.mipmapEnabled = true; ti.SaveAndReimport(); }
+            m.SetTexture("_DetailNormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(P)); m.SetTextureScale("_DetailAlbedoMap", Vector2.one * tiles); m.SetFloat("_DetailNormalMapScale", power); m.SetFloat("_DetailAlbedoMapScale", 1f); m.EnableKeyword("_DETAIL_MULX2");
+        }
+        /// <summary>Gives every finished model the grain and the picture sizes above, without importing the meshes again.</summary>
+        public static string Grain()
+        {
+            int n = 0, pics = 0; foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { Rich })) { var p = AssetDatabase.GUIDToAssetPath(guid); if (!p.EndsWith("_Skin.mat")) continue; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m.GetTexture("_DetailNormalMap") == null) { Detail(m, 1f); EditorUtility.SetDirty(m); n++; } string dir = Path.GetDirectoryName(p).Replace('\\', '/'), id = Path.GetFileName(dir); bool boss = Bestiary.Bosses.Any(b => b.Model == id); int want = boss ? 2048 : 1024; foreach (var tag in new[] { "Color", "Normal" }) if (AssetImporter.GetAtPath(Pic(dir, id, tag)) is TextureImporter t && t.maxTextureSize != want) { t.maxTextureSize = want; t.SaveAndReimport(); pics++; } if (pics > 40) { AssetDatabase.SaveAssets(); return $"MORE grain {n} pictures {pics}"; } }
+            AssetDatabase.SaveAssets(); return $"done grain {n} pictures {pics}";
         }
         public static Material Glow(string dir, Material from)
         {

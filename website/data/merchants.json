@@ -9,6 +9,7 @@
 "potion_green",
 "piston_maul",
 "brass_helm",
+"scroll_home",
 "scroll_portal"
 ],
 "buys": [
@@ -103,6 +104,8 @@
 "food_bread",
 "food_fish",
 "ankh_return",
+"candle_coin",
+"scroll_home",
 "scroll_portal",
 "hunter_head",
 "hunter_chest",
@@ -341,6 +344,7 @@
 "azure_ankh",
 "starshard_kris",
 "ankh_return",
+"candle_coin",
 "potion_ultimate"
 ],
 "buys": [

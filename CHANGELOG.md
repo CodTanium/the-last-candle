@@ -1,6 +1,16 @@
 # Changelog
 
 ## Not released yet
+- **Library in the README:** maps of every floor from above and pictures of all bosses, monsters, weapons, houses, people, quests, animals, objects and items, each with a fixed number (`tools/library/library.py`).
+- **Bigger halls:** four new wings on both floor plans (The Catacombs, The Great Nave, The Sunken Gaol, The Brood Pit), a rocky cavern under the floors, foundations under the walls, and a new court in the fortress, The Beast Pens. About twice as many monsters; a second group comes when the first is almost beaten.
+- **Boss fights:** every boss changes twice during the fight (shield, swarm, giant, wraith, mirror, burning ground, storm or another body), calls its own kin, has new attacks, and some stand up a second time.
+- **Hands:** fingers close round the grip, the wrist follows, and long weapons are held with both hands. Nine new weapon models, so a greatsword, a hammer and a slim blade look different.
+- **Fighting:** own chains of blows for each kind of weapon, 15 new moves for the hero and the human-like monsters, bodies that give way to a blow, heads that follow you, and getting up after a fall.
+- **Salvage and craft at the anvil:** salvage gives dust, make gear from materials, raise the rank (up to 8) and the tier (up to 5), temper, and fuse two things of the same grade. Nothing worn or locked can be lost.
+- **Backpack:** choose many things at once and sell or salvage them; a lock protects what you want to keep.
+- **Animals:** real sheep, goats, cows, pigs, dogs, cats, hens and roosters with legs that walk. They were balls before. The dog comes to say hello.
+- 20 new objects for the halls, a fine grain on all models up close, 6 new quests, more chests.
+- Fixed: the walk test ran into a portal; it looks for open ground now.
 - Better 3D models for the whole game: 119 monsters and bosses, 67 objects, the villagers, four loose weapons and 116 pieces of houses, fortress, ruins and portals. Real skin, fur, cloth, stone and metal, with new pictures for each model. Skeletons, animations and heights are the same as before.
 - Two new bodies instead of the old mannequins: the hollow husk and the gloam archer.
 - Fixed: a plant pot blocked the top of the stairs in three houses.

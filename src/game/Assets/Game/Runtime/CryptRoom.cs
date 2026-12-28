@@ -28,8 +28,9 @@ namespace TypeO
         public const string BossId = "crypt_abbot";
         static readonly (string id, int n, bool elite)[][] Waves =
         {
-            new[] { ("thrall", 5, false), ("bone_crawler", 2, false) },
-            new[] { ("husk", 3, false), ("archer", 2, false), ("ghoul", 1, false) },
+            new[] { ("thrall", 6, false), ("bone_crawler", 3, false) },
+            new[] { ("husk", 4, false), ("archer", 2, false), ("ghoul", 2, false) },
+            new[] { ("bone_crawler", 6, false), ("imp", 3, false), ("bog_troll", 1, false) },
             new[] { ("ember_wraith", 2, false), ("thrall", 4, false), ("tome_horror", 1, true) },
         };
 

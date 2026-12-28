@@ -45,6 +45,7 @@ namespace TypeO.Core
         public DamageType HitType = DamageType.Physical;
         public float HitChill, HitBurnDps, HitPoisonDps;
         public float Height;                           // 0 = role default (swarm 1.2 m, melee 1.8, brute 2.8, boss 4.6)
+        public string Weapon = "";                     // what it fights with (bestiary.txt): decides which moves it shows
         public string Fallback = "";                   // model to use when ModelId's pack is missing (empty = capsule)
         public string ModelId => string.IsNullOrEmpty(Model) ? Id : Model;
 
