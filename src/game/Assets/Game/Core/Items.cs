@@ -134,7 +134,7 @@ namespace TypeO.Core
             }
             if (r >= 3 && luck > 0.4f) G("ore_ember", 1); if (r >= 4) G("ore_void", 2); if (s.Mods.Count > 1) G("ore_silver", s.Mods.Count / 2); if (s.EnchLvl > 0) G("ore_" + s.Ench, s.EnchLvl * 2); Smith.Yield(s, G); return y;
         }
-        public Dictionary<string, int> Salvage(int i, float luck) { var s = Bag[i]; if (s == null || s.Lock || !CanSalvage(s.Def)) return null; var y = Yield(s, luck); Bag[i] = null; Smith.Worked?.Invoke("salvage"); int ash = Math.Max(1, s.Def.value / 5) * s.Count; foreach (var kv in y) Add(kv.Key, kv.Value); Ashes += ash; y["ashes"] = ash; Touch(); return y; }
+        public Dictionary<string, int> Salvage(int i, float luck) { var s = Bag[i]; if (s == null || s.Lock || !CanSalvage(s.Def)) return null; var y = Yield(s, luck); Bag[i] = null; Smith.Worked?.Invoke("salvage"); int ash = Math.Max(1, s.Def.value / 5) * s.Count; foreach (var kv in y) { int left = Add(kv.Key, kv.Value); ash += left * Math.Max(1, ItemDb.Get(kv.Key)?.value / 2 ?? 1); } Ashes += ash;   /* what does not fit is paid in ashes */ y["ashes"] = ash; Touch(); return y; }
         public int SalvageMarked(Func<float> luck) { int n = 0; for (int i = 0; i < Size; i++) if (Bag[i] is { Marked: true } && Salvage(i, luck()) != null) n++; return n; }
         static readonly string[] Order = { "weapon", "shield", "head", "chest", "hands", "legs", "ring", "amulet", "skill", "scroll", "potion", "ore", "material", "trophy", "quest" };
         public void Sort() { var all = Bag.Where(s => s != null).OrderBy(s => Array.IndexOf(Order, s.Def.type)).ThenByDescending(s => s.Def.rarity).ThenBy(s => s.Def.name).ToList(); Array.Clear(Bag, 0, Size); for (int i = 0; i < all.Count; i++) Bag[i] = all[i]; Changed?.Invoke(); }

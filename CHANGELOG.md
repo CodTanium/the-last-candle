@@ -9,8 +9,9 @@
 - **Salvage and craft at the anvil:** salvage gives dust, make gear from materials, raise the rank (up to 8) and the tier (up to 5), temper, and fuse two things of the same grade. Nothing worn or locked can be lost.
 - **Backpack:** choose many things at once and sell or salvage them; a lock protects what you want to keep.
 - **Animals:** real sheep, goats, cows, pigs, dogs, cats, hens and roosters with legs that walk. They were balls before. The dog comes to say hello.
-- **The halls look lived in:** 15 new small models (full bookcases, heaps of books, rugs, banners, candles, bones, dead guards, a feast table, an alchemy table, crates, chains, webs), about 200 of them on each floor plan, placed to fit the story of each room. The fortress got 47 of them.
+- **The halls look lived in:** 15 new small models (full bookcases, heaps of books, rugs, banners, candles, bones, dead guards, a feast table, an alchemy table, crates, chains, webs), about 200 of them on each floor plan, placed to fit the story of each room. The fortress got 47 of them and the seven houses 48.
 - 20 new objects for the halls, a fine grain on all models up close, 6 new quests, more chests.
+- Fixed: with a full backpack, melting and salvaging lost materials. Melting now waits for room, and salvage pays the rest in ashes. Helpers called by a boss give a quarter of the experience.
 - Fixed: the walk test ran into a portal; it looks for open ground now.
 - Better 3D models for the whole game: 119 monsters and bosses, 67 objects, the villagers, four loose weapons and 116 pieces of houses, fortress, ruins and portals. Real skin, fur, cloth, stone and metal, with new pictures for each model. Skeletons, animations and heights are the same as before.
 - Two new bodies instead of the old mannequins: the hollow husk and the gloam archer.

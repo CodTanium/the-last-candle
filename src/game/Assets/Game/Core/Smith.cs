@@ -58,7 +58,7 @@ namespace TypeO.Core
         /// <summary>Tells the quests what was done here: "salvage", "make" or "rank".</summary>
         public static Action<string> Worked;
         public static readonly (string from, int n, string to, int ashes)[] Melt = { (Dust, 12, Sliver, 40), (Sliver, 6, Core, 250) };
-        public static bool DoMelt(Backpack b, int i) { var m = Melt[i]; if (b.Ashes < m.ashes || !b.Pay(m.from, m.n)) return false; b.Ashes -= m.ashes; b.Add(m.to); b.Touch(); return true; }
+        public static bool DoMelt(Backpack b, int i) { var m = Melt[i]; if (b.Ashes < m.ashes || !b.Pay(m.from, m.n)) return false; if (b.Add(m.to) > 0) { b.Add(m.from, m.n); b.Touch(); return false; } b.Ashes -= m.ashes; b.Touch(); return true; }   // no room in the bag: nothing is taken
 
         // ---- new gear: choose the kind and the quality
         public static readonly string[] Makes = { "sword", "axe", "club", "spear", "dagger", "shield", "head", "chest", "hands", "legs", "ring", "amulet" }, Grades = { "Common", "Uncommon", "Rare", "Epic", "Legendary" }; public static readonly int[] GradeLevel = { 1, 3, 7, 12, 18 };

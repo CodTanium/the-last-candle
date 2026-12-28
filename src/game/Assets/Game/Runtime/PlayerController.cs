@@ -304,7 +304,8 @@ namespace TypeO
         public void OnEnemyDown(EnemyBrain e)
         {
             if (!Actor.Alive) return;
-            Kills++; Progress.AddXp(e.Actor.XpValue); Bag.Ashes += Mathf.CeilToInt(e.Actor.XpValue * Random.Range(0.4f, 0.7f)); Power.Killed(e, e.Actor.HitWhileStunned);
+            Kills++; float worth = e.Actor.XpValue * (e.Small ? 0.25f : 1f); Progress.AddXp(worth); Bag.Ashes += Mathf.CeilToInt(worth * Random.Range(0.4f, 0.7f));   // helpers a boss calls are worth little: nobody can farm them
+            Power.Killed(e, e.Actor.HitWhileStunned);
             if (Random.value < 0.05f) { Potions.Refill(); Hud.Toast("Potion refilled"); }
         }
 

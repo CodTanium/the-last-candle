@@ -92,7 +92,7 @@ namespace TypeO.EditorTools
                     Box(i, new Vector3(StX - 0.05f, y + 1.2f, 0), new Vector3(0.1f, 2.4f, StB - StA), Vector3.up); Box(i, new Vector3(sx0, y + 1.2f, StA - 0.05f), new Vector3(sw, 2.4f, 0.1f), Vector3.up);
                 }
                 if (up) Put(st, "stairs " + k, planks, lv.In.transform); Put(ra, "rail " + k, beam, lv.In.transform);
-                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); walls[i].AddRange(_hung);
+                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); HomeClutter(index, k, h, lv, y, dz); walls[i].AddRange(_hung);
             }
             // roof, chimney, smoke
             float top = HF + 9f; foreach (var g in new[] { Kit($"Roof_RoundTiles_{HW:0}x{D}", h, new Vector3(0, top, 0), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, dz), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, -dz), 180), Kit(seed % 2 == 0 ? "Prop_Chimney" : "Prop_Chimney2", h, new Vector3(W * .5f - 1.1f, top - .3f, -D * .25f), 0) }) if (g != null) roof.AddRange(g.GetComponentsInChildren<Renderer>()); else Debug.LogWarning("[village] roof piece missing " + D);

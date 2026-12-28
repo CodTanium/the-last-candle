@@ -75,5 +75,29 @@ namespace TypeO.EditorTools
             }
             Scatter("hall_feast", 1.2f, 1, 13f, 18f, 80f, 100f, up, true, 270); Scatter("hall_rug", 1.4f, 2, -8f, 8f, 78f, 100f, up, false, 180); Scatter("hall_crates", 0.9f, 1, -11f, -8f, -6f, 0f, 0f, true, 90); Debug.Log($"[fortress] {made} small things");
         }
+
+        /// <summary>The same makers' things in the seven houses, along the walls where nothing stands yet; doors, stairs, beds, seats and the people keep their room.</summary>
+        static int _homeThings;
+        static void HomeClutter(int index, int k, Transform h, House.Level lv, float y, float dz)
+        {
+            Physics.SyncTransforms(); var keep = new List<Vector2> { new Vector2(-1, dz), new Vector2(-1, dz - 1.4f), new Vector2(3, -2.6f), new Vector2(3, 2.6f), new Vector2(-2.2f, 0.45f), new Vector2(-1.77f, -0.9f) }; foreach (var r in Residents) if (r.house == index && r.floor == k) keep.Add(new Vector2(r.x, r.z));
+            if (k == 1) { keep.Add(new Vector2(-2.2f, -dz + 3.2f)); keep.Add(new Vector2(-0.7f, -dz + 3.2f)); }
+            void N(string id, float wide, float deep, bool solid, float size = 0.9f)
+            {
+                float off = deep / 2 + 0.3f; for (int i = 0; i < 90; i++)
+                {
+                    int wall = _rng.Next(3); float x = wall == 0 ? -4f + off : R(-3.3f + wide / 2, 1.3f - wide / 2), z = wall == 0 ? R(-dz + 0.4f + wide / 2, dz - 0.4f - wide / 2) : wall == 1 ? -dz + off : dz - off, yaw = wall == 0 ? 90 : wall == 1 ? 0 : 180;
+                    if (keep.Any(q => (q - new Vector2(x, z)).magnitude < Mathf.Max(wide, deep) / 2 + 0.75f)) continue; var at = h.TransformPoint(new Vector3(x, y, z)); var turn = Quaternion.Euler(0, h.eulerAngles.y + yaw, 0);
+                    if (Physics.CheckBox(at + Vector3.up * 0.95f, new Vector3(wide / 2 + 0.05f, 0.75f, deep / 2 + 0.02f) * HS * 0.95f, turn, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var g = id == "hall_bookcase" ? Bookcase(at, turn.eulerAngles.y) : Thing(id, at, turn.eulerAngles.y, size, solid); if (g == null) return; if (id == "hall_bookcase") g.transform.localScale *= 0.92f; if (!solid) foreach (var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c); foreach (var l in g.GetComponentsInChildren<Light>()) l.intensity = 1f;
+                    g.transform.SetParent(lv.In.transform, true); keep.Add(new Vector2(x, z)); _homeThings++; Physics.SyncTransforms(); return;
+                }
+            }
+            if (k == 0) { if (index == 0) { N("hall_feast", 2.2f, 0.95f, true, 0.85f); N("hall_crates", 1.6f, 1.1f, true, 0.8f); } if (index == 5) { N("hall_alchemy", 1.6f, 0.7f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.8f); } if (index == 3 || index == 6) N("hall_crates", 1.6f, 1.1f, true, 0.8f); if (index == 1) N("hall_pots", 1f, 1f, true, 0.8f); if (index == 2 || index == 4) N("hall_weapons", 1.6f, 1.2f, false, 0.8f); }
+            else if (k == 1) { N("hall_bookcase", 1.45f, 0.45f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.8f); }
+            else if (k == 2) { N("hall_bookcase", 1.45f, 0.45f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.9f); if (index % 2 == 1) N("hall_crates", 1.6f, 1.1f, true, 0.8f); if (index == 5) N("hall_alchemy", 1.6f, 0.7f, true); }
+            else { N("hall_pots", 1.1f, 1f, true); N("hall_crates", 1.6f, 1.1f, true, 0.85f); if (index == 5 || index == 1) N("hall_alchemy", 1.6f, 0.7f, true); else if (index % 2 == 0) N("hall_weapons", 1.6f, 1.2f, false, 0.8f); }
+            if (index == 6 && k == 2) Debug.Log($"[village] {_homeThings} more things in the houses");
+        }
     }
 }
