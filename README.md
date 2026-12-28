@@ -79,7 +79,7 @@ Everything in the game has a **number**. Say the number and we both know what yo
 | [**Person 1**](#people) |  | 57 |
 | [**Quest 1**](#quests) |  | 19 |
 | [**Animal 1**](#animals) |  | 10 |
-| [**Object 1**](#objects) | our own 3D things | 87 |
+| [**Object 1**](#objects) | our own 3D things | 102 |
 | [**Item 1**](#items) | armour, rings, potions, scrolls, materials | 203 |
 
 ### Worlds and stages
@@ -672,6 +672,13 @@ Our own 3D things.
 <summary><b>Things of World 5 (14)</b></summary>
 
 <img src="docs/images/library/objects-brass.jpg" width="100%" alt="Objects: brass">
+
+</details>
+
+<details>
+<summary><b>Things of all halls (books, bones, cloth) (15)</b></summary>
+
+<img src="docs/images/library/objects-hall.jpg" width="100%" alt="Objects: hall">
 
 </details>
 

@@ -79,7 +79,7 @@ namespace TypeO.EditorTools
                 float z = -HZ + (i + 0.5f) * (HZ * 2 / 6f);
                 t.Arch(new Vector3(HX - 0.05f, 0, z), Vector3.back, Vector3.left, 3.4f, 5.2f, 0.3f, 0.35f);
                 if (i % 2 == 1) Banner(level, cloth, new Vector3(HX - 0.25f, 4.4f, z));
-                else if (i != 4) Prop(level, "wooden_bookshelf_worn", new Vector3(HX - 0.75f, 0, z), -90f, 2.4f, true);
+                else if (i != 4) Bookcase(new Vector3(HX - 0.75f, 0, z), -90f, level);
             }
 
             // free pillars: tall ones on the far side, broken ones near the camera

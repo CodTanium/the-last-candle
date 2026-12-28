@@ -423,7 +423,22 @@
   "forge-village-sign-post": 84,
   "forge-village-telescope": 85,
   "forge-village-wishing-well": 86,
-  "forge-village-wood-pile": 87
+  "forge-village-wood-pile": 87,
+  "forge-hall-alchemy": 88,
+  "forge-hall-banner": 89,
+  "forge-hall-bones": 90,
+  "forge-hall-book-pile": 91,
+  "forge-hall-bookcase": 92,
+  "forge-hall-candles": 93,
+  "forge-hall-chains": 94,
+  "forge-hall-cobweb": 95,
+  "forge-hall-crates": 96,
+  "forge-hall-dead-guard": 97,
+  "forge-hall-feast": 98,
+  "forge-hall-pots": 99,
+  "forge-hall-rubble": 100,
+  "forge-hall-rug": 101,
+  "forge-hall-weapons": 102
  },
  "item": {
   "pilgrim_hood": 1,

@@ -143,7 +143,7 @@ qn = number('quest', [q['id'] for q in quests]); who = lambda i: f"{people[i]['n
 title = dict(sheep='Sheep', goat='Goat', cow='Cow', pig='Pig', dog='Village dog', cat='Cat', hen='Hen', rooster='Rooster', rat='Rat (in the halls)', dragon='Vharoth, the dragon (Cinderhold)'); add('### Animals\nThese do not fight. Beasts that fight, like wolves and boars, are under [Monsters](#monsters). Birds and butterflies fly over the village.\n\n' + img(sheet('animals', [(animal[a], title[a], f'{IMG}/animals/{a}.jpg' if a != 'dragon' else f'{ROOT}/docs/images/dragon-awake.jpg') for a in beast_names], 5, 330, 283, size=20), '100%', 'The animals') + '\n')
 
 # ---- objects and items
-on = number('object', [p['file'] for p in forge]); realm_name = dict(crypt='World 1', frost='World 2', elder='World 3', rift='World 4', brass='World 5', village='the village'); add('### Objects\nOur own 3D things.\n')
+on = number('object', [p['file'] for p in forge]); realm_name = dict(crypt='World 1', frost='World 2', elder='World 3', rift='World 4', brass='World 5', hall='all halls (books, bones, cloth)', village='the village'); add('### Objects\nOur own 3D things.\n')
 groups = [(k, [p for p in forge if p['realm'] == k]) for k in realm_name]; other = [p for p in forge if p['realm'] not in realm_name]
 for k, g in groups + ([('other', other)] if other else []):
     if g: g.sort(key=lambda p: on[p['file']]); add(fold(f"Things of {realm_name.get(k, 'the fortress and other places')} ({len(g)})", img(sheet(f'objects-{k}', [(on[p['file']], p['name'].capitalize(), f"{IMG}/assets/{p['file']}.jpg") for p in g], 8, 190, 190, size=15), '100%', f'Objects: {k}')))

@@ -172,4 +172,4 @@ def village_laundry(k): w = wood(); [k.limb((1.5 * x, 0, 0), (1.55 * x, 0, 1.9),
 @obj
 def village_lute_stand(k): w = wood((.36, .18, .07)); d = wood(); k.box((0, .1, .2), (.5, .4, .4), d, B); k.ball((0, -.12, .72), (.2, .1, .27), w, B, seg=26); k.ball((0, -.215, .75), (.055, .012, .055), mouth(), B, seg=14); k.box((0, -.13, 1.22), (.055, .035, .62), d, B, rot=(4, 0, 0)); k.box((0, -.08, 1.57), (.08, .03, .18), d, B, rot=(-35, 0, 0)); [k.limb((x, -.235, .55), (x * .6, -.155, 1.5), .0025, .0025, metal('gold'), B, n=4) for x in (-.02, -.007, .007, .02)]
 
-if __name__ == "objects": import objects_more, animals  # twenty more (four per realm); the animals of the village
+if __name__ == "objects": import objects_more, animals, objects_small  # small things of the halls; twenty more (four per realm); the animals of the village

@@ -25,7 +25,7 @@ namespace TypeO.EditorTools
             var D = RR(-58, -34, -38, -14); Shell("Library", D, dF, dW, new[] { new Door('S', -46), new Door('N', -47.5f) }); var zd = Zone("The Burnt Library", D, new Color(0.34f, 0.26f, 0.2f), new Color(0.03f, 0.02f, 0.014f), 0.7f, true);
             Pack(zd, "tome_horror", 1, -46, -22, 0, true, true); Pack(zd, "archer", 2, -53, -18, 1.5f); Pack(zd, "imp", 4, -39, -30, 1.8f); Pack(zd, "husk", 4, -53, -32, 1.8f); Later(zd, "imp", 5, -46, -31, 2f);
             foreach (var (x, z, y) in new[] { (-51f, -28f, 0f), (-41f, -28f, 0f), (-54f, -24f, 90f), (-38f, -24f, 90f), (-51f, -18.5f, 0f), (-41f, -18.5f, 0f), (-54.5f, -34.5f, 0f), (-38.5f, -34.5f, 0f) }) Shelf(new Vector3(x, 0, z), y);
-            for (int i = 0; i < 6; i++) if (i != 2) Prop(_lv, "wooden_bookshelf_worn", new Vector3(-55.5f + i * 4f, 0, -14.45f), 180, 2.5f, true);
+            for (int i = 0; i < 6; i++) if (i != 2) Bookcase(new Vector3(-55.5f + i * 4f, 0, -14.45f), 180);
             Prop(_lv, "WoodenTable_01", new Vector3(-46, 0, -18), 80, 0.85f, true); Candle(new Vector3(-46, 0.85f, -18)); for (int i = 0; i < 10; i++) Loose("book_encyclopedia_set_01", new Vector3(R(-56, -36), 0.05f, R(-36, -16)), 0.24f, 2f); Loose("WoodenChair_01", new Vector3(-44.3f, 0, -18.6f), 0.95f, 7f);
             Lamp(new Vector3(-46, 3.1f, -26)); foreach (var at in new[] { new Vector3(-34.9f, 2.4f, -31), new Vector3(-34.9f, 2.4f, -19), new Vector3(-41.4f, 2.5f, -14.9f) }) Torch(_lv, _trim, at); Chest(new Vector3(-56.4f, 0, -16.2f), 135, false);
 

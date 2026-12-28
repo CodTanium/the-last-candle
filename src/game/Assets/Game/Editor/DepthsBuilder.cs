@@ -44,7 +44,7 @@ namespace TypeO.EditorTools
             Corridor(RR(-2.2f, 2.2f, -32, -17), true, cF, cW); run.Gate = SealGate(new Vector3(0, 0, -27.5f)); Torch(level, _trim, new Vector3(-2.25f, 2.3f, -28.4f)); Torch(level, _trim, new Vector3(2.25f, 2.3f, -28.4f));
 
             OldHalls(rooms.Prepend(A).Append(RR(-HX, HX, -HZ, HZ)), A, D, E);
-            Cavern();
+            Clutter(A, rooms, RR(-HX, HX, -HZ, HZ)); Cavern();
             _trim.Save(level, "Depths trim", _trimM); _grimes.Save(level, "Depths grime", _grimeM, false);
             foreach (var r in rooms.Prepend(A)) { var air = new GameObject("Air").AddComponent<CryptAtmosphere>(); air.transform.position = new Vector3(r.center.x, 0, r.center.y); air.Size = new Vector3(r.width, 4.5f, r.height); if (r == E) { air.Dust = new Color(1f, 0.45f, 0.12f, 0.9f); air.Mist = new Color(0.5f, 0.25f, 0.15f, 0.045f); } else if (r == D) { air.Dust = new Color(1f, 0.7f, 0.4f, 0.5f); air.Mist = new Color(0.45f, 0.35f, 0.28f, 0.04f); } else if (r == C) air.Mist = new Color(0.35f, 0.65f, 0.65f, 0.07f); }
         }
@@ -82,7 +82,7 @@ namespace TypeO.EditorTools
             var D = RR(-52, -28, -58, -34); Shell("Library", D, dF, dW, new[] { new Door('E', -46), new Door('N', -46) }); var zd = Zone("The Burnt Library", D, new Color(0.34f, 0.26f, 0.2f), new Color(0.03f, 0.02f, 0.014f), 0.7f, true);
             Pack(zd, "tome_horror", 1, -46, -46, 0, true, true); Pack(zd, "archer", 2, -48, -38, 2); Pack(zd, "husk", 3, -36, -53, 1.8f); Pack(zd, "imp", 4, -36, -38.5f, 1.6f); Pack(zd, "bone_crawler", 3, -48, -53, 1.4f); Later(zd, "husk", 4, -34, -46, 1.8f);
             foreach (var z in new[] { -55f, -51f, -41f, -37f }) for (int i = 0; i < 3; i++) Shelf(new Vector3(-48.5f + i * 5.2f + (z < -46 ? 1f : 0f), 0, z), 0);
-            for (int i = 0; i < 6; i++) if (i != 3 && i != 1) Prop(_lv, "wooden_bookshelf_worn", new Vector3(-50.4f + i * 4.2f, 0, -34.45f), 180, 2.5f, true);
+            for (int i = 0; i < 6; i++) if (i != 3 && i != 1) Bookcase(new Vector3(-50.4f + i * 4.2f, 0, -34.45f), 180);
             Prop(_lv, "WoodenTable_01", new Vector3(-41, 0, -46), 15, 0.85f, true); Candle(new Vector3(-41, 0.85f, -46)); for (int i = 0; i < 9; i++) Loose("book_encyclopedia_set_01", new Vector3(R(-50, -30), 0.05f, R(-56, -36)), 0.24f, 2f);
             Loose("WoodenChair_01", new Vector3(-39.5f, 0, -47), 0.95f, 7f); Loose("WoodenChair_01", new Vector3(-42.4f, 0, -44.8f), 0.95f, 7f); Lamp(new Vector3(-41, 3.1f, -51)); Lamp(new Vector3(-45, 3.1f, -41));
             foreach (var at in new[] { new Vector3(-28.9f, 2.4f, -54), new Vector3(-28.9f, 2.4f, -38), new Vector3(-37.4f, 2.5f, -34.9f) }) Torch(_lv, _trim, at); Chest(new Vector3(-50.4f, 0, -56.3f), 45, false);
@@ -254,7 +254,8 @@ namespace TypeO.EditorTools
         static void Crate(Vector3 at, float h) => Breakable(_lv, h < 0.7f ? "wooden_crate_02" : "wooden_crate_01", at, h, false);
         static void Vase(Vector3 at) { Breakable(_lv, new[] { "ceramic_vase_01", "ceramic_vase_02", "ceramic_vase_03", "antique_ceramic_vase_01" }[_rng.Next(4)], at, R(0.55f, 0.9f), false); var g = _lv.transform.GetChild(_lv.transform.childCount - 1).gameObject; g.name = "Vase"; g.GetComponent<Breakable>().Health = 3f; }
         static void Shelf(Vector3 at, float yaw)
-        { var g = Prop(_lv, "wooden_bookshelf_worn", at, yaw, 2.5f, true); g.name = "Shelf (falls)"; var rb = Body(g, 55f); rb.centerOfMass = Vector3.up * 1.45f; var l = g.AddComponent<LooseBody>(); l.Topples = true; var b = g.GetComponent<BoxCollider>(); var o = g.AddComponent<NavMeshObstacle>(); o.carving = true; o.shape = NavMeshObstacleShape.Box; o.size = b.size; o.center = b.center; }
+        { var g = Bookcase(at, Mathf.Abs(yaw % 180) < 45 ? 180 : 270);   // the books look at the camera
+          g.name = "Shelf (falls)"; var rb = Body(g, 55f); rb.centerOfMass = Vector3.up * 1.45f; var l = g.AddComponent<LooseBody>(); l.Topples = true; var b = g.GetComponent<BoxCollider>(); var o = g.AddComponent<NavMeshObstacle>(); o.carving = true; o.shape = NavMeshObstacleShape.Box; o.size = b.size; o.center = b.center; }
         static void Candle(Vector3 at) { Prop(_lv, "brass_candleholders", at, R(0, 360), 0.45f, false); Point(_lv, "Candles", at + Vector3.up * 0.8f, new Color(1f, 0.62f, 0.3f), 4f, 6f, false, 0f); }
         static void Column(Vector3 at, float h, Material mat) { _trim.Block(at + Vector3.up * 0.2f, new Vector3(1.4f, 0.4f, 1.4f), 0.07f); var p = new Mesher(); p.Prism(at + Vector3.up * (0.4f - BaseH), 0.5f, 0.5f, h - 0.9f, 8); var c = new Mesher(); c.Prism(at + Vector3.up * (h - 0.6f - BaseH), 0.5f, 0.75f, 0.35f, 8); c.Block(at + Vector3.up * (h - 0.1f - BaseH), new Vector3(1.6f, 0.35f, 1.6f), 0.07f); Cut(p, mat, c, at, new Vector3(1.2f, h - BaseH, 1.2f)); Solid(_lv, "Column", at + Vector3.up * h / 2, new Vector3(1.1f, h, 1.1f)); }
         static void Abyss(Rect r, Color glow)
