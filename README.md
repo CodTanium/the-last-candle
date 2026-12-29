@@ -17,12 +17,15 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 </div>
 
 ## What is in it
-- **Candlepeak**, a mountain village with day, night and weather, and seven houses you can walk into, from the basement to the third floor.
+- **Candlepeak**, a mountain village with day, night and weather, five houses you can walk into, from the basement to the third floor, and Highcandle Castle on the hill.
+- **The night line:** a steam train that comes, waits ten minutes and drives on, and a caravan bazaar with camels that comes and goes.
+- **The Drowned Green**, a jungle behind the green portal, with its own day, night and weather, and a river.
+- **The Iron Wreck**, a rusted submarine in that river: thirteen rooms, its old computers still running, and the Captain Below at the bottom.
 - **Cinderhold**, a fortress over lava behind one of four portals, with a sleeping dragon you can talk to.
 - **Weather you can stand in:** fog that lies on the ground and drifts, light in the air, rain and snow in four layers of depth.
 - **Five worlds** below it, by depth: crypt, frost, elder wood, rift and brass. 20 stages, 11 or 12 rooms each.
 - **More than 100 kinds of monsters and 20 bosses**, all with their own bodies. Bosses change shape, call their kin, and some stand up again.
-- **Five starting heroes**, spells, kill chains, 259 items, traders and quests.
+- **Five starting heroes**, spells, kill chains, 282 items, traders and quests.
 - **Craft and salvage** at the anvil: make, rank up, temper and fuse your gear.
 - **A living village** with people, sheep, goats, cows, pigs, dogs, cats and hens.
 - **A [library](#library) with numbers for everything**, from House 1 to Boss 20.
@@ -51,6 +54,14 @@ All pictures are taken in the game itself (`AgentScripts/Postcards.cs`).
 | **The bakery** | **The valley** |
 | <img src="docs/images/houses.jpg" alt="A house with flower boxes, a trade sign and barrels"> | <img src="docs/images/valley.jpg" alt="Mountains over a sea of clouds"> |
 
+**New: the jungle, the submarine, the castle and the train**
+
+| The Drowned Green | The Thinking Room in the Iron Wreck |
+|---|---|
+| <img src="docs/images/jungle.jpg" alt="The jungle with the river and the rusted submarine"> | <img src="docs/images/thinking-room.jpg" alt="The computer room of the submarine, still running"> |
+| **Highcandle Castle, the garden of the guardians** | **The station of the night line** |
+| <img src="docs/images/castle.jpg" alt="The round garden of the castle over the valley"> | <img src="docs/images/station.jpg" alt="The glass roofed station behind the town"> |
+
 **The four portals**
 
 | Noon | Moon |
@@ -70,16 +81,17 @@ Everything in the game has a **number**. Say the number and we both know what yo
 | Say | What it is | How many |
 |---|---|---|
 | [**World 1, Stage 1**](#worlds-and-stages) | a world, and one floor of the halls | 5 worlds, 20 stages |
-| [**Map A, Room A1**](#dungeon-maps) | a floor plan and a room on it | 2 plans + fortress + village, 28 rooms |
+| [**Map A, Room A1**](#dungeon-maps) | a floor plan and a room on it | 2 plans + fortress, jungle, wreck + village, 48 rooms |
 | [**Boss 1**](#bosses) | the boss at the end of the stage with the same number | 20 |
-| [**Monster 1**](#monsters) |  | 105 |
-| [**Weapon 1, Shape 1, Shield 1**](#weapons-and-shields) | a weapon you can find, and its 3D shape | 64 weapons, 11 shapes, 6 shields |
-| [**House 1, floor 0**](#houses) | a house you can walk into; floor -1 is the cellar | 7 |
+| [**Monster 1**](#monsters) |  | 116 |
+| [**Weapon 1, Shape 1, Shield 1**](#weapons-and-shields) | a weapon you can find, and its 3D shape | 72 weapons, 21 shapes, 7 shields |
+| [**House 1, floor 0**](#houses) | a house you can walk into; floor -1 is the cellar | 5 |
+| [**Place 1**](#places) | the station, the bazaar and the castle | 3 |
 | [**Portal 1**](#portals) |  | 4 |
-| [**Person 1**](#people) |  | 57 |
-| [**Quest 1**](#quests) |  | 19 |
-| [**Animal 1**](#animals) |  | 10 |
-| [**Object 1**](#objects) | our own 3D things | 102 |
+| [**Person 1**](#people) |  | 66 |
+| [**Quest 1**](#quests) |  | 20 |
+| [**Animal 1**](#animals) |  | 13 |
+| [**Object 1**](#objects) | our own 3D things | 115 |
 | [**Item 1**](#items) | armour, rings, potions, scrolls, materials | 203 |
 
 ### Worlds and stages
@@ -178,6 +190,50 @@ A stage is one floor of the halls. The five worlds come one after the other, the
 
 </details>
 
+**Map J: The Drowned Green, the jungle behind Portal 3**
+
+<img src="docs/images/library/map-jungle.jpg" width="100%" alt="Map J: The Drowned Green, the jungle behind Portal 3">
+
+<details>
+<summary><b>Rooms of map J</b></summary>
+
+| Room | Name | Size | Monsters |
+|---|---|---|---|
+| **J1** | The River Gate | 22 x 18 m | - |
+| **J2** | The Fern Road | 22 x 40 m | 12 |
+| **J3** | The Hall of the Great Fig | 36 x 30 m | 18 |
+| **J4** | The Drowned Idol | 34 x 28 m | 17 |
+| **J5** | The Rotten Camp | 34 x 28 m | 17 |
+| **J6** | The Long Water | 96 x 14 m | 19 |
+| **J7** | The Regent's Bank | 40 x 30 m | 8 |
+
+</details>
+
+**Map S: The Iron Wreck, the submarine in the river of Map J**
+
+<img src="docs/images/library/map-wreck.jpg" width="100%" alt="Map S: The Iron Wreck, the submarine in the river of Map J">
+
+<details>
+<summary><b>Rooms of map S</b></summary>
+
+| Room | Name | Size | Monsters |
+|---|---|---|---|
+| **S1** | The Torn Bunks | 20 x 12 m | - |
+| **S2** | The Forward Tubes | 20 x 12 m | 7 |
+| **S3** | The Dead Batteries | 16 x 12 m | 7 |
+| **S4** | The Control Room | 20 x 12 m | 11 |
+| **S5** | The Cold Galley | 16 x 12 m | 6 |
+| **S6** | The Engine That Waits | 24 x 12 m | 12 |
+| **S7** | The Silent Motors | 20 x 12 m | 6 |
+| **S8** | The Way Down | 12 x 12 m | - |
+| **S9** | The Thinking Room | 28 x 12 m | 8 |
+| **S10** | The Egg Hold | 40 x 12 m | 17 |
+| **S11** | The Flooded Bilge | 40 x 12 m | 14 |
+| **S12** | The Broken Keel | 32 x 12 m | 6 |
+| **S13** | The Captain Below | 38 x 36 m | 1 |
+
+</details>
+
 <details>
 <summary><b>Rooms in World 1, The Drowned Halls (Stage 1)</b></summary>
 
@@ -220,6 +276,20 @@ A stage is one floor of the halls. The five worlds come one after the other, the
 
 </details>
 
+<details open>
+<summary><b>Places in the jungle</b></summary>
+
+<img src="docs/images/library/rooms-jungle.jpg" width="100%" alt="Places in the jungle">
+
+</details>
+
+<details open>
+<summary><b>Rooms of the submarine</b></summary>
+
+<img src="docs/images/library/rooms-wreck.jpg" width="100%" alt="Rooms of the submarine">
+
+</details>
+
 **Candlepeak, the village.** Red: houses and portals. Blue: people (Person ...). Green: animals (Animal ...).
 
 <img src="docs/images/library/map-village.jpg" width="100%" alt="Map of the village">
@@ -228,6 +298,10 @@ A stage is one floor of the halls. The five worlds come one after the other, the
 Boss 1 waits at the end of Stage 1, Boss 2 at the end of Stage 2, and so on. Every boss changes twice in the fight; some have a second life.
 
 <img src="docs/images/library/bosses.jpg" width="100%" alt="The 20 bosses with their numbers">
+
+Two more bosses do not belong to a stage: **Boss J** in the jungle and **Boss S** at the bottom of the submarine.
+
+<img src="docs/images/library/bosses-wild.jpg" alt="Boss J and Boss S">
 
 <details>
 <summary><b>What every boss does</b></summary>
@@ -291,6 +365,13 @@ Boss 1 waits at the end of Stage 1, Boss 2 at the end of Stage 2, and so on. Eve
 <summary><b>World 5, The Brass Halls: Monster 88 to 105</b></summary>
 
 <img src="docs/images/library/monsters-5.jpg" width="100%" alt="Monsters of world 5">
+
+</details>
+
+<details>
+<summary><b>Others (from the fortress, the jungle, the submarine and the old halls)</b></summary>
+
+<img src="docs/images/library/monsters-6.jpg" width="100%" alt="Other monsters">
 
 </details>
 
@@ -404,6 +485,17 @@ Boss 1 waits at the end of Stage 1, Boss 2 at the end of Stage 2, and so on. Eve
 | **103** | Gear Monk | fighter | 49 | 10 | 5 |
 | **104** | Pit Salamander | fighter | 46 | 9 | 5 |
 | **105** | Sun Scarab | shooter | 30 | 9 | 5 |
+| **106** | Mire Stalker | swarm | 26 | 7 | - |
+| **107** | Thorn Shaman | shooter | 38 | 10 | - |
+| **108** | Vine Brute | brute | 230 | 25 | - |
+| **109** | Spore Toad | shooter | 62 | 12 | - |
+| **110** | Canopy Hunter | fighter | 58 | 13 | - |
+| **111** | Needle Wasp | swarm | 18 | 6 | - |
+| **112** | Drowned Sailor | swarm | 34 | 8 | - |
+| **113** | Brine Crawler | brute | 190 | 20 | - |
+| **114** | Pipe Eel | fighter | 44 | 11 | - |
+| **115** | Lamp Diver | brute | 290 | 29 | - |
+| **116** | Torpedo Haunt | shooter | 46 | 15 | - |
 
 </details>
 
@@ -415,7 +507,7 @@ A **shape** is the 3D model in the hand. A **weapon** is a thing you find or cra
 <img src="docs/images/library/hands.jpg" width="100%" alt="The hero holds every shape">
 
 <details>
-<summary><b>All 64 weapons</b></summary>
+<summary><b>All 72 weapons</b></summary>
 
 <img src="docs/images/library/weapons.jpg" width="100%" alt="All weapons">
 
@@ -485,18 +577,26 @@ A **shape** is the 3D model in the hand. A **weapon** is a thing you find or cra
 | **62** | Greatsword of King Masoud | sword | legendary | 3.0 | 0.85 | holy | 1 |
 | **63** | Nightfall Blade | sword | legendary | 3.9 | 1.0 | dark | 48 |
 | **64** | Sunforged Kingsblade | sword | legendary | 4.5 | 1.0 | holy | 58 |
+| **65** | Eventide's Last Whistle | axe | legendary | 4.0 | 0.8 | fire | 34 |
+| **66** | Drowned Man's Anchor | axe | legendary | 4.7 | 0.75 | physical | 50 |
+| **67** | Crown of Nine Candles | club | legendary | 2.8 | 1.0 | holy | 30 |
+| **68** | Bell of the Ninth Hour | club | legendary | 3.9 | 0.8 | holy | 40 |
+| **69** | Ember Fang | dagger | legendary | 2.1 | 1.6 | fire | 26 |
+| **70** | Wickbrand | sword | legendary | 2.9 | 1.0 | fire | 22 |
+| **71** | The Ninth Word | sword | legendary | 4.0 | 1.1 | ice | 46 |
+| **72** | Spine of Cinderhold | sword | legendary | 5.1 | 0.75 | fire | 54 |
 
 </details>
 
 <details>
-<summary><b>All 6 shields</b></summary>
+<summary><b>All 7 shields</b></summary>
 
 <img src="docs/images/library/shields.jpg" alt="All shields">
 
 </details>
 
 ### Houses
-Floor -1 is the cellar, floor 0 the ground floor. Say "House 1, floor 2".
+Floor -1 is the cellar, floor 0 the ground floor. Say "House 1, floor 2". House 4 and House 7 gave their place to the castle (Place 3).
 
 **House 1: Hunter's house** (home of Alrik One-Eye, Brina the Tanner, Ivo the Apprentice, Ragna the Trapper)
 
@@ -510,10 +610,6 @@ Floor -1 is the cellar, floor 0 the ground floor. Say "House 1, floor 2".
 
 <img src="docs/images/library/house-3.jpg" width="100%" alt="House 3, Healer's house">
 
-**House 4: House of the old guard** (home of Harek the Armourer, Osric of the Old Guard, Siv the Watcher, Yrsa the Recruit)
-
-<img src="docs/images/library/house-4.jpg" width="100%" alt="House 4, House of the old guard">
-
 **House 5: Miner's house** (home of Little Finn, Gunnar the Miner, Hedda the Lampwright, Katla the Stonecutter)
 
 <img src="docs/images/library/house-5.jpg" width="100%" alt="House 5, Miner's house">
@@ -522,21 +618,22 @@ Floor -1 is the cellar, floor 0 the ground floor. Say "House 1, floor 2".
 
 <img src="docs/images/library/house-6.jpg" width="100%" alt="House 6, Weaver's house">
 
-**House 7: The bakery** (home of Elsbet the Pastry Cook, Milo the Baker, Oskar the Night Baker, Tilda the Miller)
+### Places
+Big places of the village that are not one house. Say "Place 3, the garden".
 
-<img src="docs/images/library/house-7.jpg" width="100%" alt="House 7, The bakery">
+<img src="docs/images/library/places.jpg" width="100%" alt="The station, the bazaar and the castle">
 
 ### Portals
-Around the great candle. Portal 1 is open from the start. The others open with two candle coins, one on each stone.
+Around the great candle. Portal 1 and Portal 3 are open from the start. The others open with two candle coins, one on each stone.
 
 | Portal 1<br>The Gate of Embers | Portal 2<br>The Gate of Noon | Portal 3<br>The Gate of Tides | Portal 4<br>The Gate of the Moon |
 |---|---|---|---|
 | <img src="docs/images/library/portal-1.jpg" alt="The Gate of Embers"> | <img src="docs/images/library/portal-2.jpg" alt="The Gate of Noon"> | <img src="docs/images/library/portal-3.jpg" alt="The Gate of Tides"> | <img src="docs/images/library/portal-4.jpg" alt="The Gate of the Moon"> |
-| to Cinderhold, the fortress (Map F) | to Stage 5 | to Stage 2 | to Stage 4 |
+| to Cinderhold, the fortress (Map F) | to Stage 5 | to The Drowned Green, the jungle (Map J) | to Stage 4 |
 
 ### People
 <details>
-<summary><b>All 57 people</b></summary>
+<summary><b>All 66 people</b></summary>
 
 <img src="docs/images/library/people.jpg" width="100%" alt="All people">
 
@@ -555,13 +652,13 @@ Around the great candle. Portal 1 is open from the start. The others open with t
 | **11** | Dagna Ironwake | in the streets | trader smith smith |
 | **12** | Dunstan the Digger | in the halls | smith |
 | **13** | Edda the Weaver | House 6, floor 0 | - |
-| **14** | Elsbet the Pastry Cook | House 7, floor 1 | - |
+| **14** | Elsbet the Pastry Cook | in the streets | - |
 | **15** | Emrys the Tailor's Son | House 6, floor 1 | - |
 | **16** | Little Finn | House 5, floor 2 | - |
 | **17** | Greta the Gardener | in the streets | - |
 | **18** | Gunnar the Miner | House 5, floor 0 | - |
 | **19** | Hald the Innkeeper | in the streets | - |
-| **20** | Harek the Armourer | House 4, floor -1 | guard |
+| **20** | Harek the Armourer | in the streets | guard |
 | **21** | Hedda the Lampwright | House 5, floor -1 | - |
 | **22** | Captain Ilse Marrow | in the halls | healer |
 | **23** | Ivo the Apprentice | House 1, floor 2 | - |
@@ -573,12 +670,12 @@ Around the great candle. Portal 1 is open from the start. The others open with t
 | **29** | Maelis the Bone Reader | in the halls | - |
 | **30** | Elder Maren | in the streets | elder |
 | **31** | The 9th Messenger | in the streets | - |
-| **32** | Milo the Baker | House 7, floor 0 | - |
+| **32** | Milo the Baker | in the streets | - |
 | **33** | Mirela the Herb Wife | House 3, floor -1 | - |
 | **34** | Nim the Alchemist | in the streets | trader |
 | **35** | Odile the Chandler | in the halls | trader healer |
-| **36** | Oskar the Night Baker | House 7, floor 2 | - |
-| **37** | Osric of the Old Guard | House 4, floor 0 | guard |
+| **36** | Oskar the Night Baker | in the streets | - |
+| **37** | Osric of the Old Guard | in the streets | guard |
 | **38** | Sister Ottilie | House 3, floor 0 | healer |
 | **39** | Perrin the Lute Player | in the streets | - |
 | **40** | Little Pim | in the streets | - |
@@ -589,16 +686,25 @@ Around the great candle. Portal 1 is open from the start. The others open with t
 | **45** | Sahra the Nomad | in the streets | trader |
 | **46** | Sela the Finder | in the streets | - |
 | **47** | Silas the Dyer | House 6, floor -1 | - |
-| **48** | Siv the Watcher | House 4, floor 2 | guard |
+| **48** | Siv the Watcher | in the streets | guard |
 | **49** | Tamsin the Tailor | in the streets | trader |
-| **50** | Tilda the Miller | House 7, floor -1 | - |
+| **50** | Tilda the Miller | in the streets | - |
 | **51** | Torin the Survivor | in the halls | guard |
 | **52** | Tove the Hunter | in the streets | - |
 | **53** | Mistress Vey | in the halls | trader healer |
 | **54** | Vigdis the Gate Guard | in the streets | guard |
 | **55** | Wilda the Dreamer | House 6, floor 2 | - |
-| **56** | Yrsa the Recruit | House 4, floor 1 | guard |
+| **56** | Yrsa the Recruit | in the streets | guard |
 | **57** | Ysolde of the Four Doors | in the streets | - |
+| **58** | Cosmo the Stoker | in the streets | - |
+| **59** | Farouk of the Far Blades | in the streets | trader |
+| **60** | Ferran the Road Watcher | in the streets | guard |
+| **61** | Halvard the Station Master | in the streets | guard |
+| **62** | Idris the Lamp Seller | in the streets | trader |
+| **63** | Mirte of the Luggage Room | in the streets | - |
+| **64** | Nesrin of the Rugs | in the streets | trader |
+| **65** | Zahir the Spice Dealer | in the streets | trader |
+| **66** | Zeynab, Caravan Master | in the streets | trader |
 
 </details>
 
@@ -629,6 +735,7 @@ Around the great candle. Portal 1 is open from the start. The others open with t
 | **17** | Warm eggs | Mistress Vey (Person 53) | Clear the Brood Pit | 190 xp, 320 ashes |
 | **18** | Steel that sings | Corin Mallet (Person 9) | Salvage five things (5)<br>Make one thing at the anvil<br>Upgrade a thing at the anvil | 130 xp, 240 ashes |
 | **19** | The beast pens | Ysolde of the Four Doors (Person 57) | Clear the Beast Pens in Cinderhold | 240 xp, 420 ashes |
+| **20** | The Ninth Lantern | Old Rurik (Person 44) | Read what the Ninth Lantern left in Cinderhold (8) | 260 xp, 380 ashes |
 
 </details>
 
@@ -676,14 +783,14 @@ Our own 3D things.
 </details>
 
 <details>
-<summary><b>Things of all halls (books, bones, cloth) (15)</b></summary>
+<summary><b>Things of all halls (books, bones, cloth) (25)</b></summary>
 
 <img src="docs/images/library/objects-hall.jpg" width="100%" alt="Objects: hall">
 
 </details>
 
 <details>
-<summary><b>Things of the village (14)</b></summary>
+<summary><b>Things of the village (17)</b></summary>
 
 <img src="docs/images/library/objects-village.jpg" width="100%" alt="Objects: village">
 

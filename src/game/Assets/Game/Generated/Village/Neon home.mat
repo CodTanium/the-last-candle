@@ -47,7 +47,7 @@ Material:
     - _Window: 0
     m_Colors:
     - _Glow: {r: 3, g: 3, b: 3, a: 0.5}
-    - _Tint: {r: 0.05, g: 0.9, b: 0.35, a: 1}
-    - _Tint2: {r: 0.4, g: 1, b: 0.5, a: 1}
+    - _Tint: {r: 1, g: 0.15, b: 0.01, a: 1}
+    - _Tint2: {r: 1, g: 0.32, b: 0.035, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
