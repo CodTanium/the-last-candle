@@ -1,14 +1,14 @@
 Shader "NewGame/Land"
 {
     // The mountain: grass, earth, rock and snow by slope, height and painted colour. Rock is projected from three sides, so cliffs never stretch.
-    Properties { [NoScaleOffset] _Grass("Grass", 2D) = "green" {} [NoScaleOffset] _GrassN("Grass normal", 2D) = "bump" {} [NoScaleOffset] _Dirt("Earth", 2D) = "gray" {} [NoScaleOffset] _Rock("Rock", 2D) = "gray" {} [NoScaleOffset] _RockN("Rock normal", 2D) = "bump" {} [NoScaleOffset] _Snow("Snow", 2D) = "white" {} [NoScaleOffset] _Pave("Paving", 2D) = "gray" {} [NoScaleOffset] _PaveN("Paving normal", 2D) = "bump" {} _SnowAt("Snow height", Float) = 38 }
+    Properties { [NoScaleOffset] _Grass("Grass", 2D) = "green" {} [NoScaleOffset] _GrassN("Grass normal", 2D) = "bump" {} [NoScaleOffset] _Dirt("Earth", 2D) = "gray" {} [NoScaleOffset] _Rock("Rock", 2D) = "gray" {} [NoScaleOffset] _RockN("Rock normal", 2D) = "bump" {} [NoScaleOffset] _Snow("Snow", 2D) = "white" {} [NoScaleOffset] _Pave("Paving", 2D) = "gray" {} [NoScaleOffset] _PaveN("Paving normal", 2D) = "bump" {} _SnowAt("Snow height", Float) = 38 _Lush("Lush: deep green, moss", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque" }
         HLSLINCLUDE
         #include "Scenery.hlsl"
         TEXTURE2D(_Grass); TEXTURE2D(_GrassN); TEXTURE2D(_Dirt); TEXTURE2D(_Rock); TEXTURE2D(_RockN); TEXTURE2D(_Snow); TEXTURE2D(_Pave); TEXTURE2D(_PaveN); SAMPLER(sampler_Grass);
-        CBUFFER_START(UnityPerMaterial) float _SnowAt; CBUFFER_END
+        CBUFFER_START(UnityPerMaterial) float _SnowAt; float _Lush; CBUFFER_END
         struct A { float4 v : POSITION; float3 n : NORMAL; float4 c : COLOR; };
         struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float fog : TEXCOORD3; };
         V Common(A i) { V o; o.w = TransformObjectToWorld(i.v.xyz); o.n = TransformObjectToWorldNormal(i.n); o.c = i.c; o.p = TransformWorldToHClip(o.w); o.fog = ComputeFogFactor(o.p.z); return o; }
@@ -29,7 +29,7 @@ Shader "NewGame/Land"
             half4 frag(V i) : SV_Target
             {
                 float3 n = normalize(i.n), w = i.w; float far = saturate((length(w.xz) - 60) / 120); float m1 = nf(w.xz * .06), m2 = nf(w.xz * .35 + 40);
-                half3 gr = lerp(S(_Grass, w.xz * .28).rgb, S(_Grass, w.xz * .043).rgb, .35 + .45 * far) * 1; gr = lerp(gr, dot(gr, half3(.3,.6,.1)), .55) * lerp(half3(.5,.6,.3), half3(.95,.86,.48), smoothstep(.25, .7, m1)); half3 gn = UnpackNormalScale(S(_GrassN, w.xz * .28), .8 * (1 - far));
+                half3 gr = lerp(S(_Grass, w.xz * .28).rgb, S(_Grass, w.xz * .043).rgb, .35 + .45 * far) * 1; gr = lerp(gr, dot(gr, half3(.3,.6,.1)), .55) * lerp(half3(.5,.6,.3), half3(.95,.86,.48), smoothstep(.25, .7, m1)); if (_Lush > 0) { half v = dot(gr, half3(.4,.5,.1)); gr = lerp(half3(.045,.105,.035), half3(.16,.30,.075), smoothstep(.2,.75,m1 + (m2-.45)*.6)) * (.45 + 2.6 * v); } half3 gn = UnpackNormalScale(S(_GrassN, w.xz * .28), .8 * (1 - far));
                 half3 di = S(_Dirt, w.xz * .22).rgb * half3(1.0, .93, .82) * 1.12 * lerp(.55, 1.25, nf(w.xz * 1.6 + 7)) * lerp(.8, 1.1, m2); float3 b = pow(abs(n), 4); b /= b.x + b.y + b.z; float rs = lerp(.13, .035, far);
                 half3 ro = S(_Rock, w.zy * rs).rgb * b.x + S(_Rock, w.xz * rs).rgb * b.y + S(_Rock, w.xy * rs).rgb * b.z; ro *= lerp(half3(.8,.82,.84), half3(1.12,1.0,.84), nf(float2(w.y * .16, w.x * .02 + w.z * .02))) * 1.25;
                 half3 rn = UnpackNormalScale(S(_RockN, w.zy * rs), 1.3) * b.x + UnpackNormalScale(S(_RockN, w.xz * rs), 1.3) * b.y + UnpackNormalScale(S(_RockN, w.xy * rs), 1.3) * b.z;

@@ -38,11 +38,12 @@ namespace TypeO
         /// <summary>The air of this place and hour.</summary>
         static Air Here()
         {
-            if (Village.Current != null)
+            if (Village.Current != null || Outland.Jungle)
             {
                 var a = Ambience.Current; if (a == null) return default; float h = Ambience.Hour, dawn = Mathf.Clamp01(1f - Mathf.Abs(h - 6f) / 1.8f), dusk = Mathf.Clamp01(1f - Mathf.Abs(h - 18.8f) / 1.8f); float rain = a.Raindrops, mist = a.Misty, snow = a.Snowfall;
                 return new Air { Fog = 0.014f + 0.05f * dawn + 0.03f * dusk + 0.028f * a.Night + 0.065f * mist + 0.055f * rain + 0.05f * snow, Fall = Mathf.Lerp(0.42f, 0.24f, mist), Noise = Mathf.Lerp(1f, 0.72f, mist), Haze = 0.0008f + 0.0055f * mist + 0.004f * rain + 0.004f * snow, Beam = Mathf.Lerp(1f, 1.6f, dawn + dusk), Lamp = 0.003f + 0.004f * a.Night + 0.007f * mist + 0.004f * rain + 0.003f * snow, Tint = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.fogColor, 0.55f) * Mathf.Lerp(0.95f, 1.25f, Mathf.Max(mist, snow)) };
             }
+            if (Outland.Wreck) return new Air { Fog = 0.075f, Fall = 0.5f, Noise = 1f, Haze = 0.0012f, Beam = 0.8f, Lamp = 0.012f, Tint = new Color(0.035f, 0.075f, 0.075f) };
             if (Fortress.Current != null) return new Air { Fog = 0.036f, Fall = 0.38f, Noise = 1f, Haze = 0.0008f, Beam = 0.6f, Lamp = 0.005f, Tint = new Color(0.085f, 0.075f, 0.085f) };
             if (WorldInfo.Layout != null) return default;
             var r = Realm.Now; bool plain = r.Key == ""; return new Air { Fog = r.Key switch { "frost" => 0.11f, "elder" => 0.12f, "rift" => 0.1f, "brass" => 0.09f, _ => 0.085f }, Fall = r.Key == "brass" ? 0.6f : 0.95f, Noise = 1f, Haze = 0.0012f, Beam = 0.6f, Lamp = 0.006f, Tint = plain ? new Color(0.055f, 0.065f, 0.075f) : r.Sky * 0.13f + r.Fog * 0.5f };
@@ -55,7 +56,7 @@ namespace TypeO
             float L(float a, float b) => Mathf.Lerp(a, b, k); _now = new Air { Fog = L(_now.Fog, want.Fog), Fall = L(_now.Fall, want.Fall), Noise = L(_now.Noise, want.Noise), Haze = L(_now.Haze, want.Haze), Beam = L(_now.Beam, want.Beam), Lamp = L(_now.Lamp, want.Lamp), Tint = Color.Lerp(_now.Tint, want.Tint, k) };
             var amb = Ambience.Current; float rain = amb != null ? amb.Raindrops : 0f, snow = amb != null ? amb.Snowfall : 0f, gale = Ambience.Now == Ambience.Sky.Storm && amb != null ? 1f : 0f; bool roof = House.Now != null; _blown += new Vector2(0.55f, 0.32f) * (0.7f + 1.6f * rain + 1.2f * gale + 0.8f * snow) * dt; if (_blown.sqrMagnitude > 1e6f) _blown = Vector2.zero;
             _mat.SetVector(NFog, new Vector4(_now.Fog * amount, _now.Fall, _ground, _now.Noise)); _mat.SetVector(NColor, new Vector4(_now.Tint.r, _now.Tint.g, _now.Tint.b, _now.Haze * amount));
-            var sun = RenderSettings.sun; if (Village.Current != null) sun = Village.Current.Sun; else if (Fortress.Current != null) sun = Fortress.Current.Sun; var s = sun != null && sun.isActiveAndEnabled ? sun.color * sun.intensity * 0.16f * _now.Beam : Color.black; _mat.SetVector(NSun, new Vector4(s.r, s.g, s.b, 3f));
+            var sun = RenderSettings.sun; if (Village.Current != null) sun = Village.Current.Sun; else if (Fortress.Current != null) sun = Fortress.Current.Sun; else if (Outland.Current != null) sun = Outland.Current.Sun; var s = sun != null && sun.isActiveAndEnabled ? sun.color * sun.intensity * 0.16f * _now.Beam : Color.black; _mat.SetVector(NSun, new Vector4(s.r, s.g, s.b, 3f));
             _mat.SetVector(NWind, new Vector4(_blown.x, _blown.y, Mathf.Repeat(Time.time, 600f), 0.07f + 0.16f * gale)); _mat.SetVector(NHero, new Vector4(p.x, p.y, p.z, 3.4f));
             _mat.SetVector(NFall, roof ? Vector4.zero : new Vector4(Mathf.Clamp01(rain * 1.25f) * Mathf.Min(1.4f, amount), snow * Mathf.Min(1.4f, amount), Mathf.Lerp(0.55f, 0.8f, snow), Mathf.Lerp(0.55f, 0.85f, gale))); var c = RenderSettings.ambientSkyColor * 1.5f + s * 1.2f + new Color(0.05f, 0.06f, 0.08f); if (snow > rain) c = c * 1.5f + new Color(0.12f, 0.13f, 0.15f); _mat.SetVector(NFallColor, c);
             Glow(p, amount);

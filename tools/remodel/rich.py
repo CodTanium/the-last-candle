@@ -171,6 +171,7 @@ def fur(s, m, pts, L, r, seed=3):
 
 exec(compile(_src[_cut:_end], 'forge2.py', 'exec'), globals())      # the recipes and the finishing tools of forge.py, now on this kit
 import creatures   # noqa: E402
+import jungle   # noqa: E402   the monsters behind the Gate of Tides
 
 def _belt(k, m, metal, z, r, sq=(1, 0.8), y=0.0):
     """belt with a real buckle, holes, a hanging end, pouches and small finds"""
@@ -254,6 +255,7 @@ def weapon_staff(k):
     for i in range(4): a = i * math.tau / 4; k.tube([V((cos(a) * .015, sin(a) * .015, 1.40)), V((cos(a) * .085, sin(a) * .085, 1.50)), V((cos(a) * .088, sin(a) * .088, 1.62)), V((cos(a) * .030, sin(a) * .030, 1.72))], [.013, .012, .010, .004], w, 'x', 10)
     k.ball((0, 0, 1.575), .056, glow((.55, .35, 1), 6), 'x', seg=22)
 objects.OBJ.update({f.__name__: f for f in (weapon_axe, weapon_club, weapon_dagger, weapon_spear, weapon_shield1, weapon_shield2, weapon_sword, weapon_greatsword, weapon_flame, weapon_curved, weapon_katana, weapon_hammer, weapon_staff)})
+exec(compile(open(os.path.join(WORKSHOP, 'weapons.py'), encoding='utf-8').read(), 'weapons.py', 'exec'), globals())      # the second, better set and the legendary ones; OLDARMS=1 = the set above
 # monsters that were borrowed mannequins before (same columns as bestiary.txt); GameData.cs gives them to the enemies husk and archer
 NEW = """hollow_husk|Hollow Husk|M|crypt|norm|flesh:ash|ghoul|orange|rags:brown,leather:brown|none|none|physical
 gloam_archer|Gloam Archer|R|crypt|thin|flesh:pale|skull|green|leather:brown,rags:black,cape:black,mantle:brown,hood:brown|none|bow|physical"""
@@ -410,7 +412,8 @@ def bake_rich(high, low, name, size, folder, reach=.008):
 
 def photos(name, tall, tags=(('front', 205), ('back', 25)), wide=2.3):
     """T-pose pictures on a grey wall, same light as the hero"""
-    s = max(tall, .3); R.shoot(os.path.join(RAW, name), [(t, a, s * .52, s * 3.6 * max(1, wide / 2.3), s * .28) for t, a in tags], (760, 760), 24)
+    if name.startswith('weapon_'): return weapon_photos(name, tall)
+    s = max(tall, .3); R.shoot(os.path.join(RAW, name), [(t, a, s * .52, s * 3.6 * max(1, wide / 2.3), s * .28) for t, a in tags] + ([('high', 215, s * .50, s * 3.0, s * 2.45)] if name in jungle.NAMES else []), (760, 760), 24)
 
 def scale_lights(tall):
     """the lamps of the hero stand for 1.8 m: move them with the size"""
@@ -451,7 +454,7 @@ def finish(k, name, opt, cap, size, moving):
         n = R.triangles(o)
         if n > most: active(o); d = o.modifiers.new('c', 'DECIMATE'); d.ratio = most / n; bpy.ops.object.modifier_apply(modifier='c')
     tall = max(v.co.z for o in lows + glows for v in o.data.vertices); gl = join(glows, 'glow') if glows else None
-    if gl: limit(gl, 4000)
+    if gl: limit(gl, opt.get('glow', 4000))
     folder = os.path.join(RAW, name); os.makedirs(folder, exist_ok=True)
     if not lows: return gl, tall
     low = join(lows, name); limit(low, cap); high = join(highs, 'high'); print(f'RICH {name}: fine {R.triangles(high)} triangles, light {R.triangles(low)}', flush=True)
@@ -462,11 +465,11 @@ def finish(k, name, opt, cap, size, moving):
         if gl: gl.data.uv_layers.new(name='UVMap') if not gl.data.uv_layers else None
     return (join([low, gl], name) if gl else low), tall
 
-BOSS = {l.split('|')[0] for l in open(os.path.join(R.GAME, 'Assets', 'Game', 'Resources', 'Data', 'bestiary.txt'), encoding='utf-8') if l.count('|') > 5 and l[0] != '#' and l.split('|')[2] == 'X'} | {'ashen_abbot', 'rime_abbess', 'antlered_elder', 'hollow_signal', 'furnace_saint'}
+BOSS = {l.split('|')[0] for l in open(os.path.join(R.GAME, 'Assets', 'Game', 'Resources', 'Data', 'bestiary.txt'), encoding='utf-8') if l.count('|') > 5 and l[0] != '#' and l.split('|')[2] == 'X'} | {'ashen_abbot', 'rime_abbess', 'antlered_elder', 'hollow_signal', 'furnace_saint', 'rootking', 'iron_leviathan'}
 def make_rich(name):
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); R.Mat.all.clear(); random.seed(7); k = Kit(); k.rnd = random.Random(zlib.crc32(name.encode())); opt = dict(voxel=.011, smooth=5, amp=.006, scale=9, ridge=0.0, squash=(1, 1, 1), fine=.0012, tris=9000, size=1024, soft=5.0, skin=None); opt.update(MAKE[name](k) or {})
     if name in EXTRA: EXTRA[name](k, sys.modules['__main__'])
-    boss = name in BOSS; low, tall = finish(k, name, opt, 38000 if boss else 24000, 2048, True)
+    boss = name in BOSS; low, tall = finish(k, name, opt, opt.get('light', 38000 if boss else 24000), 4096 if opt.get('size') == 4096 else 2048, True)
     ar = bpy.data.armatures.new('Rig'); ro = bpy.data.objects.new('Rig', ar); C.collection.objects.link(ro); active(ro); bpy.ops.object.mode_set(mode='EDIT')
     for b, e, p in k.B:
         eb = ar.edit_bones.new(b); eb.head = k.J[b]; eb.tail = k.J[e] if (k.J[e] - k.J[b]).length > .01 else k.J[b] + V((0, 0, .05))
@@ -486,7 +489,7 @@ def make_thing(name):
     else:
         for o in k.body: o['bone'] = 'Hips'
         k.parts += k.body; k.body = []
-    low, tall = finish(k, name, opt if living else {}, {'village_flower_cart': 22000, 'brass_gear_pile': 18000, 'crypt_bone_pile': 18000}.get(name, 12000), 1024, False); w = max(max(abs(v.co.x), abs(v.co.y)) for v in low.data.vertices) * 2
+    low, tall = finish(k, name, opt if living else {}, {'village_flower_cart': 22000, 'brass_gear_pile': 18000, 'crypt_bone_pile': 18000}.get(name, CAPS.get(name, 12000)), 2048 if name.startswith('weapon_lg_') else 1024, False); w = max(max(abs(v.co.x), abs(v.co.y)) for v in low.data.vertices) * 2
     if not DRAFT:
         active(low); bpy.ops.object.material_slot_remove_unused(); folder = os.path.join(MODELS, name); os.makedirs(folder, exist_ok=True)
         bpy.ops.export_scene.fbx(filepath=os.path.join(folder, name + '.fbx'), use_selection=True, bake_anim=False, mesh_smooth_type='FACE', object_types={'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True)

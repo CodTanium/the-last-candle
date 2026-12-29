@@ -31,7 +31,7 @@ namespace TypeO
             Cam = Camera.main;
             if (Cam == null) { var go = new GameObject("Main Camera") { tag = "MainCamera" }; Cam = go.AddComponent<Camera>(); go.AddComponent<AudioListener>(); }
             if (Cam.GetComponent<CinemachineBrain>() == null) Cam.gameObject.AddComponent<CinemachineBrain>();
-            float far = Village.Current != null || Fortress.Current != null ? 900f : 200f; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = far; if (Village.Current != null || Fortress.Current != null) Cam.clearFlags = CameraClearFlags.Skybox;
+            float far = Village.Current != null || Fortress.Current != null || Outland.Current != null ? 900f : 200f; Cam.nearClipPlane = 0.5f; Cam.farClipPlane = far; if (Village.Current != null || Fortress.Current != null || Outland.Jungle) Cam.clearFlags = CameraClearFlags.Skybox;
 
             var v = new GameObject("IsoVCam"); v.transform.SetParent(transform, false);
             _vcam = v.AddComponent<CinemachineCamera>();

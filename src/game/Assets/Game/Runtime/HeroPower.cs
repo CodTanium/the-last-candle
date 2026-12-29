@@ -124,6 +124,7 @@ namespace TypeO
             Buffs[d.boost] = (d.amount, d.dur, d.dur, d.name, d.icon); Buffed(); var t = d.tint != null && d.tint.Length == 3 ? new Color(d.tint[0], d.tint[1], d.tint[2]) : Steel; Strike.Shock(transform.position, 3f, new Color(t.r, t.g, t.b, 0.7f), 0.04f, 0.7f); Strike.Ghost(_pc.Visual?.gameObject, t, 0.9f); Hud.Toast($"{d.name}  -  {d.dur:0} s"); Sfx.Play("key", transform.position, 0.7f, 0.8f); Bag.Take(i); return true;
         }
         public bool Quick(bool mana) { int best = -1; for (int i = 0; i < Backpack.Size; i++) { var d = Bag.Bag[i]?.Def; if (d == null || d.type != "potion" || (mana ? d.mana : d.heal) <= 0f) continue; if (best < 0 || (mana ? d.mana < Bag.Bag[best].Def.mana : d.heal < Bag.Bag[best].Def.heal)) best = i; } if (best < 0) { Hud.Toast(mana ? "No mana potion" : "No health potion"); return false; } return Use(best); }
+        public void Boost(string key, float amount, float time, string name, string icon) { Buffs[key] = (amount, time, time, name, icon); Buffed(); }
         void Buffed() { var s = A.Stats; s.RemoveSource("buff"); s.Add(new StatMod(StatId.Armor, Buff("def") * 2f, 0f, "buff")); s.Add(new StatMod(StatId.CritChance, Buff("crit"), 0f, "buff")); s.Add(new StatMod(StatId.MoveSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.AttackSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.HealthRegen, Buff("regen"), 0f, "buff")); }
 
         // ---------------------------------------------------------------- spells

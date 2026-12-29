@@ -406,6 +406,11 @@
 "rate": 0.8
 }
 ]
-}
+},
+{"name": "Zahir the Spice Dealer", "markup": 1.9, "sells": ["food_dates", "food_bread", "oil_tonic", "thaw_draught", "elder_salve", "potion_great", "potion_green"], "buys": [{"what": "trophy", "rate": 0.9}, {"what": "material", "rate": 0.8}]},
+{"name": "Nesrin of the Rugs", "markup": 1.9, "sells": ["mammoth_cloak", "hunter_chest", "starwoven_hands", "starwoven_legs", "ringmail_legs"], "buys": [{"what": "zealot_sash", "rate": 2.2}, {"what": "wraith_veil", "rate": 1.8}, {"what": "chest", "rate": 0.7}, {"what": "legs", "rate": 0.7}]},
+{"name": "Idris the Lamp Seller", "markup": 2.1, "sells": ["lantern_head", "lantern_hands", "candle_coin", "scroll_portal", "scroll_home", "ankh_return", "starheart_charm"], "buys": [{"what": "grave_candle", "rate": 1.6}, {"what": "trophy", "rate": 0.9}]},
+{"name": "Farouk of the Far Blades", "markup": 2.0, "sells": ["serpent_blade", "watch_sabre", "halfmoon_axe", "viper_stiletto", "starshard_kris", "ember_waraxe", "fang_spear"], "buys": [{"what": "weapon", "rate": 0.9}]},
+{"name": "Zeynab, Caravan Master", "markup": 2.4, "sells": ["amethyst_seal", "azure_ankh", "blood_ankh", "potion_ultimate", "stormcaller", "candle_coin"], "buys": [{"what": "trophy", "rate": 1.2}, {"what": "material", "rate": 1.1}, {"what": "ring", "rate": 1.0}, {"what": "amulet", "rate": 1.0}]}
 ]
 }

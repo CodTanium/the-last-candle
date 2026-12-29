@@ -1,7 +1,7 @@
 Shader "NewGame/Carved"
 {
     // Old stone of Candlepeak (tools/blender/ruins.py). Colour R = shade in corners, G = shade of this block, B = moss or wind, A = 1 minus wear on edges (rich_pieces.py). The photo comes from three sides, so no block needs a UV map.
-    Properties { [NoScaleOffset] _Map("Photo", 2D) = "gray" {} [NoScaleOffset] _Nrm("Relief", 2D) = "bump" {} _Tint("Tint", Color) = (1,1,1,1) _Tint2("Second tint", Color) = (1,1,1,1) _Scale("Photos per metre", Float) = .4 _Relief("Relief", Float) = 1 _Moss("Moss", Float) = 0 _Smooth("Smooth", Float) = .15 _Window("Window", Float) = 1 _Wind("Wind", Float) = 0 _Through("Light through", Float) = 0 [HDR] _Glow("Glow", Color) = (0,0,0,0) _Metal("Metal", Float) = 0 _Local("Picture sticks to the object", Float) = 0 _Edge("Light edges", Float) = 0 }
+    Properties { [NoScaleOffset] _Map("Photo", 2D) = "gray" {} [NoScaleOffset] _Nrm("Relief", 2D) = "bump" {} _Tint("Tint", Color) = (1,1,1,1) _Tint2("Second tint", Color) = (1,1,1,1) _Scale("Photos per metre", Float) = .4 _Relief("Relief", Float) = 1 _Moss("Moss", Float) = 0 _Smooth("Smooth", Float) = .15 _Window("Window", Float) = 1 _Wind("Wind", Float) = 0 _Through("Light through", Float) = 0 [HDR] _Glow("Glow", Color) = (0,0,0,0) _Metal("Metal", Float) = 0 _Local("Picture sticks to the object", Float) = 0 _Edge("Light edges", Float) = 0 _Fade("Fade", Float) = 0 _FadeY("Fade above", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
@@ -9,7 +9,7 @@ Shader "NewGame/Carved"
         HLSLINCLUDE
         #include "Scenery.hlsl"
         TEXTURE2D(_Map); SAMPLER(sampler_Map); TEXTURE2D(_Nrm);
-        CBUFFER_START(UnityPerMaterial) float4 _Tint, _Tint2, _Glow; float _Scale, _Relief, _Moss, _Smooth, _Window, _Wind, _Through, _Metal, _Local, _Edge; CBUFFER_END float _NGAsh;   // 1 = a burnt place: ash and soot lie where moss would grow, floors are darker (Fortress)
+        CBUFFER_START(UnityPerMaterial) float4 _Tint, _Tint2, _Glow; float _Scale, _Relief, _Moss, _Smooth, _Window, _Wind, _Through, _Metal, _Local, _Edge, _Fade, _FadeY; CBUFFER_END float _NGAsh;   // 1 = a burnt place: ash and soot lie where moss would grow, floors are darker (Fortress)
         struct A { float4 v : POSITION; float3 n : NORMAL; float4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float fog : TEXCOORD3; UNITY_VERTEX_INPUT_INSTANCE_ID };
         V Common(A i)
@@ -18,6 +18,7 @@ Shader "NewGame/Carved"
             if (_Wind > 0) { float t = _Time.y, k = _Wind * i.c.b * i.c.b; o.w += k * float3(sin(t * 1.4 + o.w.x * .5 + o.w.z * .3), sin(t * 2.3 + o.w.x * 1.7) * .5, cos(t * 1.1 + o.w.z * .6)); }
             o.p = TransformWorldToHClip(o.w); o.fog = ComputeFogFactor(o.p.z); return o;
         }
+        void Cut(float3 w, float2 px) { if (_Window > 0) HeroWindow(w, px); if (_Fade > 0) { const float4x4 b = float4x4(0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5) / 16.0; uint2 q = uint2(px) % 4; clip(1 - _Fade * saturate((w.y - _FadeY) * 1.6 + .5) * 1.04 - b[q.x][q.y]); } }   // _Fade: a big building between the camera and the hero steps aside (Runtime/Veil.cs)
         #define S(u) SAMPLE_TEXTURE2D(_Map, sampler_Map, u).rgb
         #define N(u) UnpackNormalScale(SAMPLE_TEXTURE2D(_Nrm, sampler_Map, u), _Relief)
         ENDHLSL
@@ -36,7 +37,7 @@ Shader "NewGame/Carved"
             #pragma multi_compile_instancing
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
-                UNITY_SETUP_INSTANCE_ID(i); if (_Window > 0) HeroWindow(i.w, i.p.xy); float3 w = i.w, n = normalize(i.n); if (!front) n = -n; float3 g = n, q = w, h = n; if (_Local > 0) { q = TransformWorldToObject(w) * length(float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20)); h = normalize(TransformWorldToObjectDir(n)); }
+                UNITY_SETUP_INSTANCE_ID(i); Cut(i.w, i.p.xy); float3 w = i.w, n = normalize(i.n); if (!front) n = -n; float3 g = n, q = w, h = n; if (_Local > 0) { q = TransformWorldToObject(w) * length(float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20)); h = normalize(TransformWorldToObjectDir(n)); }
                 if (_Glow.a > 0) { float f = .82 + .18 * sin(_Time.y * 9 + i.c.g * 40 + w.y * 6) * sin(_Time.y * 5.3 + i.c.g * 17); return half4(MixFog(_Glow.rgb * lerp(1, f, saturate(_Glow.a - .5) * 2) * (.35 + 1.1 * i.c.g) * lerp(_Tint.rgb, _Tint2.rgb, i.c.g), i.fog), 1); }
                 float3 b = pow(abs(h), 5); b /= b.x + b.y + b.z; float k = _Scale; float2 off = floor(i.c.g * 37) * float2(.37, .61);   // every block cuts its own piece out of the photo
                 half3 a = S(q.zy * k + off) * b.x + S(q.xz * k + off) * b.y + S(q.xy * k + off) * b.z; half3 t = N(q.zy * k + off) * b.x + N(q.xz * k + off) * b.y + N(q.xy * k + off) * b.z;
@@ -75,7 +76,7 @@ Shader "NewGame/Carved"
             #pragma vertex Common
             #pragma fragment frag
             #pragma multi_compile_instancing
-            half4 frag(V i) : SV_Target { if (_Window > 0) HeroWindow(i.w, i.p.xy); return i.p.z; }
+            half4 frag(V i) : SV_Target { Cut(i.w, i.p.xy); return i.p.z; }
             ENDHLSL
         }
         Pass
@@ -85,7 +86,7 @@ Shader "NewGame/Carved"
             #pragma vertex Common
             #pragma fragment frag
             #pragma multi_compile_instancing
-            half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target { if (_Window > 0) HeroWindow(i.w, i.p.xy); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
+            half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target { Cut(i.w, i.p.xy); return half4(normalize(i.n) * (front ? 1 : -1), 0); }
             ENDHLSL
         }
     }

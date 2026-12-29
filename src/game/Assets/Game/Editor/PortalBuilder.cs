@@ -13,7 +13,7 @@ namespace TypeO.EditorTools
     /// </summary>
     public static partial class CryptBuilder
     {
-        static readonly string[] PieceRooms = { "Remodel/Pieces", "Ruins", "Portals", "Fortress", "Home", "Reaper" };
+        static readonly string[] PieceRooms = { "Remodel/Pieces", "Castle", "Railway", "Jungle", "Submarine", "Ruins", "Portals", "Fortress", "Home", "Reaper" };
         /// <summary>Finds a piece in the folders of the own Blender models.</summary>
         static string Piece(string id) => PieceRooms.Select(f => $"Assets/Game/Models/{f}/{id}.fbx").FirstOrDefault(File.Exists) ?? Ruins + id + ".fbx";
 
@@ -26,6 +26,12 @@ namespace TypeO.EditorTools
             ["Sandstone"] = (F(1.15f, .8f, .5f), F(1.7f, 1.25f, .82f), "Rock030", .42f, 0, .1f, 0, 0, false), ["Straw"] = (F(.45f, .34f, .14f), F(.72f, .57f, .26f), null, 1, 0, .1f, 0, 0, true), ["Turquoise"] = (F(.03f, .3f, .34f), F(.1f, .55f, .55f), null, 1, 0, .7f, 0, 0, false), ["Basalt"] = (F(.3f, .34f, .46f), F(.62f, .68f, .88f), "Rock030", .5f, 0, .4f, 0, 0, false),
             ["Silver"] = (F(.5f, .54f, .62f), F(.9f, .93f, 1), null, 1, 0, .6f, .85f, 0, false), ["Crystal"] = (F(.16f, .06f, .62f), F(.5f, .52f, 1), null, 1, 0, .9f, 0, 1.1f, false),
             ["Steel"] = (F(.2f, .2f, .215f), F(.42f, .42f, .44f), null, 1, 0, .62f, .5f, 0, false), ["Copper"] = (F(.42f, .17f, .08f), F(.62f, .28f, .13f), null, 1, 0, .55f, .5f, 0, false), ["Bone"] = (F(.5f, .42f, .29f), F(.78f, .69f, .52f), null, 1, 0, .25f, 0, 0, false), ["Paper"] = (F(.55f, .43f, .26f), F(.8f, .68f, .46f), null, 1, 0, .08f, 0, 0, false),
+            ["Slab"] = (F(.40f, .44f, .52f), F(.60f, .63f, .69f), "PavingStones126A", .22f, .12f, .46f, 0, 0, false), ["SlabWarm"] = (F(.46f, .42f, .37f), F(.68f, .63f, .55f), "PavingStones126A", .22f, .12f, .46f, 0, 0, false),
+            ["Limestone"] = (F(.72f, .76f, .84f), F(1.3f, 1.32f, 1.36f), "Rock030", .32f, .35f, .2f, 0, 0, false), ["Ashlar"] = (F(.9f, .88f, .86f), F(1.5f, 1.46f, 1.38f), "Rock030", .4f, .3f, .24f, 0, 0, false), ["RoofBlue"] = (F(.10f, .2f, .42f), F(.26f, .44f, .74f), "Rock030", .8f, .12f, .42f, 0, 0, false),
+            ["GlassBlue"] = (F(.05f, .28f, 1), F(.3f, .75f, 1), null, 1, 0, 0, 0, 1.5f, false), ["GlassRose"] = (F(1, .06f, .3f), F(1, .4f, .55f), null, 1, 0, 0, 0, 1.5f, false), ["GlassGold"] = (F(1, .42f, .08f), F(1, .78f, .36f), null, 1, 0, 0, 0, 1.6f, false), ["BannerBlue"] = (F(.03f, .06f, .24f), F(.08f, .16f, .46f), null, 1, 0, .1f, 0, 0, false),
+            ["Hedge"] = (F(.04f, .13f, .04f), F(.17f, .32f, .08f), null, 1, 0, .15f, 0, 0, true), ["Rose"] = (F(.5f, .02f, .1f), F(.95f, .2f, .34f), null, 1, 0, .25f, 0, 0, true),
+            ["Enamel"] = (F(.018f, .05f, .16f), F(.045f, .11f, .30f), null, 1, 0, .84f, 0, 0, false), ["EnamelRed"] = (F(.24f, .012f, .02f), F(.40f, .035f, .04f), null, 1, 0, .82f, 0, 0, false), ["Coal"] = (F(.012f, .012f, .016f), F(.045f, .045f, .055f), null, 1, 0, .4f, 0, 0, false),
+            ["Teal"] = (F(.02f, .26f, .28f), F(.06f, .44f, .43f), null, 1, 0, .08f, 0, 0, false), ["Saffron"] = (F(.68f, .30f, .03f), F(.90f, .50f, .10f), null, 1, 0, .08f, 0, 0, false), ["Plum"] = (F(.17f, .03f, .20f), F(.32f, .07f, .34f), null, 1, 0, .08f, 0, 0, false),
             ["Slate"] = (F(.42f, .46f, .52f), F(.78f, .82f, .88f), "Rock030", .7f, 0, .3f, 0, 0, false), ["Leather"] = (F(.16f, .075f, .035f), F(.3f, .15f, .07f), null, 1, 0, .3f, 0, 0, false), ["Linen"] = (F(.55f, .49f, .39f), F(.78f, .72f, .6f), null, 1, 0, .05f, 0, 0, false), ["ClothC"] = (F(.07f, .16f, .3f), F(.12f, .25f, .42f), null, 1, 0, .05f, 0, 0, false),
             ["ClothD"] = (F(.6f, .4f, .1f), F(.78f, .54f, .17f), null, 1, 0, .05f, 0, 0, false), ["Banner"] = (F(.3f, .018f, .02f), F(.46f, .035f, .03f), null, 1, 0, .08f, 0, 0, false), ["BannerGold"] = (F(.6f, .36f, .08f), F(.85f, .55f, .16f), null, 1, 0, .3f, 0, 0, false), ["Ember"] = (F(1, .13f, .02f), F(1, .42f, .08f), null, 1, 0, 0, 0, 2.6f, false),
             ["Ruby"] = (F(.75f, .015f, .03f), F(1, .09f, .07f), null, 1, 0, .95f, 0, .8f, false), ["Sapphire"] = (F(.02f, .1f, .8f), F(.1f, .4f, 1), null, 1, 0, .95f, 0, .8f, false), ["Emerald"] = (F(.01f, .45f, .12f), F(.1f, .85f, .3f), null, 1, 0, .95f, 0, .8f, false),
@@ -35,7 +41,7 @@ namespace TypeO.EditorTools
         /// <summary>Close-up pictures (tools/remodel/surfaces.py): surface kind -> picture, pictures per metre, relief, light edges.</summary>
         static readonly Dictionary<string, (string pic, float scale, float relief, float edge)> Near = new Dictionary<string, (string, float, float, float)>
         {
-            ["ClothA"] = ("cloth", 3f, .7f, 0), ["ClothB"] = ("cloth", 3f, .7f, 0), ["ClothC"] = ("cloth", 3f, .7f, 0), ["ClothD"] = ("cloth", 3f, .7f, 0), ["Linen"] = ("linen", 2.6f, .7f, 0), ["Banner"] = ("velvet", 1.4f, .5f, 0), ["BannerGold"] = ("cloth", 4f, .8f, 0), ["Shroud"] = ("linen", .8f, .7f, 0), ["Rope"] = ("straw", 3f, .8f, 0), ["Straw"] = ("straw", 2f, .6f, 0),
+            ["ClothA"] = ("cloth", 3f, .7f, 0), ["ClothB"] = ("cloth", 3f, .7f, 0), ["ClothC"] = ("cloth", 3f, .7f, 0), ["ClothD"] = ("cloth", 3f, .7f, 0), ["Linen"] = ("linen", 2.6f, .7f, 0), ["BannerBlue"] = ("velvet", 1.4f, .5f, 0), ["Banner"] = ("velvet", 1.4f, .5f, 0), ["BannerGold"] = ("cloth", 4f, .8f, 0), ["Teal"] = ("cloth", 3f, .6f, 0), ["Saffron"] = ("cloth", 3f, .6f, 0), ["Plum"] = ("velvet", 1.4f, .5f, 0), ["Shroud"] = ("linen", .8f, .7f, 0), ["Rope"] = ("straw", 3f, .8f, 0), ["Straw"] = ("straw", 2f, .6f, 0),
             ["Iron"] = ("iron", 1.6f, .7f, .7f), ["Steel"] = ("hammered", 2.2f, .35f, .8f), ["Silver"] = ("hammered", 2.4f, .35f, .6f), ["Gold"] = ("hammered", 2.6f, .4f, .6f), ["Copper"] = ("hammered", 2.2f, .5f, .6f), ["Bronze"] = ("iron", 1.4f, .6f, .7f), ["Mirror"] = ("polished", 1.5f, .1f, 0),
             ["Leather"] = ("leather", 2.6f, .6f, .6f), ["Clay"] = ("clay", 1.6f, .45f, .6f), ["Bone"] = ("bone", 1.8f, .6f, .4f), ["Wax"] = ("wax", 1.6f, .35f, 0), ["SealWax"] = ("wax", 2f, .3f, .3f), ["Paper"] = ("paper", 2f, .4f, .3f), ["Bread"] = ("crust", 3f, .6f, 0), ["Cheese"] = ("cheese", 4f, .6f, 0), ["Apple"] = ("fruit", 5f, .3f, 0),
             ["Coral"] = ("coral", 1.6f, .7f, .5f), ["CoralB"] = ("coral", 1.6f, .7f, .5f), ["Shell"] = ("shell", 1.6f, .5f, .4f), ["Turquoise"] = ("clay", 1.2f, .3f, .4f), ["Sand"] = ("sand", .7f, .5f, 0), ["Leaf"] = ("leaf", 1.2f, .5f, 0), ["Ivy"] = ("leaf", 2f, .5f, 0), ["Kelp"] = ("leaf", 1.4f, .5f, 0), ["Moss"] = ("moss", 1.6f, .8f, 0),
@@ -43,14 +49,14 @@ namespace TypeO.EditorTools
         /// <summary>Puts the close-up picture on a surface, or light worn edges on the ones with a photo.</summary>
         static void Closer(string n, Material m)
         {
-            if (!Near.TryGetValue(n, out var k)) { if (n is "Stone" or "Trim" or "Floor" or "Marble" or "Sandstone" or "Basalt" or "Slate") m.SetFloat("_Edge", 0.45f); else if (n == "Wood") m.SetFloat("_Edge", 0.55f); return; }
+            if (!Near.TryGetValue(n, out var k)) { if (n is "Stone" or "Trim" or "Floor" or "Marble" or "Sandstone" or "Basalt" or "Slate" or "Limestone" or "Ashlar" or "RoofBlue") m.SetFloat("_Edge", 0.45f); else if (n == "Wood") m.SetFloat("_Edge", 0.55f); return; }
             const string dir = "Assets/Game/Models/Remodel/Surfaces/"; if (!File.Exists(dir + k.pic + "_Color.jpg")) return; m.SetTexture("_Map", Tex(dir + k.pic + "_Color.jpg")); m.SetTexture("_Nrm", Tex(dir + k.pic + "_Normal.jpg", true)); m.SetFloat("_Scale", k.scale); m.SetFloat("_Relief", k.relief); m.SetFloat("_Edge", k.edge); m.SetFloat("_Local", 1f);
         }
         static float[] F(params float[] v) => v;
         static bool Look(string n, Material m)
         {
             if (n is "Neon" or "Embers" or "Surface") return true; if (!Looks.TryGetValue(n, out var k)) return false; if (k.photo != null) { m.SetTexture("_Map", Tex(Photo(k.photo, "Color"))); m.SetTexture("_Nrm", Tex(Photo(k.photo, "NormalGL"), true)); }
-            m.SetColor("_Tint", new Color(k.a[0], k.a[1], k.a[2])); m.SetColor("_Tint2", new Color(k.b[0], k.b[1], k.b[2])); m.SetFloat("_Scale", k.scale); m.SetFloat("_Relief", k.photo != null ? 1.4f : 0f); m.SetFloat("_Moss", k.moss); m.SetFloat("_Smooth", k.smooth); m.SetFloat("_Metal", k.metal); if (k.glow > 0) m.SetColor("_Glow", new Color(k.glow, k.glow, k.glow, 0.45f)); if (n == "Shroud") m.SetFloat("_Wind", 0.1f); if (k.leaf) { m.SetFloat("_Through", 0.4f); m.SetFloat("_Wind", 0.02f); } return true;
+            m.SetColor("_Tint", new Color(k.a[0], k.a[1], k.a[2])); m.SetColor("_Tint2", new Color(k.b[0], k.b[1], k.b[2])); m.SetFloat("_Scale", k.scale); m.SetFloat("_Relief", k.photo == null ? 0f : n is "Slab" or "SlabWarm" ? 0.5f : n is "Limestone" or "Ashlar" ? 1f : 1.4f); m.SetFloat("_Moss", k.moss); m.SetFloat("_Smooth", k.smooth); m.SetFloat("_Metal", k.metal); if (k.glow > 0) m.SetColor("_Glow", new Color(k.glow, k.glow, k.glow, 0.45f)); if (n == "Shroud") m.SetFloat("_Wind", 0.1f); if (k.leaf) { m.SetFloat("_Through", 0.4f); m.SetFloat("_Wind", 0.02f); } return true;
         }
 
         /// <summary>A tube of light: self-lit, its strength comes from the portal (or stays as it is for a sign).</summary>
@@ -61,7 +67,7 @@ namespace TypeO.EditorTools
         {
             new Way { Key = "forest", Model = "portal_forest", Title = "The Gate of Embers", Line = "Warm wind. Something large breathes", Scene = "Fortress", X = 10.96f, Z = 10.96f, Yaw = 225, Open = true, A = new Color(1, .15f, .01f), B = new Color(1, .32f, .035f), Tint = new Color(1f, .55f, .15f), Deep = new Color(.022f, .075f, .07f), Bright = new Color(1.7f, .8f, .18f) },
             new Way { Key = "sun", Model = "portal_sun", Title = "The Gate of Noon", Line = "Brass and burning sand", Scene = "Dungeon", Depth = 5, Style = 2, X = 10.96f, Z = -10.96f, Yaw = 315, A = new Color(1, .62f, .06f), B = new Color(1, .85f, .3f), Tint = new Color(1f, .82f, .35f), Deep = new Color(.5f, .2f, .05f), Bright = new Color(1.5f, .95f, .35f) },
-            new Way { Key = "tide", Model = "portal_tide", Title = "The Gate of Tides", Line = "Cold water, and bells under it", Scene = "Dungeon", Depth = 2, Style = 1, X = -10.96f, Z = 10.96f, Yaw = 135, A = new Color(.02f, .75f, .8f), B = new Color(.2f, 1, .8f), Tint = new Color(.25f, .95f, 1f), Deep = new Color(.01f, .13f, .2f), Bright = new Color(.25f, 1.1f, 1.1f) },
+            new Way { Key = "tide", Model = "portal_tide", Title = "The Gate of Tides", Line = "Warm rain, and something of iron under the water", Scene = "Jungle", Style = 1, X = -10.96f, Z = 10.96f, Yaw = 135, Open = true, A = new Color(.05f, .9f, .35f), B = new Color(.4f, 1f, .5f), Tint = new Color(.35f, 1f, .55f), Deep = new Color(.01f, .15f, .08f), Bright = new Color(.4f, 1.3f, .6f) },
             new Way { Key = "moon", Model = "portal_moon", Title = "The Gate of the Moon", Line = "A night without a morning", Scene = "Dungeon", Depth = 4, Style = 3, X = -12f, Z = -12f, Yaw = 45, A = new Color(.3f, .09f, 1), B = new Color(.48f, .26f, 1), Tint = new Color(.62f, .5f, 1f), Deep = new Color(.05f, .03f, .17f), Bright = new Color(.65f, .4f, 1.5f) },
         };
 

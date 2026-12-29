@@ -34,6 +34,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Edge: 0.55
+    - _Fade: 0
+    - _FadeY: 0
     - _Local: 0
     - _Metal: 0
     - _Moss: 0

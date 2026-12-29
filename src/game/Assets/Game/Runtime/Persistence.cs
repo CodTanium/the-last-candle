@@ -37,7 +37,7 @@ namespace TypeO
             var pc = PlayerController.Instance; if (pc == null) return false;
             var d = SaveData.ReadFile(SavePath, out var src, out var err);
             if (d == null) { Hud.Toast("No valid save" + (err != "" ? $" ({err})" : "")); return false; }
-            if (DungeonRun.Current != null || Village.Current != null || Fortress.Current != null) { Carry = d; SceneManager.LoadScene(d.Map is "Village" or "Fortress" ? d.Map : "Dungeon"); return true; }   // the saved floor may be another one
+            if (DungeonRun.Current != null || Village.Current != null || Fortress.Current != null || Outland.Current != null) { Carry = d; SceneManager.LoadScene(d.Map is "Village" or "Fortress" or "Jungle" or "Submarine" ? d.Map : "Dungeon"); return true; }   // the saved floor may be another one
             pc.ApplySave(d);
             Hud.Toast(src == "backup" ? "Save was damaged: loaded the backup." : "Game loaded.");
             return true;

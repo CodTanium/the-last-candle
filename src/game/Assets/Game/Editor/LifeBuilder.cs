@@ -55,7 +55,8 @@ namespace TypeO.EditorTools
         static readonly string[] Jobs = { "build", "farm", "carry", "water", "build", "farm", "build", "chop", "", "", "smith", "farm", "carry", "lamps" };
         static void Settle(Villager v, int i)
         {
-            if (_homes.Count == 0) return; var h = _homes[i / 2 % _homes.Count]; int side = i % 2; float dz = h.Size.y / 2, back = -dz + 0.55f; v.Home = h; v.Job = Jobs[i % Jobs.Length]; v.Shift = i * 5 % 14 * 0.5f; float yaw = h.transform.eulerAngles.y;
+            if (_homes.Count == 0 || i >= _homes.Count * 2) return;   // more people than beds: these walk all night
+            var h = _homes[i / 2 % _homes.Count]; int side = i % 2; float dz = h.Size.y / 2, back = -dz + 0.55f; v.Home = h; v.Job = Jobs[i % Jobs.Length]; v.Shift = i * 5 % 14 * 0.5f; float yaw = h.transform.eulerAngles.y;
             v.Bed = h.Spot(1, side == 0 ? -2.9f : -0.6f, back + 0.5f) + Vector3.up * 0.84f; v.BedSide = h.Spot(1, side == 0 ? -2.2f : -0.7f, back + 2.7f); v.BedYaw = yaw + 180f; v.Seat = h.Spot(0, side == 0 ? -2.2f : -1.77f, side == 0 ? 0.45f : -0.99f) + Vector3.up * 0.62f; v.SeatSide = h.Spot(0, side == 0 ? -2.3f : -1.75f, side == 0 ? 1.5f : -2f); v.SeatYaw = yaw + (side == 0 ? 180f : 0f);
         }
     }

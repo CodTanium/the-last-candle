@@ -1,6 +1,11 @@
 # Changelog
 
 ## Not released yet
+- **Highcandle Castle:** houses 4 and 7 are gone. In their place one big castle runs south from the town in three steps: the outer ward, the royal court with the keep, and the round garden of the guardians over the valley. You can walk all of it. Walls between you and the camera fade away. Level design only for now: no enemies yet.
+- **The night line:** a railway behind the town with a viaduct, a tunnel, a glass-roofed station and the steam train "Eventide". It comes in, stands ten minutes (travellers get off, wait and board), whistles and drives away; three minutes later the next one comes.
+- **The caravan:** a bazaar with camels, wagons, tents and five traders. It walks up the mountain road, opens for eight minutes, folds up and walks away.
+- **A town that answers:** 32 things to use: bells, fountains, telescopes, training dummies, a camel to stroke, food stalls, a fortune teller, a lute, notice boards, and 14 candles to light (light them all for a reward). Quests can ask for them later.
+- **Own sounds** for train, bells, camels, lute and water, made by `tools/make-sounds.py`.
 - **New colours:** the yellow cast is gone. Dark, calm stone, cold air, warm light only round fire, violet dusk and blue neon nights. Softer contrast, so it is easier on the eye.
 - **The dragon has many colours:** a night-blue and teal back with violet sheen, crimson snout and throat, turquoise eyes, light in the seams between the scales.
 - **New lava:** a drifting skin of dark plates with glowing cracks (yellow in the middle, red at the edge), bubbles that burst, sparks and smoke.

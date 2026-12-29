@@ -22,7 +22,7 @@ namespace TypeO.EditorTools
         {
             new[] { V2(0, 0), V2(-6, 13), V2(-9, 24), V2(-10, 35) }, new[] { V2(0, 0), V2(14, 2), V2(27, 4) }, new[] { V2(26, 17), V2(30, 8), V2(31, -4), V2(27, -15) },
             new[] { V2(0, 0), V2(12, 13), V2(24, 25), V2(33, 33) }, new[] { V2(0, 0), V2(-12, 2), V2(-21, 4) }, new[] { V2(0, 0), V2(-9, -9), V2(-17, -18) }, new[] { V2(0, 0), V2(2, -14), V2(4, -25) }, new[] { V2(2, -14), V2(12, -18), V2(20, -22) }, new[] { V2(-12, 2), V2(-20, -8), V2(-23, -9) },
-            new[] { V2(-26.5f, 4), V2(-21, 4) }, new[] { V2(-29.7f, -10.2f), V2(-24, -10), V2(-23, -9) }, new[] { V2(-18.5f, -28.6f), V2(-18, -23), V2(-17, -18) }, new[] { V2(-7.6f, -31.5f), V2(-10, -31), V2(-14, -28), V2(-18, -27) }, new[] { V2(4.8f, -35.4f), V2(4, -33), V2(4, -25) }, new[] { V2(8.6f, -27.8f), V2(4, -28) }, new[] { V2(-31, -22.3f), V2(-25, -22), V2(-18, -22) }
+            new[] { V2(-26.5f, 4), V2(-21, 4) }, new[] { V2(-29.7f, -10.2f), V2(-24, -10), V2(-23, -9) }, new[] { V2(3, -28), V2(-4, -31), V2(-12, -33) }, new[] { V2(-17, -18), V2(-17, -25), V2(-13, -32) }, new[] { V2(4.8f, -35.4f), V2(4, -33), V2(4, -25) }, new[] { V2(8.6f, -27.8f), V2(4, -28) }, new[] { V2(-31, -22.3f), V2(-25, -22), V2(-18, -22) }, new[] { V2(4, -25), V2(-2, -29), V2(-13.4f, -34.6f), V2(-22, -43) }
         };
         static readonly Vector2[] Brook = { V2(-25, 21), V2(-18, 22.5f), V2(-9, 24.5f), V2(2, 27.5f), V2(12, 33), V2(18, 41), V2(21, 50) };
         static readonly (float x, float z, float yaw, int seed, int depth)[] Homes = { (-35, 3.3f, 93.2f, 0, 12), (-36.5f, -12.8f, 78.6f, 4, 10), (-26, -34.7f, 58, 7, 14), (-6, -39.8f, -2.6f, 1, 12), (7, -42.4f, -8.1f, 3, 10), (16.7f, -30.2f, -65.4f, 6, 12), (-36.6f, -27, 59.7f, 2, 10) };   // places searched so that nothing overlaps
@@ -46,13 +46,13 @@ namespace TypeO.EditorTools
             float rise = Smooth(0, 7f, d) * 11f + Smooth(4f, 70f, d) * 58f + rough * Mathf.Min(d, 32f) * 1.25f; rise = Mathf.Lerp(rise, drop, Smooth(75f, 190f, d));
             float h = Mathf.Lerp(drop, rise, k) - carve * (1f - Smooth(0f, 6f, d));
             float valley = ValleyY + (Nz(x, z, 0.013f) - 0.5f) * 14f + (Nz(x, z, 0.05f) - 0.5f) * 2.5f; h = Mathf.Max(h, valley); if (h < valley + 6f) h -= 6f * Mathf.Exp(-Mathf.Pow(River(x, z) / 11f, 2f)) * (1f - Mathf.Clamp01((h - valley) / 6f));
-            float m = Smooth(270f, 520f, r); if (m > 0) h = Mathf.Lerp(h, Mathf.Max(h, ValleyY + 14f + Mathf.Pow(Ridge(x, z, 0.0047f), 2.6f) * 175f), m); return h;
+            float m = Smooth(270f, 520f, r); if (m > 0) h = Mathf.Lerp(h, Mathf.Max(h, ValleyY + 14f + Mathf.Pow(Ridge(x, z, 0.0047f), 2.6f) * 175f), m); return Terrace(x, z, Spur(x, z, h));
         }
 
         static Color Ground(float x, float z)
         {
-            float r = Mathf.Sqrt(x * x + z * z), patch = Nz(x, z, 0.085f, 9f), pave = 1f - Smooth(17f, 27f, r + (patch - 0.5f) * 30f), dirt = r < 60f ? Smooth(0.72f, 0.5f, patch + Smooth(20f, 42f, r) * 0.2f) : 0f; for (int i = 0; i < Roads.Length; i++) { float d = Line(Roads[i], x, z); if (i <= 3) pave = Mathf.Max(pave, 1f - Smooth(1.5f, 2.6f, d)); dirt = Mathf.Max(dirt, 1f - Smooth(1.2f, 3.1f, d)); }
-            foreach (var g in Doors) pave = Mathf.Max(pave, 1f - Smooth(3.4f, 4.4f, (V2(g.x, g.z) - V2(x, z)).magnitude)); if (InHome(x, z, 1.5f)) dirt = Mathf.Max(dirt, 0.8f);
+            float r = Mathf.Sqrt(x * x + z * z), patch = Nz(x, z, 0.085f, 9f), pave = 1f - Smooth(17f, 27f, r + (patch - 0.5f) * 30f), dirt = r < 60f ? Smooth(0.72f, 0.5f, patch + Smooth(20f, 42f, r) * 0.2f) : 0f; for (int i = 0; i < Roads.Length; i++) { float d = Line(Roads[i], x, z); if (i <= 3 || i == Roads.Length - 1) pave = Mathf.Max(pave, 1f - Smooth(1.5f, 2.6f, d)); dirt = Mathf.Max(dirt, 1f - Smooth(1.2f, 3.1f, d)); }
+            foreach (var g in Doors) pave = Mathf.Max(pave, 1f - Smooth(3.4f, 4.4f, (V2(g.x, g.z) - V2(x, z)).magnitude)); if (InHome(x, z, 1.5f)) dirt = Mathf.Max(dirt, 0.8f); if (InCastle(x, z, 0.5f)) pave = 1f;
             float b = Line(Brook, x, z), p = (V2(x, z) - Brook[0]).magnitude; if (r < 60) { dirt = Mathf.Max(dirt, 1f - Smooth(2.4f, 3.6f, b)); dirt = Mathf.Max(dirt, 1f - Smooth(6f, 7.5f, p)); } if (b < 2.6f || p < 6) pave = 0;
             float forest = r > 85 ? Smooth(0.42f, 0.62f, Nz(x, z, 0.018f, 5f)) * Smooth(16f, 30f, River(x, z)) * (r < 300 ? 1 : 0.6f) : 0; return new Color(dirt, pave, forest * 0.85f, 1f);
         }
@@ -62,7 +62,7 @@ namespace TypeO.EditorTools
         static bool Free(float x, float z, float rad, bool roads = true)
         {
             float r = Mathf.Sqrt(x * x + z * z); if (r > Edge(Deg(x, z)) - 1.2f || r < 9.8f + rad) return false; if (Line(Brook, x, z) < 3f + rad || (V2(x, z) - Brook[0]).magnitude < 6.6f + rad) return false;
-            if (roads) foreach (var p in Roads) if (Line(p, x, z) < 1.7f + rad) return false; if (InHome(x, z, 1.6f + rad)) return false; foreach (var g in Doors) if ((V2(g.x, g.z) - V2(x, z)).magnitude < 4f + rad) return false;
+            if (roads) foreach (var p in Roads) if (Line(p, x, z) < 1.7f + rad) return false; if (InHome(x, z, 1.6f + rad) || InCastle(x, z, 1.2f + rad)) return false; foreach (var g in Doors) if ((V2(g.x, g.z) - V2(x, z)).magnitude < 4f + rad) return false;
             foreach (var t in _taken) if ((V2(t.x, t.z) - V2(x, z)).sqrMagnitude < (t.y + rad) * (t.y + rad)) return false; return true;
         }
         static void Take(float x, float z, float r) => _taken.Add(new Vector3(x, r, z));
@@ -105,6 +105,7 @@ namespace TypeO.EditorTools
 
         static GameObject Plant(string id, float x, float z, float height, Material leaf, Material bark, float solid = 0f, bool shadow = true, float sink = 0.05f)
         {
+            if (!_castling && InCastle(x, z, 3f)) return null;
             var g = Model($"Assets/ThirdParty/quaternius-stylized-nature/FBX (Unity)/{id}.fbx", _lv.transform, Vector3.zero, 0, 1); if (g == null) return null; var b = Measure(g); float k = height / b.size.y; g.transform.localScale = Vector3.one * k; g.transform.SetPositionAndRotation(new Vector3(x, Land(x, z) - sink - b.min.y * k, z), Quaternion.Euler(0, R(0, 360), 0));
             foreach (var r in g.GetComponentsInChildren<Renderer>()) { r.sharedMaterials = r.sharedMaterials.Select(m => m != null && (m.name.StartsWith("Bark") || m.name.StartsWith("Rocks")) ? bark ?? leaf : m != null && m.name.StartsWith("Flowers") ? Herb("Blooms", "Flowers.png", Color.white, 0.1f) : m != null && m.name.StartsWith("Mushrooms") ? Herb("Caps", "Mushrooms.png", Color.white, 0f) : leaf).ToArray(); r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; }
             if (solid > 0) { var c = g.AddComponent<CapsuleCollider>(); c.radius = solid / k; c.height = 4f / k; c.center = Vector3.up * 2f / k; Take(x, z, solid + 0.7f); } return g;
@@ -114,17 +115,17 @@ namespace TypeO.EditorTools
         [MenuItem("NewGame/Build the village")]
         public static void Village()
         {
-            _rng = new System.Random(21); _taken.Clear(); _vm.Clear(); Directory.CreateDirectory(VArt); AssetDatabase.StartAssetEditing(); AssetDatabase.StopAssetEditing(); var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var level = _lv = new GameObject("Level");
+            _castling = false; _rng = new System.Random(21); _taken.Clear(); _vm.Clear(); Directory.CreateDirectory(VArt); AssetDatabase.StartAssetEditing(); AssetDatabase.StopAssetEditing(); var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var level = _lv = new GameObject("Level");
             _iron = Scenery("Iron", null, null, new Color(0.17f, 0.17f, 0.19f), smooth: 0.5f); _wood = Scenery("Wood", Photo("Planks037A", "Color"), Photo("Planks037A", "NormalGL"), new Color(0.95f, 0.78f, 0.6f)); var stone = Scenery("Hewn stone", Photo("Rock030", "Color"), Photo("Rock030", "NormalGL"), new Color(0.95f, 0.92f, 0.88f)); _trimM = stone;
-            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Washing(); Things(); Growth(); Below(); People();
+            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Castle(); NorthSide(); Washing(); Things(); Growth(); Below(); People();
 
             new GameObject("PlayerStart").AddComponent<PlayerStart>().transform.position = new Vector3(-5.5f, 0, -8f);
             var v = new GameObject("Village").AddComponent<Village>(); v.Sun = RenderSettings.sun; new GameObject("GameDirector").AddComponent<GameDirector>();
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.Skybox; cam.farClipPlane = 900f; cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 34f; cam.transform.rotation = Quaternion.Euler(38f, 45f, 0f); cam.transform.position = new Vector3(0, 1, 0) - cam.transform.forward * 24f;
             var surface = level.AddComponent<NavMeshSurface>(); surface.collectObjects = CollectObjects.Children; surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders; surface.BuildNavMesh(); Overwrite(surface.navMeshData, $"{VArt}/NavMesh.asset", d => surface.navMeshData = d);
-            EditorSceneManager.SaveScene(scene, SceneVillage); Scenes(); AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(scene, SceneVillage); _castling = true; Scenes(); AssetDatabase.SaveAssets();
         }
-        public static void Scenes() { EditorBuildSettings.scenes = new[] { SceneVillage, SceneOne, SceneTwo, SceneFortress }.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToArray(); }
+        public static void Scenes() { EditorBuildSettings.scenes = new[] { SceneVillage, SceneOne, SceneTwo, SceneFortress, SceneJungle, SceneWreck }.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToArray(); }
 
         static void Sky()
         {
@@ -133,17 +134,19 @@ namespace TypeO.EditorTools
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.42f, 0.49f, 0.54f); RenderSettings.fogStartDistance = 62f; RenderSettings.fogEndDistance = 620f; RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox; RenderSettings.reflectionIntensity = 0.6f;
         }
 
+        /// <summary>Half the width of the ground that is drawn fine (a multiple of 6).</summary>
+        const float Fine = 96f;
         static void Mountain()
         {
             var m = new Material(Shader.Find("NewGame/Land")) { name = "Land" }; void T(string slot, string path, bool n = false) => m.SetTexture(slot, Tex(path, n)); T("_Grass", Photo("Grass007", "Color")); T("_GrassN", Photo("Grass007", "NormalGL"), true); T("_Dirt", Photo("Ground103", "Color")); T("_Rock", Photo("Rocks011", "Color")); T("_RockN", Photo("Rocks011", "NormalGL"), true); T("_Snow", Photo("Snow006", "Color")); T("_Pave", Photo("Bricks113B", "Color")); T("_PaveN", Photo("Bricks113B", "NormalGL"), true); m = Overwrite(m, $"{VArt}/Land.mat");
-            Sheet("Summit", -66, 66, 0.75f, m, null, (x, z) => InHome(x, z, 0.5f)); Sheet("World", -600, 600, 6f, m, (x, z) => Mathf.Abs(x) < 66 && Mathf.Abs(z) < 66);
+            Sheet("Summit", -Fine, Fine, 0.75f, m, null, (x, z) => InHome(x, z, 0.5f)); bool Near(float x, float z) => Mathf.Abs(x) < Fine && Mathf.Abs(z) < Fine; bool Round(float x, float z) => x > SpurA && x < SpurB && z > SpurA && z < SpurB; Sheet("Spur", SpurA, SpurB, 1.5f, m, Near); Sheet("World", -600, 600, 6f, m, (x, z) => Near(x, z) || Round(x, z));
         }
 
         static float Coarse(float x, float z) { float a = Mathf.Floor(x / 6f) * 6f, b = Mathf.Floor(z / 6f) * 6f, u = (x - a) / 6f, w = (z - b) / 6f; return Mathf.Lerp(Mathf.Lerp(Land(a, b), Land(a + 6f, b), u), Mathf.Lerp(Land(a, b + 6f), Land(a + 6f, b + 6f), u), w); }
         static void Sheet(string name, float a, float b, float step, Material mat, System.Func<float, float, bool> skip, System.Func<float, float, bool> hole = null)
         {
             int n = Mathf.RoundToInt((b - a) / step) + 1; var v = new Vector3[n * n]; var nm = new Vector3[n * n]; var c = new Color[n * n]; float e = step * 0.5f;
-            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = a + i * step, z = a + j * step; int k = j * n + i; float y = Land(x, z); if (skip == null) y = Mathf.Lerp(y, Coarse(x, z), Smooth(60f, 65.9f, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)))); v[k] = new Vector3(x, y, z); nm[k] = new Vector3(Land(x - e, z) - Land(x + e, z), 2 * e, Land(x, z - e) - Land(x, z + e)).normalized; c[k] = Ground(x, z); }
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = a + i * step, z = a + j * step; int k = j * n + i; float y = Land(x, z); { float far = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)); if (skip == null) y = Mathf.Lerp(y, Coarse(x, z), Smooth(Fine - 6f, Fine - 0.1f, far)); else if (step < 6f) y = Mathf.Lerp(y, Coarse(x, z), Mathf.Max(1f - Smooth(Fine + 0.1f, Fine + 6f, far), 1f - Smooth(0.1f, 6f, Mathf.Min(Mathf.Min(x - a, b - x), Mathf.Min(z - a, b - z))))); } v[k] = new Vector3(x, y, z); nm[k] = new Vector3(Land(x - e, z) - Land(x + e, z), 2 * e, Land(x, z - e) - Land(x, z + e)).normalized; c[k] = Ground(x, z); }
             var t = new List<int>(); for (int j = 0; j + 1 < n; j++) for (int i = 0; i + 1 < n; i++) { float x = a + (i + 0.5f) * step, z = a + (j + 0.5f) * step; if (skip != null && skip(x, z) || hole != null && hole(x, z)) continue; int k = j * n + i; t.AddRange(new[] { k, k + n, k + n + 1, k, k + n + 1, k + 1 }); }
             var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nm); m.SetColors(c); m.SetTriangles(t, 0); m.RecalculateBounds(); m = Overwrite(m, $"{VArt}/{name}.asset"); var g = new GameObject(name); g.transform.SetParent(_lv.transform); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = skip == null ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
@@ -154,7 +157,7 @@ namespace TypeO.EditorTools
             var v = new List<Vector3> { Vector3.zero }; var t = new List<int>(); const int N = 120; for (int i = 0; i < N; i++) { float d = i * 360f / N, r = Edge(d) - 0.5f; v.Add(new Vector3(Mathf.Cos(d * Mathf.Deg2Rad) * r, 0, Mathf.Sin(d * Mathf.Deg2Rad) * r)); t.AddRange(new[] { 0, (i + 1) % N + 1, i + 1 }); }
             var cut = new List<Vector3[]>(); for (int i = 0; i < t.Count; i += 3) cut.Add(new[] { v[t[i]], v[t[i + 1]], v[t[i + 2]] }); cut = CutHomes(cut); var fv = new List<Vector3>(); var ft = new List<int>(); foreach (var p in cut) { int b = fv.Count; fv.AddRange(p); for (int i = 1; i + 1 < p.Length; i++) ft.AddRange(new[] { b, b + i, b + i + 1 }); }
             var m = new Mesh { name = "Floor" }; m.SetVertices(fv); m.SetTriangles(ft, 0); m.RecalculateNormals(); m = Overwrite(m, $"{VArt}/Floor.asset"); var g = new GameObject("Floor collider"); g.transform.SetParent(_lv.transform); g.AddComponent<MeshCollider>().sharedMesh = m;
-            for (int i = 0; i < N; i++) { var p = v[i + 1] * 0.975f; var q = v[(i + 1) % N + 1] * 0.975f; var w = new GameObject("Edge"); w.transform.SetParent(_lv.transform); w.transform.SetPositionAndRotation((p + q) / 2 + Vector3.up * 2, Quaternion.LookRotation(q - p)); w.AddComponent<BoxCollider>().size = new Vector3(0.5f, 4f, (q - p).magnitude + 0.3f); }
+            for (int i = 0; i < N; i++) { var p = v[i + 1] * 0.975f; var q = v[(i + 1) % N + 1] * 0.975f; if (InCastle((p.x + q.x) / 2, (p.z + q.z) / 2, 2f)) continue; var w = new GameObject("Edge"); w.transform.SetParent(_lv.transform); w.transform.SetPositionAndRotation((p + q) / 2 + Vector3.up * 2, Quaternion.LookRotation(q - p)); w.AddComponent<BoxCollider>().size = new Vector3(0.5f, 4f, (q - p).magnitude + 0.3f); }
             for (int i = 0; i + 1 < Brook.Length; i++) for (float k = 0; k < 1; k += 0.1f) { var p = Vector2.Lerp(Brook[i], Brook[i + 1], k); if (p.magnitude > 52 || Mathf.Abs(p.x + 9) < 2.2f) continue; Solid(_lv, "Brook", new Vector3(p.x, 0.4f, p.y), new Vector3(3.2f, 0.8f, 3.2f)); } var pl = new GameObject("Pool"); pl.transform.SetParent(_lv.transform); pl.transform.position = new Vector3(Brook[0].x, 0, Brook[0].y); var cc = pl.AddComponent<CapsuleCollider>(); cc.radius = 5.4f; cc.height = 12f;
         }
 
@@ -182,7 +185,7 @@ namespace TypeO.EditorTools
 
         static GameObject Prp(string id, float x, float z, float yaw, float height, bool solid = true, float y = 0, Color? tint = null)
         {
-            if (y == 0 && InHome(x, z, 1.4f)) return null; var g = Model($"Assets/ThirdParty/quaternius-fantasy-props/Exports/FBX/{id}.fbx", _lv.transform, Vector3.zero, 0, 1); if (g == null) return null; var b = Measure(g); float k = height / b.size.y; g.transform.localScale = Vector3.one * k; Dress(g, "quaternius-fantasy-props", tint ?? new Color(0.72f, 0.65f, 0.56f)); g.transform.SetPositionAndRotation(new Vector3(x, y - b.min.y * k, z), Quaternion.Euler(0, yaw, 0)); if (solid) { var c = g.AddComponent<BoxCollider>(); c.size = b.size; c.center = b.center; Take(x, z, Mathf.Max(b.size.x, b.size.z) * k * 0.5f); } return g;
+            if (y == 0 && !_castling && (InHome(x, z, 1.4f) || InCastle(x, z, 1f))) return null; var g = Model($"Assets/ThirdParty/quaternius-fantasy-props/Exports/FBX/{id}.fbx", _lv.transform, Vector3.zero, 0, 1); if (g == null) return null; var b = Measure(g); float k = height / b.size.y; g.transform.localScale = Vector3.one * k; Dress(g, "quaternius-fantasy-props", tint ?? new Color(0.72f, 0.65f, 0.56f)); g.transform.SetPositionAndRotation(new Vector3(x, y - b.min.y * k, z), Quaternion.Euler(0, yaw, 0)); if (solid) { var c = g.AddComponent<BoxCollider>(); c.size = b.size; c.center = b.center; Take(x, z, Mathf.Max(b.size.x, b.size.z) * k * 0.5f); } return g;
         }
 
         /// <summary>The square: the last candle itself, taller than a house, on its worn steps.</summary>
@@ -196,7 +199,7 @@ namespace TypeO.EditorTools
 
         static void Town()
         {
-            for (int i = 0; i < Homes.Length; i++) House(i);
+            for (int i = 0; i < Homes.Length; i++) if (!Gone(i)) House(i);
             // market: four stalls, each trader with their own cloth
             foreach (var (x, z, yaw, col, goods) in new[] { (14.1f, -3.5f, 284f, new Color(1f, 0.55f, 0.5f), "FarmCrate_Apple"), (2.5f, -15.2f, 351f, new Color(0.6f, 0.75f, 1f), "FarmCrate_Carrot"), (1.4f, 14.1f, 186f, new Color(1f, 0.85f, 0.5f), "Barrel_Apples"), (-14.1f, 1.4f, 96f, new Color(0.7f, 1f, 0.7f), "Crate_Wooden") })
             { var q = Quaternion.Euler(0, yaw, 0); Stall(x, z, yaw); { var s = goods == "FarmCrate_Apple" ? ("sword", new Color(1f, .18f, .12f)) : goods == "FarmCrate_Carrot" ? ("scroll", new Color(.25f, .55f, 1f)) : goods == "Barrel_Apples" ? ("coin", new Color(1f, .7f, .15f)) : ("flask", new Color(.25f, 1f, .45f)); Sign(s.Item1, new Vector3(x, 3.55f, z) + q * Vector3.forward * 0.35f, yaw, s.Item2); } foreach (var (g, dx, dz, h) in new[] { (goods, 1.9f, 0.4f, 0.6f), ("Crate_Wooden", 1.9f, -0.6f, 0.7f), ("Bag", -1.8f, 0.5f, 0.6f), ("Barrel", -1.9f, -0.5f, 0.95f) }) { var p = new Vector3(x, 0, z) + q * new Vector3(dx, 0, dz); Prp(g, p.x, p.z, yaw + R(-20, 20), h); } }
@@ -204,9 +207,7 @@ namespace TypeO.EditorTools
             var anvil = Prp("Anvil_Log", -17.2f, -10.6f, 30, 1.05f); if (anvil != null) { anvil.name = "Anvil"; anvil.AddComponent<Station>().Kind = "anvil"; } Point(_lv, "Forge", new Vector3(-19f, 1.2f, -12f), new Color(1f, 0.5f, 0.18f), 5f, 6f, false, 0f); var fire = Prop(_lv, "stone_fire_pit", new Vector3(16.5f, 0, -19.6f), 0, 0.5f, true); Point(_lv, "Camp fire", new Vector3(16.5f, 0.6f, -19.6f), new Color(1f, 0.55f, 0.2f), 6f, 8f, false, 1.1f); Take(16.5f, -19.6f, 1.4f);
             var st = Prop(_lv, "treasure_chest", new Vector3(-9.2f, 0, -5.6f), 60, 0.95f, true); st.name = "Stash"; st.AddComponent<Station>().Kind = "stash"; Take(-9.2f, -5.6f, 1f);
             foreach (var (x, z, yaw, rich) in new[] { (-20f, 32.5f, 150f, true), (24.5f, 32.8f, 225f, false), (-31.5f, -3f, 60f, false), (25f, -27f, 300f, false), (-25.4f, 28.8f, 160f, true) }) { if (!NearLand(x, z)) { Debug.LogWarning($"[village] chest off the ground {x} {z}"); continue; } Chest(new Vector3(x, 0, z), yaw, rich); var c = _lv.transform.GetChild(_lv.transform.childCount - 1).GetComponent<LootChest>(); c.Key = $"peak_{x:0}_{z:0}"; Take(x, z, 1.2f); }
-            Rim();
-            // the lookout: a wooden deck over the edge
-            var dk = new Mesher(); var o = new Vector3(33.4f, 0.05f, 33.4f) * 0.93f; var q45 = Quaternion.Euler(0, 45, 0); for (int i = 0; i < 12; i++) dk.Block(o + q45 * new Vector3(R(-0.05f, 0.05f), 0.02f, i * 0.5f - 3.5f), new Vector3(6.2f, 0.1f, 0.46f), 0.03f, q45); foreach (var x in new[] { -2.6f, 0, 2.6f }) dk.Block(o + q45 * new Vector3(x, -2.2f, 1.4f), new Vector3(0.25f, 5f, 0.25f), 0.04f, q45 * Quaternion.Euler(18, 0, 0)); dk.Save(_lv, "Lookout", _wood); Prp("Bench", o.x - 2.4f, o.z + 1.2f, 45, 0.75f); foreach (var s in new[] { -1, 1 }) Prp(s < 0 ? "Banner_1" : "Banner_2", (o + q45 * new Vector3(3.4f * s, 0, -2.5f)).x, (o + q45 * new Vector3(3.4f * s, 0, -2.5f)).z, 45, 3.4f);
+            Rim();   // the wooden lookout stood here; now the station does (StationBuilder.cs)
         }
         /// <summary>Own objects (Resources/Props, made in Blender) near a place: the first free spot in growing circles.</summary>
         static int _litThings;   // only every third small thing really shines: many small lamps make a place flat and restless
@@ -267,7 +268,7 @@ namespace TypeO.EditorTools
         {
             var bark = Bark("NormalTree", new Color(0.8f, 0.72f, 0.62f)); var pine = Leaf("Pine needles", "Leaf_Pine_C.png", new Color(0.36f, 0.46f, 0.3f)); var rock = _vm["Rock"]; Jungle();
             // trees and rocks on the slopes outside, where nobody walks
-            for (int i = 0, made = 0; i < 6000 && made < 150; i++) { float a = R(0, 360), d = R(2f, 62f), r = Edge(a) + d, x = Mathf.Cos(a * Mathf.Deg2Rad) * r, z = Mathf.Sin(a * Mathf.Deg2Rad) * r; float slope = (Land(x + 1, z) - Land(x - 1, z)); float slope2 = Land(x, z + 1) - Land(x, z - 1); float s = Mathf.Sqrt(slope * slope + slope2 * slope2) / 2; if (s > 1.35f || Land(x, z) > 46 || (V2(x, z) - V2(-33, 27)).magnitude < 8 || Line(Brook, x, z) < 7) continue; Plant("Pine_" + _rng.Next(1, 6), x, z, R(5f, 11f), pine, bark, 0, d < 25, 0.6f); made++; }
+            for (int i = 0, made = 0; i < 6000 && made < 150; i++) { float a = R(0, 360), d = R(2f, 62f), r = Edge(a) + d, x = Mathf.Cos(a * Mathf.Deg2Rad) * r, z = Mathf.Sin(a * Mathf.Deg2Rad) * r; float slope = (Land(x + 1, z) - Land(x - 1, z)); float slope2 = Land(x, z + 1) - Land(x, z - 1); float s = Mathf.Sqrt(slope * slope + slope2 * slope2) / 2; if (s > 1.35f || Land(x, z) > 46 || (V2(x, z) - V2(-33, 27)).magnitude < 8 || Line(Brook, x, z) < 7 || InCastle(x, z, 3f)) continue; Plant("Pine_" + _rng.Next(1, 6), x, z, R(5f, 11f), pine, bark, 0, d < 25, 0.6f); made++; }
             Meadow("Grass_Common_Short", Herb("Grass", "Grass.png", new Color(0.4f, 0.47f, 0.2f), 0.5f), 5200, 0.22f, 0.45f, 0f); Meadow("Grass_Wispy_Short", Herb("Grass wispy", "Grass.png", new Color(0.52f, 0.5f, 0.25f), 0.5f), 1300, 0.35f, 0.6f, 0f); Meadow("Clover_1", Herb("Clover", "Leaves.png", new Color(0.3f, 0.42f, 0.18f), 0.3f), 700, 0.18f, 0.32f, 0f); Meadow("Flower_3_Group", null, 50, 0.3f, 0.45f, 1f);
         }
 
@@ -275,7 +276,7 @@ namespace TypeO.EditorTools
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ThirdParty/quaternius-stylized-nature/FBX (Unity)/{id}.fbx"); var t = Object.Instantiate(pf); t.transform.position = Vector3.zero; var mf = t.GetComponentInChildren<MeshFilter>(); var b = Measure(t); var mesh = Object.Instantiate(mf.sharedMesh); var vs = mesh.vertices; var ns = mesh.normals; var mx = mf.transform.localToWorldMatrix; for (int i = 0; i < vs.Length; i++) { vs[i] = (mx.MultiplyPoint3x4(vs[i]) - new Vector3(b.center.x, b.min.y, b.center.z)) / b.size.y; ns[i] = mx.MultiplyVector(ns[i]).normalized; } mesh.vertices = vs; mesh.normals = ns; mesh.RecalculateBounds(); mesh = Overwrite(mesh, $"{VArt}/Meadow {id}.asset");
             var mats = t.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(m => mat != null ? mat : m.name.StartsWith("Flowers") ? Herb("Blooms", "Flowers.png", Color.white, 0.1f) : Herb("Stems", "Leaves.png", new Color(0.65f, 1f, 0.45f), 0.1f)).ToArray(); Object.DestroyImmediate(t);
-            var at = new List<Vector4>(); for (int i = 0; i < count * 14 && at.Count < count; i++) { float x = R(-60, 46), z = R(-60, 46); if (patch > 0 && Nz(x, z, 0.13f, patch * 31f) < 0.6f) continue; if (patch == 0 && Nz(x, z, 0.09f, 3f) < R(0.1f, 0.5f)) continue; float r = Mathf.Sqrt(x * x + z * z), e = Edge(Deg(x, z)); if (r > e - 0.4f || r < 9.3f) continue; if (Line(Brook, x, z) < 2.9f || (V2(x, z) - Brook[0]).magnitude < 6.6f) continue; var g = Ground(x, z); if (g.r > R(0.15f, 0.55f) || g.g > 0.1f) continue; if (InHome(x, z, 1.5f)) continue; at.Add(new Vector4(x, R(hMin, hMax), z, R(0, 360))); }
+            var at = new List<Vector4>(); for (int i = 0; i < count * 14 && at.Count < count; i++) { float x = R(-60, 46), z = R(-60, 46); if (patch > 0 && Nz(x, z, 0.13f, patch * 31f) < 0.6f) continue; if (patch == 0 && Nz(x, z, 0.09f, 3f) < R(0.1f, 0.5f)) continue; float r = Mathf.Sqrt(x * x + z * z), e = Edge(Deg(x, z)); if (r > e - 0.4f || r < 9.3f) continue; if (Line(Brook, x, z) < 2.9f || (V2(x, z) - Brook[0]).magnitude < 6.6f) continue; var g = Ground(x, z); if (g.r > R(0.15f, 0.55f) || g.g > 0.1f) continue; if (InHome(x, z, 1.5f) || InCastle(x, z, 0.6f)) continue; at.Add(new Vector4(x, R(hMin, hMax), z, R(0, 360))); }
             var go = new GameObject("Meadow " + id); go.transform.SetParent(_lv.transform); var c = go.AddComponent<Meadow>(); c.Mesh = mesh; c.Materials = mats; c.At = at.ToArray();
         }
 

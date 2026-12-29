@@ -13,14 +13,16 @@ namespace TypeO.EditorTools
     {
         const float HS = 1.2f, HW = 8f, HF = 0.3f, StA = -1.8f, StB = 1.8f, StX = 2.3f; static bool _dry;
         static readonly string[] HouseNames = { "The Warm Kettle", "Weaver's house", "House of the old guard", "The bakery", "Hunter's house", "Healer's house", "Miner's house" };
+        /// <summary>The old guard and the bakery gave their place to the castle (CastleBuilder.cs); their people live there now.</summary>
+        static bool Gone(int house) => house == 2 || house == 3;
         /// <summary>Inside a house, or closer to it than grow (metres).</summary>
         static bool InHome(float x, float z, float grow)
-        { foreach (var h in Homes) { var l = Quaternion.Euler(0, -h.yaw, 0) * new Vector3(x - h.x, 0, z - h.z); if (Mathf.Abs(l.x) < HW / 2 * HS + grow && Mathf.Abs(l.z) < h.depth / 2f * HS + grow) return true; } return false; }
+        { for (int i = 0; i < Homes.Length; i++) { if (Gone(i)) continue; var h = Homes[i]; var l = Quaternion.Euler(0, -h.yaw, 0) * new Vector3(x - h.x, 0, z - h.z); if (Mathf.Abs(l.x) < HW / 2 * HS + grow && Mathf.Abs(l.z) < h.depth / 2f * HS + grow) return true; } return false; }
 
         /// <summary>The flat floor without the houses (their basements go through it): cuts each house out of each triangle.</summary>
         static List<Vector3[]> CutHomes(List<Vector3[]> polys)
         {
-            foreach (var h in Homes)
+            foreach (var h in Homes.Where((_, i) => !Gone(i)))
             {
                 var q = Quaternion.Euler(0, h.yaw, 0); var c = new Vector3(h.x, 0, h.z); var next = new List<Vector3[]>();
                 foreach (var p in polys)

@@ -82,7 +82,7 @@ namespace TypeO
                 if (data != null && !data.renderPostProcessing) { data.renderPostProcessing = true; data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; }
             }
             var pc = PlayerController.Instance; if (pc == null) return;
-            if (Village.Current != null || Fortress.Current != null)
+            if (Village.Current != null || Fortress.Current != null || Outland.Current != null)
             {
                 if (_heroLight == null)
                 {   // the mountain: clear warm air, strong colours, soft glow

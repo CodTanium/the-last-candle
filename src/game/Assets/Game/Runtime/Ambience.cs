@@ -50,7 +50,7 @@ namespace TypeO
 
         void Start()
         {
-            _sun = Village.Current.Sun; _sunAt = _sun.transform.rotation; _sky = new Material(RenderSettings.skybox); RenderSettings.skybox = _sky; _cover = _sky.GetFloat("_Cover"); _fogFar = RenderSettings.fogEndDistance; _mirror = RenderSettings.reflectionIntensity;
+            _sun = RenderSettings.sun; _sunAt = _sun.transform.rotation; _sky = new Material(RenderSettings.skybox); RenderSettings.skybox = _sky; _cover = _sky.GetFloat("_Cover"); _fogFar = RenderSettings.fogEndDistance; _mirror = RenderSettings.reflectionIntensity;
             _day = new Mood { Sun = _sun.color, Power = _sun.intensity, Sky = RenderSettings.ambientSkyColor, Side = RenderSettings.ambientEquatorColor, Ground = RenderSettings.ambientGroundColor, Fog = RenderSettings.fogColor, Top = _sky.GetColor("_Top"), Mid = _sky.GetColor("_Mid"), Rim = _sky.GetColor("_Rim"), Disc = _sky.GetColor("_Sun"), Cloud = _sky.GetColor("_Cloud"), Shade = _sky.GetColor("_Shade") };
             foreach (var f in FindObjectsByType<Flame>(FindObjectsSortMode.None)) _lamps.Add((f, f.Intensity));
             _stuff = new GameObject("Neon").transform; _stuff.SetParent(transform, false); if (GetComponent<Weather>() == null) gameObject.AddComponent<Weather>().FadeSeconds = 6f;
@@ -92,8 +92,11 @@ namespace TypeO
 
         void Next()
         {
-            var was = Now; if (_first) { _first = false; Now = Sky.Rain; } else if (was != Sky.Clear && Random.value < 0.7f) Now = Sky.Clear; else { float r = Random.value; Now = r < 0.3f ? Sky.Rain : r < 0.52f ? Sky.Storm : r < 0.78f ? Sky.Mist : Sky.Snow; if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
+            var was = Now; if (Outland.Jungle) { Now = Tropic(Hour); _left = Random.Range(30f, 50f); return; } if (_first) { _first = false; Now = Sky.Rain; } else if (was != Sky.Clear && Random.value < 0.7f) Now = Sky.Clear; else { float r = Random.value; Now = r < 0.3f ? Sky.Rain : r < 0.52f ? Sky.Storm : r < 0.78f ? Sky.Mist : Sky.Snow; if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
         }
+
+        /// <summary>The day of a rain forest: mist in the morning, clear at noon, the great rain in the afternoon, a washed evening, mist again at night.</summary>
+        static Sky Tropic(float h) => h > 4.5f && h < 8.5f ? Sky.Mist : h > 13.2f && h < 14.6f ? Sky.Rain : h >= 14.6f && h < 16.6f ? Sky.Storm : (h > 21f || h < 3f) && Random.value < 0.4f ? Sky.Mist : Sky.Clear;
 
         /// <summary>Storm: two soft blinks, then thunder from far away. Never faster than every six seconds.</summary>
         float Lightning(PlayerController pc, float dt, float amount)

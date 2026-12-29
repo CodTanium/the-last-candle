@@ -19,9 +19,11 @@ void Sodden(float3 ws, inout float3 n, inout half3 alb, inout half smooth)
     if (_ngDry > .5) return; if (_NGWet > 0) { float up = saturate(n.y), pud = smoothstep(.47, .53, nf(ws.xz * .33 + 11) + (_NGWet - 1) * .4) * smoothstep(.55, .9, up) * _ngPuddle * _NGWet; alb *= lerp(1, .68, _NGWet * (.4 + .6 * up)) * lerp(1, .42, pud); smooth = lerp(smooth, max(smooth, .55), _NGWet * up * .8); smooth = lerp(smooth, .86, pud); _ngShine = pud * (unity_FogColor.rgb * .28 + unity_AmbientSky.rgb * .22); float3 flat3 = float3(0, 1, 0); if (_NGRain > 0) flat3.xz += (Ring(ws.xz * 1.7, 0) + Ring(ws.xz * 2.6 + 5, 4)) * .16 * _NGRain; n = normalize(lerp(n, flat3, pud * .95)); }
     if (_NGSnow > 0) { float k = _NGSnow * smoothstep(1.02 - .3 * _NGSnow, 1.22 - .28 * _NGSnow, saturate(n.y) + (nf(ws.xz * .45) - .45) * 1.1) * (1 - .45 * _ngPuddle) * smoothstep(-30, -5, ws.y); alb = lerp(alb, half3(.5, .56, .67), k * .88); smooth = lerp(smooth, .3, k); }
 }
+float _NGCanopy;   // moving shade of the leaves far above (Runtime/Outland.cs)
+float Shade(float3 ws) { float3 l = _MainLightPosition.xyz; float2 p = ws.xz - l.xz / max(l.y, .25) * (ws.y - 14) + float2(sin(_Time.y * .5 + ws.z * .1), cos(_Time.y * .37 + ws.x * .1)) * .28; float k = smoothstep(.36, .56, nf(p * .16) + (nf(p * .75 + 5) - .45) * .55); return lerp(1, lerp(.42, 1.12, k), _NGCanopy); }
 half3 LitScene(float3 ws, float3 n, half3 alb, half smooth, half occ, float4 pcs, half3 emi)
 {
-    Sodden(ws, n, alb, smooth); InputData d = (InputData)0; d.positionWS = ws; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(ws); d.shadowCoord = TransformWorldToShadowCoord(ws); d.bakedGI = SampleSH(n); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(pcs); d.shadowMask = 1;
+    Sodden(ws, n, alb, smooth); if (_NGCanopy > 0) alb *= Shade(ws); InputData d = (InputData)0; d.positionWS = ws; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(ws); d.shadowCoord = TransformWorldToShadowCoord(ws); d.bakedGI = SampleSH(n); d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(pcs); d.shadowMask = 1;
     SurfaceData s = (SurfaceData)0; s.albedo = alb; s.metallic = _ngMetal; s.smoothness = smooth; s.occlusion = occ; s.alpha = 1; s.emission = emi + _ngShine; return UniversalFragmentPBR(d, s).rgb;
 }
 #endif

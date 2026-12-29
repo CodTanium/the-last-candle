@@ -248,10 +248,16 @@ namespace TypeO.EditorTools
         }
 
         // -------------------------------------------------------------------- materials and textures
+        /// <summary>Puts a new shape into a mesh that is already saved. Copying it the usual way leaves the old shape on the graphics card.</summary>
+        static void Refill(Mesh a, Mesh b)
+        {
+            b.Clear(false); b.indexFormat = a.indexFormat; b.vertices = a.vertices; if (a.normals.Length > 0) b.normals = a.normals; if (a.tangents.Length > 0) b.tangents = a.tangents; if (a.colors.Length > 0) b.colors = a.colors; var uv = new List<Vector4>(); for (int i = 0; i < 4; i++) { a.GetUVs(i, uv); if (uv.Count == 0) continue; int d = a.GetVertexAttributeDimension((UnityEngine.Rendering.VertexAttribute)((int)UnityEngine.Rendering.VertexAttribute.TexCoord0 + i)); if (d == 2) b.SetUVs(i, uv.ConvertAll(u => new Vector2(u.x, u.y))); else if (d == 3) b.SetUVs(i, uv.ConvertAll(u => new Vector3(u.x, u.y, u.z))); else b.SetUVs(i, uv); }
+            if (a.bindposes.Length > 0) { b.boneWeights = a.boneWeights; b.bindposes = a.bindposes; } b.subMeshCount = a.subMeshCount; for (int i = 0; i < a.subMeshCount; i++) b.SetIndices(a.GetIndices(i), a.GetTopology(i), i, false); b.bounds = a.bounds; b.UploadMeshData(false);
+        }
         static T Overwrite<T>(T obj, string path, System.Action<T> use = null) where T : Object
         {
             var old = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (old == null) AssetDatabase.CreateAsset(obj, path); else { EditorUtility.CopySerialized(obj, old); old.name = Path.GetFileNameWithoutExtension(path); obj = old; EditorUtility.SetDirty(old); }
+            if (old == null) AssetDatabase.CreateAsset(obj, path); else { if (obj is Mesh from && old is Mesh to && from.isReadable && from.blendShapeCount == 0) Refill(from, to); else EditorUtility.CopySerialized(obj, old); old.name = Path.GetFileNameWithoutExtension(path); obj = old; EditorUtility.SetDirty(old); }   // without the upload the picture keeps the old shape
             use?.Invoke(obj); return obj;
         }
 
