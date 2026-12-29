@@ -37,10 +37,13 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Zoom               Mouse wheel               Pause, Settings
 
 THE FOUR PORTALS
-  They stand round the great candle. The green forest portal is open: it leads to
-  Cinderhold, the fortress of the dragon. The other three sleep. Lay one candle coin
-  on each of the two stones beside a portal (E) to wake it. The dragon gives you two
-  coins when you talk to it, and Odile the Chandler sells them.
+  They stand round the great candle. Two are open from the start:
+  - The Gate of Embers leads to Cinderhold, the fortress of the dragon.
+  - The Gate of Tides, the green one, leads to the jungle. In its river lies a rusted
+    submarine: go in through the hole in its side.
+  The other two sleep. Lay one candle coin on each of the two stones beside a portal (E)
+  to wake it. The dragon gives you two coins when you talk to it, and Odile the
+  Chandler sells them.
   Do not hit the dragon.
 
 ITEMS
