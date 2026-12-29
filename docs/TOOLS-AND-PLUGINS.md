@@ -70,10 +70,14 @@ Run the first group in Git Bash from `~/TheLastCandle`, one at a time (there is 
 | `bash AgentScripts/ng.sh village` / `build` | Makes the village / dungeon scenes again |
 | `... ng.sh check`, `trip`, `quests`, `bot`, `pad`, `ui`, `houses`, `slots`, `orbs`, `air`, `friends` | Tests |
 | `... ng.sh run Face Face.Go 60` | Finds models that look backwards |
-| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls`, `... wiki fortress` | Pictures and data for the website and the library |
+| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls`, `... wiki fortress` | Pictures and data for the website and the library (also `wiki jungle`, `wiki wreck`) |
+| `... ng.sh jungle` / `wreck` / `fortress` | Makes these maps again and checks that every place can be reached |
+| `... ng.sh run MeshLod MeshLod.Go` | Lighter far copies for new models; repeat until it says `0 left` |
 | `... ng.sh maps`, then `python tools/library/library.py` | Maps from above, then the numbered library in the README |
 | `bash AgentScripts/forge-import.sh monsters` / `things` | Brings new Blender models into Unity |
 | `... ng.sh dist`, then `exe` | Builds the Windows game and tests it |
+| `tools/blender/castle.py`, `railway.py`, `jungle_kit.py`, `jungle.py`, `submarine.py`, `litter.py`, `weapons.py` | Make the castle, train, jungle, its monsters, submarine, small ground things and weapons (run with `blender -b -P`) |
+| `python tools/make-sounds.py` | Makes our own sounds (train, bells, camels, lute, water) |
 | `bash tools/blender/bake-all.sh`, `bake-objects.sh` | Makes missing models in Blender |
 | `cd website && dotnet run Build.cs` | Builds the wiki; then open `website/index.html` |
 

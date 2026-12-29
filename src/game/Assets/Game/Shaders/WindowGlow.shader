@@ -32,5 +32,15 @@ Shader "NewGame/WindowGlow"
             half4 frag(V i) : SV_Target { HeroWindow(i.w, i.p.xy); return i.p.z; }
             ENDHLSL
         }
+        Pass
+        {
+            Tags { "LightMode"="DepthNormals" } Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            half4 frag(V i) : SV_Target { HeroWindow(i.w, i.p.xy); float3 n = normalize(cross(ddy(i.w), ddx(i.w))); return half4(dot(n, _WorldSpaceCameraPos - i.w) < 0 ? -n : n, 0); }
+            ENDHLSL
+        }
     }
 }

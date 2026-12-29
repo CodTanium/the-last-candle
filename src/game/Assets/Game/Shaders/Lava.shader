@@ -51,5 +51,32 @@ Shader "NewGame/Lava"
             }
             ENDHLSL
         }
+        // the two depth passes: needed since the renderer paints only what it has found to be visible (depth priming)
+        Pass
+        {
+            Tags { "LightMode"="DepthOnly" } Cull Off ColorMask R
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial) float4 _Hot; float4 _Crust; float _Scale; float _Open; float _Speed; CBUFFER_END
+            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; };
+            V vert(float4 v : POSITION) { V o; o.w = TransformObjectToWorld(v.xyz); o.p = TransformWorldToHClip(o.w); return o; }
+            half4 frag(V i) : SV_Target { return i.p.z; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="DepthNormals" } Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial) float4 _Hot; float4 _Crust; float _Scale; float _Open; float _Speed; CBUFFER_END
+            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; };
+            V vert(float4 v : POSITION) { V o; o.w = TransformObjectToWorld(v.xyz); o.p = TransformWorldToHClip(o.w); return o; }
+            half4 frag(V i) : SV_Target { return half4(0, 1, 0, 0); }
+            ENDHLSL
+        }
     }
 }
