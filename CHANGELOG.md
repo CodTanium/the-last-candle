@@ -1,6 +1,11 @@
 # Changelog
 
 ## Not released yet
+- **New colours:** the yellow cast is gone. Dark, calm stone, cold air, warm light only round fire, violet dusk and blue neon nights. Softer contrast, so it is easier on the eye.
+- **The dragon has many colours:** a night-blue and teal back with violet sheen, crimson snout and throat, turquoise eyes, light in the seams between the scales.
+- **New lava:** a drifting skin of dark plates with glowing cracks (yellow in the middle, red at the edge), bubbles that burst, sparks and smoke.
+- **The Ninth Lantern:** Cinderhold now tells what happened to the company that came for the dragon forty years ago: 52 fallen soldiers, their camp, graves, ram, shield wall and last barricade, eight pages to read, and a quest from old Rurik.
+- **Running:** the legs no longer point outwards. Feet land close to one line, as real runners do (step width 0.37 before, 0.15 now, measured in the leg length).
 - **Library in the README:** maps of every floor from above and pictures of all bosses, monsters, weapons, houses, people, quests, animals, objects and items, each with a fixed number (`tools/library/library.py`).
 - **Bigger halls:** four new wings on both floor plans (The Catacombs, The Great Nave, The Sunken Gaol, The Brood Pit), a rocky cavern under the floors, foundations under the walls, and a new court in the fortress, The Beast Pens. About twice as many monsters; a second group comes when the first is almost beaten.
 - **Boss fights:** every boss changes twice during the fight (shield, swarm, giant, wraith, mirror, burning ground, storm or another body), calls its own kin, has new attacks, and some stand up a second time.

@@ -40,7 +40,7 @@ Shader "TypeO/Atmosphere"
                 float h = max(p.y - _AirFog.z, -1.0); float2 w = _AirWind.xy;
                 float a = SAMPLE_TEXTURE2D_LOD(_AirNoise, sampler_AirNoise, (p.xz + w) * 0.031 + p.y * 0.021, 0).r, b = SAMPLE_TEXTURE2D_LOD(_AirNoise, sampler_AirNoise, (p.xz * float2(0.93, 1.07) + w * 1.7) * 0.083 - p.y * 0.05, 0).g;
                 float n = saturate((a * 0.68 + b * 0.32 - 0.36) * 2.6);   // banks of fog with holes between them
-                float d = _AirFog.x * exp(-h * _AirFog.y * lerp(1.0, 1.5 - n, _AirFog.w)) * lerp(1.0, n * 1.9, _AirFog.w);
+                float d = _AirFog.x * exp(-h * _AirFog.y * lerp(1.0, 1.5 - n, _AirFog.w)) * lerp(1.0, n * 1.9, _AirFog.w) * saturate((p.y - _AirFog.z + 7.5) * 0.2);   // nothing hangs far below the feet: a chasm or a lava sea stays clear
                 float3 q = p - _AirHero.xyz; float near = dot(q.xz, q.xz) / (_AirHero.w * _AirHero.w);
                 return d * (1.0 - 0.8 * exp(-near)) + _AirColor.w;   // the hero keeps clear air around him
             }

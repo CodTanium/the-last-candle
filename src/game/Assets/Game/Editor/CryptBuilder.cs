@@ -149,11 +149,11 @@ namespace TypeO.EditorTools
         static void Lighting(GameObject level)
         {
             var moon = new GameObject("Moon").AddComponent<Light>(); moon.transform.SetParent(level.transform);
-            moon.type = LightType.Directional; moon.color = new Color(1f, 0.8f, 0.56f); moon.intensity = 0.9f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
+            moon.type = LightType.Directional; moon.color = new Color(0.62f, 0.78f, 1f); moon.intensity = 1.05f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
             moon.transform.rotation = Quaternion.Euler(40f, 68f, 0f);   // low sun over the broken west walls, as in the village above
             RenderSettings.sun = moon;
             RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.17f, 0.2f, 0.28f);
-            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.135f, 0.16f); RenderSettings.ambientGroundColor = new Color(0.09f, 0.07f, 0.06f);
+            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.14f, 0.19f); RenderSettings.ambientGroundColor = new Color(0.08f, 0.07f, 0.10f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.012f, 0.016f, 0.024f);
             RenderSettings.fogStartDistance = 22f; RenderSettings.fogEndDistance = 62f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = 0f;

@@ -17,7 +17,7 @@ namespace TypeO
 
         public static void Add(CharacterVisual v, Transform root, float tall)
         {
-            var feet = Feet(v); if (feet == null) return; var f = v.gameObject.AddComponent<FootLock>(); f._root = root; f._tall = tall; f._legs = new Leg[feet.Length]; for (int i = 0; i < feet.Length; i++) f._legs[i] = new Leg { Foot = feet[i], Knee = feet[i].parent, Hip = feet[i].parent.parent };
+            var feet = Feet(v); if (feet == null) return; var f = v.gameObject.AddComponent<FootLock>(); f._root = root; f._tall = tall; f._human = v.Animator != null && v.Animator.isHuman; f._legs = new Leg[feet.Length]; for (int i = 0; i < feet.Length; i++) f._legs[i] = new Leg { Foot = feet[i], Knee = feet[i].parent, Hip = feet[i].parent.parent };
         }
         static Transform[] Feet(CharacterVisual v)
         {
@@ -31,10 +31,19 @@ namespace TypeO
             float dt = Time.deltaTime; if (dt <= 0f || _legs == null || _root == null) return; var pos = _root.position; var v = (pos - _was) / dt; _was = pos; v.y = 0f; float speed = v.magnitude; bool walks = speed > 0.25f && speed < 12f;
             for (int n = 0; n < _legs.Length; n++)
             {
-                var g = _legs[n]; if (g.Foot == null) continue; var p = g.Foot.position; if (Short < 0.99f && walks) { var way = v / speed; p -= way * (Vector3.Dot(p - pos, way) * (1f - Short)); Reach(g, p); p = g.Foot.position; } float h = p.y - pos.y; if (walks) g.Low = Mathf.Min(g.Low + 0.03f * _tall * dt, h); float lift = h - g.Low; bool near = walks && g.Low < 1e6f && lift < (g.Down ? 0.05f : 0.03f) * _tall;
+                var g = _legs[n]; if (g.Foot == null) continue; var p = g.Foot.position; if (_human && walks) Narrow(g, n, pos, v / speed, speed); p = g.Foot.position; if (Short < 0.99f && walks) { var way = v / speed; p -= way * (Vector3.Dot(p - pos, way) * (1f - Short)); Reach(g, p); p = g.Foot.position; } float h = p.y - pos.y; if (walks) g.Low = Mathf.Min(g.Low + 0.03f * _tall * dt, h); float lift = h - g.Low; bool near = walks && g.Low < 1e6f && lift < (g.Down ? 0.05f : 0.03f) * _tall;
                 if (near && !g.Down) { g.Down = true; g.At = p + g.Off * Mathf.SmoothStep(0f, 1f, g.W); Holds++; Planted?.Invoke(p, n); } else if (!near) g.Down = false; if (g.Down) { var o = g.At - p; o.y = 0f; float max = 0.2f * _tall; if (o.magnitude > max) { g.Down = false; o = o.normalized * max; } g.Off = o; g.W = 1f; } else { g.W = Mathf.MoveTowards(g.W, 0f, dt * 7f); }
                 if (g.W > 0.001f) Reach(g, p + g.Off * Mathf.SmoothStep(0f, 1f, g.W));
             }
+        }
+
+        bool _human; /// <summary>How far the feet stand apart: 1 = as in the clip. For the test (before / after).</summary>
+        public static float Narrowing = 1f;
+        /// <summary>People put their feet close to one line, and closer the faster they go (step width about 13% of the leg when walking, nearly on the line when running). The clips stand wider, so the legs seemed to point outwards.</summary>
+        void Narrow(Leg g, int n, Vector3 pos, Vector3 way, float speed)
+        {
+            var f = _root.forward; if (Vector3.Dot(f, way) < 0.6f) return; var right = Vector3.Cross(Vector3.up, f); float leg = (g.Hip.position - g.Knee.position).magnitude + (g.Knee.position - g.Foot.position).magnitude; var p = g.Foot.position; float side = Vector3.Dot(p - pos, right), want = (n == 0 ? -1f : 1f) * leg * Mathf.Lerp(0.075f, 0.05f, Mathf.InverseLerp(1.5f, 5f, speed)); if (Mathf.Abs(side) > 0.45f * leg) return;   // a shuffle or a stance of its own: leave it
+            float up = Mathf.Clamp01((p.y - pos.y) / (0.45f * leg)); float k = Mathf.InverseLerp(0.25f, 1.2f, speed) * Narrowing * Mathf.Lerp(0.95f, 0.7f, up); Reach(g, p + right * ((want - side) * k));
         }
 
         /// <summary>Bend knee and turn the hip so the foot reaches the goal; the foot keeps its own angle.</summary>

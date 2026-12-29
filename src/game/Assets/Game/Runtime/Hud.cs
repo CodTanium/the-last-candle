@@ -38,7 +38,7 @@ namespace TypeO
         static readonly Color Gold = new Color(1f, 0.82f, 0.45f);
         static bool _froze;
         /// <summary>Any open window stops the world: backpack, shop, stash, skills, a talk.</summary>
-        void Freeze() { bool want = PanelOpen || Npc.Talking != null; if (want && Time.timeScale > 0f) { Time.timeScale = 0f; _froze = true; } else if (!want && _froze) { _froze = false; if (!PauseMenu.Paused) Time.timeScale = 1f; } }
+        void Freeze() { bool want = PanelOpen || Npc.Talking != null || Remnant.Open != null; if (want && Time.timeScale > 0f) { Time.timeScale = 0f; _froze = true; } else if (!want && _froze) { _froze = false; if (!PauseMenu.Paused) Time.timeScale = 1f; } }
         void OnDestroy() { if (_froze) { _froze = false; Time.timeScale = 1f; } }
         void LateUpdate() { Freeze(); var pc = PlayerController.Instance; if (pc == null) return; if (BackpackUi.Open) HeroPortrait.Tick(pc.transform); else if (Npc.Talking != null && Npc.Talking.Big != null) HeroPortrait.TickBig(Npc.Talking); else if (Npc.Talking != null) HeroPortrait.Tick(Npc.Talking.transform, true); var a = BackpackUi.Open ? pc.transform : Npc.Talking != null ? Npc.Talking.transform : null; if (a == _alive) return; Breathe(_alive, false); Breathe(a, true); _alive = a; }
         Transform _alive; static void Breathe(Transform t, bool on) { if (t != null) foreach (var m in t.GetComponentsInChildren<Animator>()) m.updateMode = on ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal; }
@@ -199,7 +199,7 @@ namespace TypeO
                 if (pc.Actor.Alive && !(GreatDragon.Current != null && GreatDragon.Current.Fire != null && GreatDragon.Current.Fire.On)) foreach (var n in Npc.All)
                     if (Vector3.Distance(n.transform.position, pc.transform.position) < n.Reach) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), $"{Pad.UseKey}: talk to {n.DisplayName}", Center()); break; }
                 UiSize.End(mk); Extras(pc, W, H, sc); if (Npc.Talking == null && !PanelOpen) { Heads(pc, W, H, sc); Guide(pc, W, H, sc); }
-                UiSize.Push(UiSize.Part.Messages, W * 0.5f, ay); foreach (var s in Altar.All) if (!PanelOpen && s.Near) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), Pad.UseKey + ": " + s.Prompt, Center()); break; } foreach (var s in Station.All) if (!PanelOpen && s.Near) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), Pad.UseKey + ": " + s.Prompt, Center()); break; }
+                UiSize.Push(UiSize.Part.Messages, W * 0.5f, ay); foreach (var s in Altar.All) if (!PanelOpen && s.Near) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), Pad.UseKey + ": " + s.Prompt, Center()); break; } foreach (var s in Remnant.All) if (!PanelOpen && Remnant.Open == null && s.Near) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), Pad.UseKey + ": " + s.Prompt, Center()); break; } foreach (var s in Station.All) if (!PanelOpen && s.Near) { UiText.Label(new Rect(W * 0.5f - 250, ay, 500, 22), Pad.UseKey + ": " + s.Prompt, Center()); break; }
                 UiSize.End(mk); var st = pc.Actor.Status; UiSize.Push(UiSize.Part.Messages, W * 0.5f, HB - 192f);
                 if (pc.Actor.Alive && st.ExtraDamageReduction > 0) UiText.Label(new Rect(W * 0.5f - 200, HB - 234, 400, 20), "Iron Shout", Center()); UiSize.End(mk);   // above the skill-point line
 
@@ -211,7 +211,7 @@ namespace TypeO
                 UiArt.Draw(new Rect(W * 0.5f - 299, 33, 598 * Boss.Actor.Health.Fraction, 12), UiArt.Bar, new Color(0.65f, 0.06f, 0.05f));
                 UiText.Label(new Rect(W * 0.5f - 300, 8, 600, 22), Boss.Title + (Boss.Shell ? $"   (shielded: {Boss.KinAlive})" : ""), Center()); foreach (var notch in new[] { 1f / 3f, 2f / 3f }) UiArt.Draw(new Rect(W * 0.5f - 300 + 598 * notch, 31, 2, 16), Texture2D.whiteTexture, new Color(1f, 0.85f, 0.5f, 0.8f)); for (int i = 0; i < 3; i++) UiArt.Draw(new Rect(W * 0.5f - 22 + i * 16, 50, 10, 5), Texture2D.whiteTexture, i < Boss.BossPhase ? new Color(1f, 0.6f, 0.2f) : new Color(0.3f, 0.25f, 0.2f)); UiSize.End(bb);
             }
-            if (pc != null && !PauseMenu.Open && !BackpackUi.Open) { if (_tree) { if (SkillsUi.Draw(pc)) _tree = false; } else if (Npc.Talking != null) Npc.Talking.DrawDialog(); }
+            if (pc != null && !PauseMenu.Open && !BackpackUi.Open) { if (_tree) { if (SkillsUi.Draw(pc)) _tree = false; } else if (Npc.Talking != null) Npc.Talking.DrawDialog(); else if (Remnant.Open != null) Remnant.Draw(); }
             _toasts.RemoveAll(t => t.until < Time.unscaledTime);
             var tk = UiSize.Push(UiSize.Part.Messages, W * 0.5f, H * 0.25f); if (PauseMenu.Sizing) UiText.Label(new Rect(W * 0.5f - 200, H * 0.25f - 22, 400, 22), "Messages look like this", Center()); for (int i = 0; i < _toasts.Count; i++) UiText.Label(new Rect(W * 0.5f - 200, H * 0.25f + i * 22, 400, 22), _toasts[i].text, Center());
             if (_help && Time.timeSinceLevelLoad > 15f && !_helpPinned) _help = false;   // help fades away after 15 s (F1 brings it back)

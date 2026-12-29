@@ -30,8 +30,8 @@ namespace TypeO
         ParticleSystem _flies, _low, _drops; readonly List<(Flame f, float i)> _lamps = new List<(Flame, float)>(); readonly List<(Light l, float i)> _glow = new List<(Light, float)>(); readonly List<(Transform t, float y)> _bob = new List<(Transform, float)>();
 
         static Color C(float r, float g, float b) => new Color(r, g, b);
-        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.55f, 0.27f), Power = 2.5f, Sky = C(0.3f, 0.33f, 0.45f), Side = C(0.36f, 0.28f, 0.25f), Ground = C(0.18f, 0.14f, 0.11f), Fog = C(0.5f, 0.38f, 0.32f), Top = C(0.12f, 0.19f, 0.34f), Mid = C(0.5f, 0.4f, 0.4f), Rim = C(1f, 0.55f, 0.27f), Disc = C(1f, 0.64f, 0.34f), Cloud = C(0.95f, 0.68f, 0.52f), Shade = C(0.34f, 0.29f, 0.36f) };
-        static readonly Mood Dark = new Mood { Sun = C(0.56f, 0.7f, 0.95f), Power = 0.95f, Sky = C(0.13f, 0.18f, 0.29f), Side = C(0.11f, 0.13f, 0.18f), Ground = C(0.07f, 0.07f, 0.08f), Fog = C(0.06f, 0.09f, 0.13f), Top = C(0.008f, 0.016f, 0.04f), Mid = C(0.03f, 0.05f, 0.1f), Rim = C(0.09f, 0.12f, 0.18f), Disc = C(0.7f, 0.8f, 0.95f), Cloud = C(0.14f, 0.17f, 0.23f), Shade = C(0.04f, 0.05f, 0.08f) };
+        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.56f, 0.42f), Power = 2.3f, Sky = C(0.34f, 0.32f, 0.56f), Side = C(0.36f, 0.26f, 0.40f), Ground = C(0.16f, 0.13f, 0.19f), Fog = C(0.46f, 0.34f, 0.48f), Top = C(0.10f, 0.14f, 0.40f), Mid = C(0.52f, 0.32f, 0.56f), Rim = C(1f, 0.48f, 0.42f), Disc = C(1f, 0.66f, 0.50f), Cloud = C(0.98f, 0.58f, 0.62f), Shade = C(0.32f, 0.24f, 0.46f) };
+        static readonly Mood Dark = new Mood { Sun = C(0.52f, 0.70f, 1f), Power = 1.1f, Sky = C(0.15f, 0.19f, 0.36f), Side = C(0.15f, 0.13f, 0.25f), Ground = C(0.07f, 0.07f, 0.08f), Fog = C(0.06f, 0.09f, 0.13f), Top = C(0.008f, 0.016f, 0.04f), Mid = C(0.03f, 0.05f, 0.1f), Rim = C(0.09f, 0.12f, 0.18f), Disc = C(0.7f, 0.8f, 0.95f), Cloud = C(0.14f, 0.17f, 0.23f), Shade = C(0.04f, 0.05f, 0.08f) };
 
         /// <summary>Is it night (by the clock)?</summary>
         public static bool IsNight { get { float h = _to >= 0f ? _to : Hour; return h > 19.4f || h < 5.3f; } } static float _to = -1f;
@@ -85,7 +85,7 @@ namespace TypeO
             // neon also wakes under dark clouds
             float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Snow * Mathf.Min(1f, amount));
             foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.3f, 1.5f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
-            PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(-10f, -4f, Night) - 8f * dull, Color.Lerp(new Color(1f, 0.985f, 0.96f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
+            PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(3f, 6f, Night) - 7f * dull, Color.Lerp(new Color(0.985f, 0.995f, 1.01f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
             var p = pc.transform.position; Rate(_flies, p + Vector3.up * 1.4f, 26f * Night * (1f - _rain) * (1f - _snowing)); Rate(_low, p + Vector3.up * 0.5f, amount * (15f * _mist + 3f * Night + 2.5f * _rain)); Rate(_drops, p + Vector3.up * 0.06f, 1300f * _rain * amount);
         }
         static void Rate(ParticleSystem ps, Vector3 at, float rate) { ps.transform.position = at; var e = ps.emission; e.rateOverTime = rate; }

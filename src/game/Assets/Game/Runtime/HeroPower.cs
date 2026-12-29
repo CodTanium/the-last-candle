@@ -166,7 +166,7 @@ namespace TypeO
             if (Pad.Active) { if (!Pad.Guard && _parryT <= 0f) _guard = false; return; } if (kb == null) return;
             if (!Hud.PanelOpen || BackpackUi.Open)
             {
-                bool talk = Npc.All.Any(n => (n.transform.position - transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near); if (!BackpackUi.Open) { if (kb.qKey.wasPressedThisFrame) Cast(0, _pc.Cursor()); if (kb.eKey.wasPressedThisFrame && !talk) Cast(1, _pc.Cursor()); if (kb.rKey.wasPressedThisFrame) Cast(2, _pc.Cursor()); if (kb.leftShiftKey.wasPressedThisFrame) Raise(); }
+                bool talk = Npc.All.Any(n => (n.transform.position - transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near) || Remnant.All.Any(s => s.Near); if (!BackpackUi.Open) { if (kb.qKey.wasPressedThisFrame) Cast(0, _pc.Cursor()); if (kb.eKey.wasPressedThisFrame && !talk) Cast(1, _pc.Cursor()); if (kb.rKey.wasPressedThisFrame) Cast(2, _pc.Cursor()); if (kb.leftShiftKey.wasPressedThisFrame) Raise(); }
                 if (kb.digit3Key.wasPressedThisFrame) Quick(false); if (kb.digit4Key.wasPressedThisFrame) Quick(true); if (kb.tKey.wasPressedThisFrame) UsePassage(); if (kb.hKey.wasPressedThisFrame) UseHome();
             }
             if (!kb.leftShiftKey.isPressed && _parryT <= 0f) _guard = false;

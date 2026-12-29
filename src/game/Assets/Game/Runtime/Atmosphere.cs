@@ -43,7 +43,7 @@ namespace TypeO
                 var a = Ambience.Current; if (a == null) return default; float h = Ambience.Hour, dawn = Mathf.Clamp01(1f - Mathf.Abs(h - 6f) / 1.8f), dusk = Mathf.Clamp01(1f - Mathf.Abs(h - 18.8f) / 1.8f); float rain = a.Raindrops, mist = a.Misty, snow = a.Snowfall;
                 return new Air { Fog = 0.014f + 0.05f * dawn + 0.03f * dusk + 0.028f * a.Night + 0.065f * mist + 0.055f * rain + 0.05f * snow, Fall = Mathf.Lerp(0.42f, 0.24f, mist), Noise = Mathf.Lerp(1f, 0.72f, mist), Haze = 0.0008f + 0.0055f * mist + 0.004f * rain + 0.004f * snow, Beam = Mathf.Lerp(1f, 1.6f, dawn + dusk), Lamp = 0.003f + 0.004f * a.Night + 0.007f * mist + 0.004f * rain + 0.003f * snow, Tint = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.fogColor, 0.55f) * Mathf.Lerp(0.95f, 1.25f, Mathf.Max(mist, snow)) };
             }
-            if (Fortress.Current != null) return new Air { Fog = 0.036f, Fall = 0.38f, Noise = 1f, Haze = 0.0008f, Beam = 0.6f, Lamp = 0.005f, Tint = new Color(0.2f, 0.115f, 0.085f) };
+            if (Fortress.Current != null) return new Air { Fog = 0.036f, Fall = 0.38f, Noise = 1f, Haze = 0.0008f, Beam = 0.6f, Lamp = 0.005f, Tint = new Color(0.085f, 0.075f, 0.085f) };
             if (WorldInfo.Layout != null) return default;
             var r = Realm.Now; bool plain = r.Key == ""; return new Air { Fog = r.Key switch { "frost" => 0.11f, "elder" => 0.12f, "rift" => 0.1f, "brass" => 0.09f, _ => 0.085f }, Fall = r.Key == "brass" ? 0.6f : 0.95f, Noise = 1f, Haze = 0.0012f, Beam = 0.6f, Lamp = 0.006f, Tint = plain ? new Color(0.055f, 0.065f, 0.075f) : r.Sky * 0.13f + r.Fog * 0.5f };
         }

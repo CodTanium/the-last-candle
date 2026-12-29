@@ -25,7 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Open: 0.45
     - _Scale: 1
+    - _Speed: 1
     m_Colors:
     - _Crust: {r: 0.049999982, g: 0.014, b: 0.01, a: 1}
     - _Hot: {r: 6.0000005, g: 1.9, b: 0.24999997, a: 1}

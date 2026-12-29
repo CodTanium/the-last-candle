@@ -128,8 +128,8 @@ namespace TypeO.EditorTools
 
         static void Sky()
         {
-            var sun = new GameObject("Sun").AddComponent<Light>(); sun.transform.SetParent(_lv.transform); sun.type = LightType.Directional; sun.color = new Color(1f, 0.82f, 0.6f); sun.intensity = 2.5f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.92f; sun.transform.rotation = Quaternion.Euler(37f, 76f, 0f); RenderSettings.sun = sun;
-            var m = Overwrite(new Material(Shader.Find("NewGame/Sky")) { name = "Sky" }, $"{VArt}/Sky.mat"); RenderSettings.skybox = m; RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.36f, 0.42f, 0.54f); RenderSettings.ambientEquatorColor = new Color(0.3f, 0.29f, 0.29f); RenderSettings.ambientGroundColor = new Color(0.17f, 0.15f, 0.12f);
+            var sun = new GameObject("Sun").AddComponent<Light>(); sun.transform.SetParent(_lv.transform); sun.type = LightType.Directional; sun.color = new Color(1f, 0.93f, 0.85f); sun.intensity = 2.3f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.92f; sun.transform.rotation = Quaternion.Euler(37f, 76f, 0f); RenderSettings.sun = sun;
+            var m = Overwrite(new Material(Shader.Find("NewGame/Sky")) { name = "Sky" }, $"{VArt}/Sky.mat"); RenderSettings.skybox = m; RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.36f, 0.45f, 0.64f); RenderSettings.ambientEquatorColor = new Color(0.29f, 0.31f, 0.38f); RenderSettings.ambientGroundColor = new Color(0.16f, 0.16f, 0.18f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.42f, 0.49f, 0.54f); RenderSettings.fogStartDistance = 62f; RenderSettings.fogEndDistance = 620f; RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox; RenderSettings.reflectionIntensity = 0.6f;
         }
 
