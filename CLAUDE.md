@@ -43,6 +43,7 @@
 | Jungle and submarine | `Editor/JungleBuilder.cs`, `WreckBuilder.cs`, `Runtime/Outland.cs`; make again with `ng.sh jungle` / `wreck` |
 | Small things on the ground, speed | `Editor/LitterBuilder.cs`, `Runtime/Litter.cs`; `AgentScripts/Cost.cs` measures what costs time, `MeshLod.Go` after new models. Depth priming is on: an own opaque shader needs the passes `DepthOnly` and `DepthNormals`, or its things vanish |
 | Version | `VERSION`, `bundleVersion` in the player settings, `CHANGELOG.md`; steps in `docs/TOOLS-AND-PLUGINS.md`, part 6 |
+| Gait, joints, waterfalls | `Runtime/BodyRules.cs` + `BodyGait.cs` ([docs/MOVEMENT.md](docs/MOVEMENT.md), test `MoveTest`); `Editor/FallBuilder.cs` ([docs/WATERFALLS.md](docs/WATERFALLS.md)) |
 | How the hero runs | `AgentScripts/HeroRun.cs` bakes `Animation/HeroRun.anim`; only the hero uses `Generated/Anim/Hero.controller`. Look with `GaitShot`, `RunFilm` |
 | Weapon reach | `CharacterVisual.WeaponLength` is the one source for picture and range; test `ReachTest` |
 | README pictures | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |

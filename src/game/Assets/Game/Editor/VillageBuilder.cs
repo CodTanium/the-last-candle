@@ -40,13 +40,13 @@ namespace TypeO.EditorTools
         static float Land(float x, float z)
         {
             float r = Mathf.Sqrt(x * x + z * z), a = Deg(x, z), d = r - Edge(a); float brook = Line(Brook, x, z); float carve = 1.5f * (1f - Smooth(1.6f, 2.9f, brook)); float pool = 1.7f * (1f - Smooth(4.2f, 6.2f, (V2(x, z) - Brook[0]).magnitude)); carve = Mathf.Max(carve, pool);
-            if (d <= 0) return -carve;
+            if (d <= 0) return FallRock(x, z, -carve);
             float rough = Ridge(x, z, 0.035f) - 0.45f, k = Shoulder(a);
             float drop = -(Smooth(0, 3.5f, d) * 7f + Smooth(1.5f, 13f, d) * 26f + Smooth(8f, 95f, d) * 45f) + rough * Mathf.Min(d, 16f) * 1.1f;
             float rise = Smooth(0, 7f, d) * 11f + Smooth(4f, 70f, d) * 58f + rough * Mathf.Min(d, 32f) * 1.25f; rise = Mathf.Lerp(rise, drop, Smooth(75f, 190f, d));
             float h = Mathf.Lerp(drop, rise, k) - carve * (1f - Smooth(0f, 6f, d));
             float valley = ValleyY + (Nz(x, z, 0.013f) - 0.5f) * 14f + (Nz(x, z, 0.05f) - 0.5f) * 2.5f; h = Mathf.Max(h, valley); if (h < valley + 6f) h -= 6f * Mathf.Exp(-Mathf.Pow(River(x, z) / 11f, 2f)) * (1f - Mathf.Clamp01((h - valley) / 6f));
-            float m = Smooth(270f, 520f, r); if (m > 0) h = Mathf.Lerp(h, Mathf.Max(h, ValleyY + 14f + Mathf.Pow(Ridge(x, z, 0.0047f), 2.6f) * 175f), m); return Terrace(x, z, Spur(x, z, h));
+            float m = Smooth(270f, 520f, r); if (m > 0) h = Mathf.Lerp(h, Mathf.Max(h, ValleyY + 14f + Mathf.Pow(Ridge(x, z, 0.0047f), 2.6f) * 175f), m); return FallRock(x, z, Terrace(x, z, Spur(x, z, h)));
         }
 
         static Color Ground(float x, float z)
@@ -117,7 +117,7 @@ namespace TypeO.EditorTools
         {
             _castling = false; _rng = new System.Random(21); _taken.Clear(); _vm.Clear(); Directory.CreateDirectory(VArt); AssetDatabase.StartAssetEditing(); AssetDatabase.StopAssetEditing(); var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var level = _lv = new GameObject("Level");
             _iron = Scenery("Iron", null, null, new Color(0.17f, 0.17f, 0.19f), smooth: 0.5f); _wood = Scenery("Wood", Photo("Planks037A", "Color"), Photo("Planks037A", "NormalGL"), new Color(0.95f, 0.78f, 0.6f)); var stone = Scenery("Hewn stone", Photo("Rock030", "Color"), Photo("Rock030", "NormalGL"), new Color(0.95f, 0.92f, 0.88f)); _trimM = stone;
-            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Castle(); NorthSide(); Washing(); Things(); Growth(); Below(); People();
+            Overwrite(new Material(Shader.Find("NewGame/Puff")) { name = "FxPuff" }, "Assets/Game/Resources/Materials/FxPuff.mat"); { var sp = new Material(Shader.Find("NewGame/Puff")) { name = "FxSpray" }; sp.SetFloat("_Bow", 1f); sp.SetFloat("_Soft", 0.8f); Overwrite(sp, "Assets/Game/Resources/Materials/FxSpray.mat"); } Sky(); Mountain(); Floor(); OldTake(); Water(stone); Square(stone); _homes.Clear(); Town(); Work(); Gates(stone); Portals(); Ninth(); OldStone(); Castle(); NorthSide(); Washing(); Things(); Growth(); Below(); People();
 
             new GameObject("PlayerStart").AddComponent<PlayerStart>().transform.position = new Vector3(-5.5f, 0, -8f);
             var v = new GameObject("Village").AddComponent<Village>(); v.Sun = RenderSettings.sun; new GameObject("GameDirector").AddComponent<GameDirector>();
@@ -166,9 +166,9 @@ namespace TypeO.EditorTools
             var w = new Material(Shader.Find("NewGame/Water")) { name = "Brook" }; w.SetColor("_Deep", new Color(0.02f, 0.09f, 0.1f, 0.8f)); w.SetColor("_Light", new Color(0.34f, 0.52f, 0.5f, 1)); w = Overwrite(w, $"{VArt}/Brook.mat"); var m = new Mesher(); Vector3 Bank(int i, float s) { var d = ((i > 0 ? (Brook[i] - Brook[i - 1]).normalized : Vector2.zero) + (Brook[i + 1] - Brook[i]).normalized).normalized; return new Vector3(Brook[i].x - d.y * 3.3f * s, -0.38f, Brook[i].y + d.x * 3.3f * s); } for (int i = 0; i + 1 < Brook.Length - 1; i++) m.Quad(Bank(i, -1), Bank(i, 1), Bank(i + 1, 1), Bank(i + 1, -1), Vector3.up);
             var pool = Brook[0]; for (int i = 0; i < 24; i++) { Vector3 C(int k) => new Vector3(pool.x + Mathf.Cos(k * Mathf.PI / 12) * 6.4f, -0.37f, pool.y + Mathf.Sin(k * Mathf.PI / 12) * 6.4f); m.Tri(new Vector3(pool.x, -0.37f, pool.y), C(i), C(i + 1), Vector3.up); } m.Save(_lv, "Brook water", w, false);
             var f = Overwrite(new Material(Shader.Find("NewGame/Fall")) { name = "Fall" }, $"{VArt}/Fall.mat"); // the great fall: down the shoulder into the pool, in three steps
-            var dir = V2(Mathf.Cos(142 * Mathf.Deg2Rad), Mathf.Sin(142 * Mathf.Deg2Rad)); Ribbon("Great fall", f, new[] { (V2(-25, 21) + dir * 26f, 27f, 2f), (V2(-25, 21) + dir * 14.5f, 25f, 2.4f), (V2(-25, 21) + dir * 11.5f, 16f, 2.6f), (V2(-25, 21) + dir * 9f, 14.5f, 3f), (V2(-25, 21) + dir * 5.4f, 5f, 3.2f), (V2(-25, 21) + dir * 3.6f, -0.3f, 3.5f) }, dir);
+            var dir = FallDir; GreatFall(f);
             var e = (Brook[5] - Brook[4]).normalized; var lip = Brook[5] - e * 1.5f; Ribbon("Cliff fall", f, new[] { (lip, -0.36f, 2.4f), (lip + e * 4f, -1.2f, 2.4f), (lip + e * 7f, -14f, 3f), (lip + e * 9.5f, -40f, 4.5f), (lip + e * 14f, -78f, 7f) }, -e);
-            foreach (var (p, y, s) in new[] { (pool + dir * 3.4f, 0.2f, 1f), (lip + e * 6f, -6f, 1.6f) }) Mist(new Vector3(p.x, y, p.y), s);
+            foreach (var (p, y, s) in new[] { (pool + dir * 3.9f, 0.3f, 1.5f), (lip + e * 6f, -6f, 1.6f) }) Mist(new Vector3(p.x, y, p.y), s);
             // rocks round the pool and under the falls
             var rock = Scenery("Rock", Photo("Rocks011", "Color"), Photo("Rocks011", "NormalGL"), new Color(1.15f, 1.1f, 1.02f)); for (int i = 0; i < 26; i++) { float an = i * 360f / 26 * Mathf.Deg2Rad, rr = R(6.3f, 7.2f); float x = pool.x + Mathf.Cos(an) * rr, z = pool.y + Mathf.Sin(an) * rr; if (Line(Brook, x, z) < 3f || Vector2.Dot(V2(x, z) - pool, new Vector2(0.4f, -0.9f)) > 5.8f && i % 2 == 0) continue; Plant("Rock_Medium_" + _rng.Next(1, 4), x, z, R(0.5f, 1.5f), rock, rock, 0, true, 0.25f); }
             for (int i = 1; i < 6; i++) for (int s = -1; s <= 1; s += 2) { var d = (Brook[i] - Brook[i - 1]).normalized; for (float k = 0; k < 1; k += 0.12f) { var p = Vector2.Lerp(Brook[i - 1], Brook[i], k) + new Vector2(-d.y, d.x) * s * R(2.7f, 3.4f); if (Mathf.Abs(p.x + 9) < 2.6f || p.magnitude > 43 || (p - pool).magnitude < 7 || R(0, 1) < 0.35f) continue; Plant("Rock_Medium_" + _rng.Next(1, 4), p.x, p.y, R(0.25f, 0.7f), rock, rock, 0, true, 0.12f); } }
@@ -176,11 +176,6 @@ namespace TypeO.EditorTools
             var br = new Mesher(); for (int i = 0; i < 17; i++) { float z = 20.6f + i * 0.46f, y = 0.42f * Mathf.Sin(i / 16f * Mathf.PI) + 0.04f; br.Block(new Vector3(-9 + R(-0.04f, 0.04f), y, z), new Vector3(3.5f, 0.12f, 0.42f), 0.03f, Quaternion.Euler(0, R(-2, 2), 0)); } foreach (var x in new[] { -10.75f, -7.25f }) { for (int i = 0; i < 5; i++) br.Block(new Vector3(x, 0.55f + 0.4f * Mathf.Sin(i / 4f * Mathf.PI), 20.7f + i * 1.8f), new Vector3(0.18f, 1.2f, 0.18f), 0.03f); for (int i = 0; i < 4; i++) { float y0 = 1f + 0.4f * Mathf.Sin(i / 4f * Mathf.PI), y1 = 1f + 0.4f * Mathf.Sin((i + 1) / 4f * Mathf.PI); br.Block(new Vector3(x, (y0 + y1) / 2, 21.6f + i * 1.8f), new Vector3(0.12f, 0.12f, 1.9f), 0.03f, Quaternion.Euler(-Mathf.Atan2(y1 - y0, 1.8f) * Mathf.Rad2Deg, 0, 0)); } Solid(_lv, "Rail", new Vector3(x, 0.6f, 24.3f), new Vector3(0.25f, 1.2f, 7.4f)); } br.Save(_lv, "Bridge", _wood);
         }
 
-        static void Ribbon(string name, Material mat, (Vector2 p, float y, float w)[] pts, Vector2 back)
-        {
-            var side = new Vector3(-back.y, 0, back.x); var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>(); float len = 0; for (int i = 0; i < pts.Length; i++) { var c = new Vector3(pts[i].p.x, pts[i].y, pts[i].p.y); if (i > 0) len += (c - new Vector3(pts[i - 1].p.x, pts[i - 1].y, pts[i - 1].p.y)).magnitude; v.Add(c - side * pts[i].w); v.Add(c + side * pts[i].w); uv.Add(new Vector2(0, len / 12f)); uv.Add(new Vector2(1, len / 12f)); if (i > 0) { int k = i * 2; t.AddRange(new[] { k - 2, k - 1, k, k - 1, k + 1, k }); } }
-            for (int i = 0; i < uv.Count; i++) uv[i] = new Vector2(uv[i].x, len / 12f - uv[i].y); var m = new Mesh { name = name }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); m = Overwrite(m, $"{VArt}/{name}.asset"); var g = new GameObject(name); g.transform.SetParent(_lv.transform); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
-        }
         static void Mist(Vector3 at, float size) { var g = new GameObject("Spray"); g.transform.SetParent(_lv.transform); g.transform.position = at; var a = g.AddComponent<Air>(); a.Kind = Air.What.Spray; a.Size = size; }
 
         static GameObject Prp(string id, float x, float z, float yaw, float height, bool solid = true, float y = 0, Color? tint = null)

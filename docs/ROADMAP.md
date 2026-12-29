@@ -8,7 +8,7 @@
 - **Not checked since the packs became three times bigger:** `WalkTest`, `SmithTest`, `BossTest`, `HouseTest`, `CastleTest`, `LifeTest`, `quests`, `bot`, and the full `RoomTest`. The difficulty is not balanced yet.
 
 ## Now: the order of 2026-12-29
-1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Started: only research so far.**
+1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Done for the hero, waits for the owner to look.** Also done: new waterfalls ([how](WATERFALLS.md)).
 2. Lighter effects for normal blows and spells in big packs.
 3. Backpack: the whole hero in view, clearer icons, what each item gives.
 4. Legendary sets from long questlines.

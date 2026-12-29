@@ -459,7 +459,7 @@ namespace TypeO
         {
             if (Visual != null)
             {
-                if (_fx == null) { Visual.Pace = 1.12f; _fx = HeroFx.Add(this); _motion = BodyMotion.On(Visual); Actor.OnHit += Struck; }
+                if (_fx == null) { Visual.Pace = 1.12f; _fx = HeroFx.Add(this); _motion = BodyMotion.On(Visual); BodyGait.On(Visual)?.Hero(); if (Visual.GetComponent<FootLock>() is { } feet) feet.Stand = true; Actor.OnHit += Struck; }
                 if (_motion != null && Time.time > _watchAt) { _watchAt = Time.time + 0.25f; _motion.Watch = Foe(9f); }
                 var real = _cc.velocity - Actor.Knockback; real.y = 0f; if (Time.deltaTime > 0f) RealVelocity = Vector3.Lerp(RealVelocity, Vector3.ClampMagnitude(real, _vel.magnitude + 0.5f), 1f - Mathf.Exp(-35f * dt)); Visual.Stepping(RealVelocity);   // the way really covered: legs stop at a wall
                 var cur = Runner.Current;   // trail from the second half of the wind-up through the first part of recovery

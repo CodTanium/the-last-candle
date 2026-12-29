@@ -85,12 +85,26 @@ namespace TypeO
         void LateUpdate()
         {
             if (_a == null || !_a.enabled) return; if (_r.Ok && _r.Pose[0] != null) Put(_r, _r.Pose); if (!_l.Ok || _rest == null) return;
-            _calm = Mathf.MoveTowards(_calm, _w != null && Stance != Stand.Clip && Free <= 0f && Calm() ? 1f : 0f, Dt * (_calm > 0f && !Calm() ? 9f : 4.5f)); if (_calm > 0.01f && _w != null && _r.Ok) Carry(Mathf.SmoothStep(0f, 1f, _calm));
+            _calm = Mathf.MoveTowards(_calm, _w != null && Stance != Stand.Clip && Free <= 0f && Calm() ? 1f : 0f, Dt * (_calm > 0f && !Calm() ? 9f : 4.5f)); if (_calm > 0.01f && _w != null && _r.Ok) Carry(Mathf.SmoothStep(0f, 1f, _calm)); if (_r.Ok) Limit(_r);
             float want = 0f; Vector3 at = default, dir = default; if (_two && _w != null && Free <= 0f)
             {
                 at = _w.TransformPoint(_hold); dir = _w.TransformDirection(_along); float arm = (_l.Upper.position - _l.Lower.position).magnitude + (_l.Lower.position - _l.Hand.position).magnitude, d = (at - _l.Upper.position).magnitude; var body = transform.parent != null ? transform.parent : transform; bool behind = Vector3.Dot(at - _l.Upper.position, body.forward) < -0.35f * arm; want = behind ? 0f : Mathf.InverseLerp(arm * 1.22f, arm * 1.02f, d);
             }
-            Free -= Dt; _both = Mathf.MoveTowards(_both, want, Dt * 6f); float k = Mathf.SmoothStep(0f, 1f, _both); for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) _l.F[i][j].localRotation = k < 0.01f || _fist == null ? _rest[i][j] : Quaternion.Slerp(_rest[i][j], _fist[i][j], k); if (k > 0.01f && _w != null && _two) Reach(_l, at, dir, k);
+            Free -= Dt; _both = Mathf.MoveTowards(_both, want, Dt * 6f); float k = Mathf.SmoothStep(0f, 1f, _both); for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) _l.F[i][j].localRotation = k < 0.01f || _fist == null ? _rest[i][j] : Quaternion.Slerp(_rest[i][j], _fist[i][j], k); if (k > 0.01f && _w != null && _two) Reach(_l, at, dir, k); Limit(_l);
+        }
+
+        /// <summary>The wrist angles of a hand now (BodyRules.Wrist); for the test.</summary>
+        public Vector2 Wrist(bool right) { var s = right ? _r : _l; return s.Ok ? BodyRules.Wrist((s.Hand.position - s.Lower.position).normalized, s.Hand.TransformDirection(s.Fwd), s.Hand.TransformDirection(s.Palm), s.Hand.TransformDirection(s.Up)) : Vector2.zero; }
+        /// <summary>No elbow and no wrist bends further than a real one, whatever the clip or the weapon asks for.</summary>
+        static void Limit(Side s)
+        {
+            if (!BodyRules.On) return; float bend = BodyRules.Bend(s.Upper.position, s.Lower.position, s.Hand.position); if (bend > BodyRules.ElbowMax) { var ax = Vector3.Cross(s.Lower.position - s.Upper.position, s.Hand.position - s.Lower.position); if (ax.sqrMagnitude > 1e-8f) s.Lower.rotation = Quaternion.AngleAxis(BodyRules.ElbowMax - bend, ax.normalized) * s.Lower.rotation; }
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 f = s.Hand.TransformDirection(s.Fwd), p = s.Hand.TransformDirection(s.Palm), u = s.Hand.TransformDirection(s.Up); var w = BodyRules.Wrist((s.Hand.position - s.Lower.position).normalized, f, p, u); if (BodyRules.Past(w) < 0.2f) return;
+                s.Hand.rotation = Quaternion.AngleAxis(Mathf.Clamp(w.x, -BodyRules.WristExtend, BodyRules.WristFlex) - w.x, Vector3.Cross(f, p)) * s.Hand.rotation; f = s.Hand.TransformDirection(s.Fwd); p = s.Hand.TransformDirection(s.Palm); u = s.Hand.TransformDirection(s.Up); w = BodyRules.Wrist((s.Hand.position - s.Lower.position).normalized, f, p, u);
+                s.Hand.rotation = Quaternion.AngleAxis(Mathf.Clamp(w.y, -BodyRules.WristLittle, BodyRules.WristThumb) - w.y, Vector3.Cross(f, u)) * s.Hand.rotation;
+            }
         }
 
         /// <summary>An arm goes to a place on the shaft: palm on the wood, thumb towards the blade.</summary>

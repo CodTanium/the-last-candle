@@ -1,7 +1,9 @@
 # Changelog
 
 ## Not released yet
-- Nothing yet. Next: movement built from real gait numbers.
+- **Movement from real gait numbers:** the hero runs upright, the chest turns against the hips, the leg in the air swings from the hip, feet stand on steps and slopes, and no wrist or elbow bends further than a real one. Villagers and human-like monsters turn their trunk and place their feet the same way. Numbers and sources: `docs/MOVEMENT.md`.
+- **New waterfalls:** water that speeds up and tears as it falls, foam, rings, spray and a rainbow in the right place. The great fall of the village runs down a real cliff and faces the camera. How: `docs/WATERFALLS.md`.
+- Fixed: small plants floated on the river of the jungle.
 
 ## 0.2.0-pre-alpha.1 (2026-12-29): the jungle, the submarine, the castle and the train
 A test version from the branch `pre-alpha`. It holds everything since 0.1.0, also what was in the downloads "update 1" and "update 2".

@@ -69,7 +69,7 @@ namespace TypeO
             float f = _pc.Fury.Value / Mathf.Max(1f, _pc.Fury.Max); if (f > 0.5f && _pc.Actor.Alive && (_ember -= dt) <= 0f) { _ember = Mathf.Lerp(0.12f, 0.018f, (f - 0.5f) * 2f); Embers++; var r = Random.insideUnitCircle * 0.42f; var e = new ParticleSystem.EmitParams { position = here + new Vector3(r.x, Random.Range(0.1f, 1.3f), r.y), velocity = new Vector3(r.x * 0.5f, Random.Range(0.4f, 1.2f), r.y * 0.5f) + v * 0.35f, startSize = Random.Range(0.06f, 0.13f), startColor = Color.Lerp(new Color(1f, 0.25f, 0.05f), new Color(1f, 0.75f, 0.25f), Random.value) }; EmberSys.Emit(e, 1); }
             // lean into speed, starts, stops and turns
             var t = _pc.transform; float fwd = Vector3.Dot(v, t.forward), push = Vector3.Dot(_acc, t.forward), turn = Vector3.Dot(_acc, t.right); bool free = !_pc.Runner.Busy && !_pc.Dodging && _pc.Actor.Alive;
-            var want = free ? new Vector2(Mathf.Clamp(fwd * -0.8f + push * 0.16f, -7f, 7f), Mathf.Clamp(turn * 0.15f, -5f, 5f)) : Vector2.zero; _pc.Visual.Lean = Vector2.Lerp(_pc.Visual.Lean, want, 1f - Mathf.Exp(-12f * dt)); if (_pc.Visual.Lean.sqrMagnitude < 0.01f) _pc.Visual.Lean = Vector2.zero;
+            var want = free ? new Vector2(BodyRules.On ? 0f : Mathf.Clamp(fwd * -0.8f + push * 0.16f, -7f, 7f), Mathf.Clamp(turn * 0.15f, -5f, 5f)) : Vector2.zero; _pc.Visual.Lean = Vector2.Lerp(_pc.Visual.Lean, want, 1f - Mathf.Exp(-12f * dt)); if (_pc.Visual.Lean.sqrMagnitude < 0.01f) _pc.Visual.Lean = Vector2.zero;
         }
     }
 }

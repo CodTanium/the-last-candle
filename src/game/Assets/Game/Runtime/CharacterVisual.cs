@@ -52,7 +52,7 @@ namespace TypeO
                 if (info == null || !info.OwnArmour) Armour(v.Animator, id);
             }
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;   // layer 2: also lit by the character-only light (PostFx)
-            FootLock.Add(v, body.parent != null ? body.parent : body, target); return v;
+            FootLock.Add(v, body.parent != null ? body.parent : body, target); BodyGait.On(v); return v;
         }
 
         /// <summary>
@@ -189,12 +189,13 @@ namespace TypeO
             if (_walk < 0f) { Speed(v); return; }
             float real = v; v /= Pace; float blend, rate; if (v < 0.12f) { blend = 0f; rate = 1f; } else if (v <= _walk) { blend = _walkAt; rate = v / _walk; } else if (v < _run) { float m = (v - _walk) / (_run - _walk); if (_steps != null) for (int k = 1; k < _steps.Length; k++) if (v <= _steps[k]) { m = (k - 1 + (v - _steps[k - 1]) / (_steps[k] - _steps[k - 1])) / (_steps.Length - 1); break; } blend = Mathf.Lerp(_walkAt, _runAt, m); rate = 1f; } else { blend = _runAt; rate = v / _run; }
             rate = Mathf.Clamp(rate * Pace, 0.45f, 5f); float shorter = 1f;
-            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = real < 6f ? Mathf.Lerp(0.8f, Quick, Mathf.InverseLerp(2.6f, 6f, real)) : Quick * Mathf.Min(1.35f, real / 6f); shorter = Mathf.Clamp(real / (6.5f * rate), 0.5f, 1f); }   // the hero runs with his own run clip (Animation/HeroRun): full steps at the pace of a runner
+            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = BodyRules.On ? BodyRules.At(real).Cadence / 120f * RunClip : real < 6f ? Mathf.Lerp(0.8f, Quick, Mathf.InverseLerp(2.6f, 6f, real)) : Quick * Mathf.Min(1.35f, real / 6f); shorter = Mathf.Clamp(real / (6.5f * rate), 0.5f, 1f); }   // the hero runs with his own run clip (Animation/HeroRun): full steps at the pace of a runner
             if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (Pace <= 1f && v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
             Legs(real); Animator.SetFloat(SpeedId, blend, Pace > 1f ? 0.035f : 0.06f, Time.deltaTime); _rate = Mathf.MoveTowards(_rate, rate, 14f * Time.deltaTime); Animator.SetFloat(MoveRateId, _rate);
         }
         /// <summary>Above 1 = the hero: from a jog upwards he uses the run clip only; Quick = its pace at 6 m/s.</summary>
-        public float Pace = 1f; public static float Quick = 0.96f; FootLock _feet;
+        public float Pace = 1f; public static float Quick = 0.96f; /// <summary>Seconds of one stride in Animation/HeroRun.</summary>
+        const float RunClip = 0.6667f; FootLock _feet;
         /// <summary>The legs keep running while the arms strike, cast or drink: a second layer that only moves the legs (AgentScripts/Kit.cs Legs).</summary>
         void Legs(float v)
         {

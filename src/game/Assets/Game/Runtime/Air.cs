@@ -6,18 +6,28 @@ namespace TypeO
     /// <summary>Everything that floats over the village: chimney smoke, spray of the falls, petals, light motes, birds and butterflies.</summary>
     public sealed class Air : MonoBehaviour
     {
-        public enum What { Smoke, Spray, Petals, Motes, Birds, Butterflies } public What Kind; public float Size = 1f;
+        public enum What { Smoke, Spray, Petals, Motes, Birds, Butterflies, None } public What Kind; public float Size = 1f;
         sealed class Wing { public Transform Body, L, R; public Vector3 At, Vel; public float Beat, Phase; } readonly List<Wing> _w = new List<Wing>(); static Mesh _tri;
         void Start()
         {
             switch (Kind)
             {
                 case What.Smoke: Make(26, 6f, 0.9f, 0.7f, 2.2f, new Color(0.86f, 0.85f, 0.88f, 0.42f), Vector3.one * 0.25f, "FxPuff", 0.25f, 0f, 2.4f); break;
-                case What.Spray: Make(70, 1.9f, 1.5f * Size, 0.8f * Size, 2.4f * Size, new Color(0.96f, 0.99f, 1f, 0.38f), new Vector3(5f, 0.3f, 2.5f) * Size, "FxPuff", 0.6f, 0.05f, 1.8f); break;
+                case What.Spray:   // three kinds of spray: a white burst at the foot, a veil that rises and drifts off, and drops that fly in arcs
+                    Make(Size < 0.5f ? 16 : 64, 1.9f, 1.4f * Size, 0.9f * Size, 2.1f * Size, new Color(0.96f, 0.99f, 1f, 0.5f), new Vector3(4.2f, 0.3f, 2f) * Size, "FxSpray", 0.6f, 0.06f, 2f); if (Size < 0.5f) break;
+                    More("Veil").Make(12, 6.5f, 0.9f * Size, 2.6f * Size, 4.6f * Size, new Color(0.9f, 0.96f, 1f, 0.17f), new Vector3(5f, 1.5f, 3f) * Size, "FxSpray", 0.5f, 0f, 2.2f); More("Drops").Drops(); break;
+                case What.None: break;
                 case What.Petals: Make(190, 11f, 0f, 0.07f, 0.13f, new Color(1f, 0.72f, 0.82f, 0.95f), new Vector3(70f, 1f, 70f), "", 0.7f, 0.045f, 1f); break;
                 case What.Motes: Make(130, 7f, 0f, 0.03f, 0.075f, new Color(1f, 0.88f, 0.5f, 0.85f), new Vector3(60f, 4f, 60f), "", 0.35f, 0f, 1f); break;
                 default: Flock(); break;
             }
+        }
+        Air More(string name) { var g = new GameObject(name); g.transform.SetParent(transform, false); var a = g.AddComponent<Air>(); a.Kind = What.None; a.Size = Size; return a; }
+        /// <summary>Single drops thrown up and out where the water hits; long in the direction they fly.</summary>
+        void Drops()
+        {
+            var ps = gameObject.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); var c = new Color(0.92f, 0.97f, 1f, 0.7f); var m = ps.main; m.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.95f); m.startSpeed = new ParticleSystem.MinMaxCurve(2f, 4.6f * Mathf.Sqrt(Size)); m.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.07f); m.startColor = c; m.gravityModifier = 1f; m.maxParticles = 120; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var e = ps.emission; e.rateOverTime = 70f * Mathf.Min(1.6f, Size); var s = ps.shape; s.shapeType = ParticleSystemShapeType.Cone; s.angle = 38f; s.radius = 1.7f * Size; s.rotation = new Vector3(-90f, 0f, 0f); var r = GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.035f; r.lengthScale = 1.2f; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.sharedMaterial = Weather.SoftMaterial(c); ps.Play();
         }
         void Make(int n, float life, float up, float s0, float s1, Color c, Vector3 box, string mat, float noise, float fall, float grow)
         {
