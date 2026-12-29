@@ -2,7 +2,8 @@
 
 ## Not released yet
 - **The Drowned Green:** a jungle hunting ground behind the green portal: fern road, a great fig tree, a drowned idol, a rotten camp, a waterfall, and a wide river you can cross. 45 new models. Day and night change who hunts you; macaws, moths, bats, fish and a herd of tapirs and capybaras live there by the clock. Glowing flowers open at night. The Green Regent rules it.
-- **The Iron Wreck:** a rusted submarine lies in the river. Go in through the wound in its side: eight rooms on the upper deck, a stair at the stern, three flooded holds below, and a cave under the broken keel where the Captain Below waits. 47 new models, logs to read, seven chests.
+- **The Iron Wreck:** a rusted submarine lies in the river. Go in through the wound in its side: eight rooms on the upper deck, a stair at the stern, three flooded holds below, and a cave under the broken keel where the Captain Below waits. 56 new models, logs to read, eight chests.
+- **The Thinking Room:** the last room of the upper deck holds the ship's computers: tube cabinets, tape, a cipher machine, a memory core, and screens where the code really runs. Type six commands at the terminal, and the program prints something it has looked for since 1943.
 - **13 new monsters and bosses** for both places, all with their own skin and moves.
 - **Weapons:** every weapon model is new, and nine legendary ones have one burning part that breathes and flares when you strike: Wickbrand, The Ninth Word, Spine of Cinderhold, Eventide's Last Whistle, Drowned Man's Anchor, Bell of the Ninth Hour, Crown of Nine Candles, Ember Fang and the shield Leviathan's Hatch.
 - **Packs are three times bigger:** most are weaker followers round their leader, so it is a crowd and not a wall.

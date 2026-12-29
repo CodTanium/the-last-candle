@@ -696,4 +696,195 @@ def sb_anchor(k):
 @piece('below', 9000, 1.4)
 def sb_chain(k): k.chain([(0, 0, 0), (.15, .05, -2), (-.1, 0, -4), (.05, 0, -6)], .62, .38, .075, 'Rust', 8, 20); [vine(k, [(x, -.1, z), (x + .1, -.2, z - .6), (x, -.1, z - 1.3)], .015, 14, 'Kelp', (.1, .24)) for x, z in ((0, -.8), (.1, -2.4), (-.1, -4.0))]
 
-if __name__ == '__main__': F.main(MAKE, GROUPS, os.path.join(GAME, 'Assets', 'Game', 'Models', 'Submarine'), os.path.join(GAME, 'Temp', 'submarine'), dict(outside=(90, 2), inside=(60, 2), growth=(20, 1), below=(60, 2)))
+# ================================================================= THE THINKING ROOM: the ship's mind, relays and glowing glass
+F.LOOK.update(GlowTube=((1, .26, .03), (1, .60, .18), None, 1, 0, 1.7), Saffron=((.68, .30, .03), (.90, .50, .10), None, 1, .08, 0), Teal=((.02, .26, .28), (.06, .44, .43), None, 1, .08, 0))
+WIRE = ('Coal', 'Coal', 'EnamelRed', 'Saffron', 'Teal', 'Copper', 'ClothC', 'Leather')
+def flat(y): return lambda x, z: (np.stack([x, x * 0 + y, z], -1), np.broadcast_to(A(0, -1, 0), x.shape + (3,)))
+def face(k, x0, x1, z0, z1, y, m='Hull', g=None, rv=.2):
+    """one riveted front plate with rust running down"""
+    plateface(k, x0, x1, z0, z1, flat(y), m, g, .12, .006, k.r.randrange(999), lambda x, z: streaks(x, z, z1, k.seed % 50, .5, .7), 0, None, .008)
+    if rv: k.rivets([(x, y - .008, z) for x in np.linspace(x0 + .05, x1 - .05, max(2, int((x1 - x0) / rv) + 1)) for z in (z0 + .045, z1 - .045)], .014, 'Rust', (0, -1, 0), 5, .5)
+def cabinet(k, w=2.0, h=2.8, d=.8, hole=(.5, 2.4), m='Hull'):
+    """a riveted cabinet with an open field in its front between two heights"""
+    y = -d / 2; k.block((0, 0, .07), (w, d, .14), 'Rust', bev=.02, chip=0, cell=.3); k.block((0, 0, h - .05), (w + .06, d + .06, .1), m, bev=.03, chip=0, cell=.25, g=.3, b=.35); k.box((0, d / 2 - .03, h / 2), (w - .1, .05, h - .2), 'SubDeck', g=.1, dark=.6)
+    for q in (-1, 1):
+        k.box((q * (w / 2 - .03), 0, h / 2), (.06, d, h - .16), m, g=k.r.uniform(.2, .6)); k.box((q * (w / 2 - .05), y - .01, h / 2), (.1, .05, h - .16), 'SubDeck', g=.4); k.rivets([(q * (w / 2 - .05), y - .035, z) for z in np.arange(.25, h - .15, .16)], .018, 'Rust', (0, -1, 0), 5, .5)
+        [k.box((q * (w / 2 + .005), 0, z), (.02, d * .5, .03), 'SubDeck', (0, 25 * q, 0), g=.3) for z in np.arange(.5, 1.1, .08)]
+    if hole[0] > .2: face(k, -w / 2 + .09, w / 2 - .09, .14, hole[0], y, m)
+    if hole[1] < h - .15: face(k, -w / 2 + .09, w / 2 - .09, hole[1], h - .1, y, m)
+    [k.box((0, y - .012, z), (w - .16, .05, .05), 'Copper', g=.35) for z in hole]
+def lampdot(k, at, m='GlassGold', r=.022): k.lathe([(r * 1.35, 0), (r * 1.35, r * .6), (r, r * .7)], at, 'Copper', 8, .3, rot=FR); k.lathe([(r, r * .6), (r * .8, r * 1.2), (.001, r * 1.5)], at, m, 8, k.r.uniform(.5, 1), rot=FR)
+def lamps(k, xs, y, zs, mix=('GlassGold', 'GlassGold', 'GlassRed', 'GlowTeal', 'Coal', 'Coal'), r=.022): [lampdot(k, (x, y, z), k.r.choice(mix), r) for x in xs for z in zs]
+def valve(k, at, h=.19, r=.042, lit=True, rot=(0, 0, 0), n=8):
+    """a vacuum tube: dark foot, glass that is brightest at the wire"""
+    with k.at(at, rot):
+        k.lathe([(r * .8, 0), (r * .85, h * .2), (r * .6, h * .24)], m='Coal', n=n, g=.7); pr = [(r * .62, h * .2), (r, h * .38), (r, h * .68), (r * .55, h * .9), (r * .14, h)]; a = k.r.uniform(.75, 1); G = np.tile(np.array([.7, 1, .65, .25, .1]) * a, (n, 1)); k.lathe(pr, m='GlowTube' if lit else 'Mirror', n=n, g=G if lit else .15)
+        k.ring((0, 0, h * .27), r * .8, r * .12, 'Copper', n, 4, .5)
+def screen(k, c, w, h, tilt=0, disc=False, d=.3, m='Hull', lip=.12):
+    """a dark flat glass, its front exactly at c; tilt = degrees that the top leans back"""
+    with k.at(c, (-tilt, 0, 0)):
+        if disc: r = w / 2; k.lathe([(r + lip, -d), (r + lip, .03), (r + lip * .7, .07), (r + .02, .06), (r, .0)], m=m, n=40, g=.35, rot=FR); k.lathe([(r + .01, 0), (.001, 0)], m='Void', n=40, rot=FR); k.ring((0, -.055, 0), r + .02, .014, 'Copper', 40, 6, .6, Y); k.rivets([(cos(a) * (r + lip * .7), -.07, sin(a) * (r + lip * .7)) for a in np.arange(12) * T / 12 + .2], .017, 'Rust', n=6); return
+        k.box((0, .01, 0), (w + .03, .02, h + .03), 'Void', g=.5); k.block((0, .02 + d / 2, 0), (w + lip * 2 - .02, d, h + lip * 2 - .02), m, bev=.05, chip=0, cell=.25, g=.2)
+        for q in (-1, 1): k.block((0, -.015, q * (h + lip) / 2), (w + lip * 2, .11, lip), m, bev=.03, chip=0, rough=.004, cell=.2, g=.35); k.block((q * (w + lip) / 2, -.014, 0), (lip, .105, h), m, bev=.03, chip=0, rough=.004, cell=.2, g=.35)
+        e = .012; k.tube([(-w / 2 - e, -.06, -h / 2 - e), (w / 2 + e, -.06, -h / 2 - e), (w / 2 + e, -.06, h / 2 + e), (-w / 2 - e, -.06, h / 2 + e)], .015, 'Copper', 5, .6, closed=True)
+        k.rivets([(x, -.07, q * (h + lip) / 2) for q in (-1, 1) for x in np.linspace(-w / 2 - lip / 2, w / 2 + lip / 2, max(3, int(w / .2) + 1))], .016, 'Rust', n=6)
+def cord(k, pts, r=.016, m=None, n=14): k.tube(spline(pts, n), r, m or k.r.choice(WIRE), 5)
+def plug(k, at, m='Coal'): k.lathe([(.02, 0), (.022, .05), (.012, .07), (.001, .075)], at, m, 7, .7, rot=FR)
+def strip_(k, pts, w=.07, m='Paper', n=40, up=(0, 0, 1), holes=True):
+    """a loose band of paper with its punched holes; flat on the ground when up = z"""
+    p = spline(pts, n); t = unit(np.gradient(p, axis=0)); u = np.broadcast_to(np.asarray(up, float), p.shape); s = unit(np.cross(t, u)) * w / 2; N_ = unit(np.cross(s, t)); k.net(np.stack([p + s, p - s], 1), m, g=.6)
+    if holes: 
+        for i in range(1, n - 1):
+            for q in (-.7, -.35, .05, .4, .72):
+                if k.r.random() < .5: c = p[i] + s[i] * q + N_[i] * .002; a, b = t[i] * .008, unit(s[i]) * .006; k.add([c - a - b, c + a - b, c + a + b, c - a + b], [(0, 1, 2, 3)], 'Void', .5, 0, False)
+def keys(k, c, w, rows=4, n=11, pitch=.055, slope=14, m=('Bone', 'Coal')):
+    """round typewriter keys on their stalks, no letters"""
+    with k.at(c, (slope, 0, 0)):
+        for j in range(rows):
+            for i in range(n): x = (i - (n - 1) / 2 + .25 * (j % 2)) * w / n; y = j * pitch; z = .012 * j - (.012 if k.r.random() < .06 else 0); k.lathe([(.006, -.03), (.006, .012)], (x, y, z), 'Steel', 4, .4); k.lathe([(.017, .012), (.021, .015), (.021, .022), (.016, .024)], (x, y, z), 'Copper', 8, .5); k.lathe([(.016, .023), (.001, .0225)], (x, y, z), m[(i * 7 + j * 3) % 9 == 0], 8, .8)
+        k.box((0, -.05, .012), (w * .55, .035, .014), 'Coal', g=.8)
+def river(k, w, h, y, n=9, foot=True):
+    """growth that creeps in: vines from the top, moss and shells at the foot"""
+    R = k.r
+    for i in range(n): x = R.choice((-1, 1)) * w * .5 * R.random() ** .45; L = R.uniform(.4, 1.5); vine(k, [(x, .1, h + .02), (x, y - .06, h - .02), (x + R.uniform(-.08, .08), y - .08, h - L * .5), (x + R.uniform(-.12, .12), y - .07, h - L)], R.uniform(.01, .02), int(L * 13), size=(.06, .15))
+    if not foot: return
+    [k.ball((x, y + .02, .02), (R.uniform(.15, .4), R.uniform(.08, .16), R.uniform(.05, .11)), 'Moss', 11, R.random(), .2) for x in (-w * .42, w * .2, w * .45)]; barnacles(k, lambda r: (A(r.uniform(-w / 2, w / 2), y - .03, .06 + r.random() ** 2 * .4), (0, -1, 0)), 34, (.014, .04)); fern(k, (w * .46, y, 0), .38, 7)
+@piece('computer', 25000, .9)
+def sb_comp_tubes(k):
+    """a wall of glowing glass, 2 m"""
+    R = k.r; cabinet(k, hole=(.5, 2.42)); [k.box((0, -.02, .53 + i * .27), (1.84, .62, .025), 'SubDeck', g=.4) for i in range(7)]
+    for i in range(7):
+        for x in np.linspace(-.82, .82, 13):
+            for y in ((-.27, -.1) if i > 3 else (-.27,)): dead = R.random() < .1 or (i in (2, 3) and .3 < x < .62); gone = dead and R.random() < .3; gone or valve(k, (x, y, .543 + i * .27), R.uniform(.17, .205), R.uniform(.036, .046), not dead, (R.uniform(-4, 4), R.uniform(-5, 5) if not dead else R.uniform(-16, 16), 0), 7 if y < -.2 else 5)
+    [k.box((x, -.43, 1.46), (.035, .03, 1.9), 'Copper', g=.4) for x in (-.31, .31)]; [k.tube([(-.92, -.43, z), (.92, -.43, z)], .009, 'Iron', 4, .5) for z in np.arange(.66, 2.4, .27)]
+    gauge(k, (-.62, -.42, 2.56), .1); gauge(k, (.62, -.42, 2.56), .1, lit='GlassRed'); lamps(k, np.linspace(-.36, .36, 9), -.41, (2.53, 2.6)); [k.box((x, -.42, z), (.5, .02, .02), 'Void', (25, 0, 0)) for x in (-.5, .5) for z in np.arange(.22, .44, .05)]
+    [cord(k, [(x, .2, 2.75), (x + R.uniform(-.1, .1), .22, 2.98), (x * .5, .3, 3.12), (x * .3, .42, 3.1)], .025, 'Coal') for x in np.linspace(-.7, .7, 7)]; river(k, 2, 2.8, -.4, 8)
+REEL = .43
+def reel(k, c, r=REEL, full=.78, a0=.3):
+    with k.at(c, FR):
+        k.lathe([(r * .34, -.05), (r * full, -.05), (r * full, .035), (r * .34, .035)], m='Leather', n=40, g=.2)
+        for z in (-.065, .05):
+            k.ring((0, 0, z), r * .97, .013, 'Steel', 44, 6, .6); k.lathe([(r * .36, z - .008), (r * .36, z + .008), (.001, z + .008)], m='Steel', n=24, g=.5)
+            for i in range(3): a = np.linspace(a0 + i * T / 3 - .32, a0 + i * T / 3 + .32, 6); k.net(np.stack([np.stack([np.cos(a) * q, np.sin(a) * q, a * 0 + z + .006], 1) for q in np.linspace(r * .33, r * .97, 4)], 0), 'Steel', g=.45)
+        k.lathe([(.075, .05), (.075, .085), (.05, .1), (.02, .1), (.001, .12)], m='EnamelRed', n=18, g=.5); [k.box((cos(a) * .05, sin(a) * .05, .1), (.05, .014, .02), 'Copper', (0, 0, math.degrees(a))) for a in np.arange(3) * T / 3 + a0]
+@piece('computer', 25000, .9)
+def sb_comp_tape(k):
+    """tape drive: two reels, the tape runs over rollers into two glass wells"""
+    R = k.r; cabinet(k, hole=(.42, 1.28)); face(k, -.91, .91, 1.28, 2.42, -.4, 'SubWall'); reel(k, (-.46, -.47, 1.93)); reel(k, (.46, -.47, 1.93), full=.6, a0=.9)
+    k.box((0, -.3, .85), (1.8, .04, .82), 'Coal', g=.4); band = lambda pts: k.net(np.stack([spline(pts, 40) + (0, q, 0) for q in (-.035, .035)], 1), 'Leather', g=.7)
+    for s in (-1, 1):
+        [k.box((s * (.45 + q * .2), -.36, .85), (.03, .1, .82), 'Copper', g=.4) for q in (-1, 1)]; low = .62 if s < 0 else .82; x = s * .45; band([(s * (.46 + REEL * .7), -.45, 1.8), (s * .72, -.46, 1.45), (s * .62, -.41, 1.28), (s * .6, -.38, 1.0), (s * .6, -.38, low + .1), (x, -.38, low), (s * .3, -.38, low + .1), (s * .3, -.4, 1.0), (s * .28, -.45, 1.3), (s * .12, -.47, 1.42)])
+        [k.lathe([(.045, 0), (.045, .015), (.03, .02), (.03, .08), (.045, .085), (.04, .1), (.001, .1)], (s * a, -.4, z), 'Steel', 14, .6, rot=FR) for a, z in ((.7, 1.4), (.27, 1.36))]
+    k.block((0, -.46, 1.45), (.26, .14, .17), 'Copper', bev=.02, chip=0, g=.35); k.box((0, -.54, 1.45), (.05, .03, .12), 'Steel'); lamps(k, np.linspace(-.8, .8, 17), -.41, (2.5, 2.57, 2.64), ('GlassGold', 'GlassGold', 'GlowTeal', 'GlassRed', 'Coal'), .018); [k.tube([(x, -.41, .3), (x, -.5, .33)], .012, 'Steel', 5) for x in np.linspace(-.5, .5, 8)]
+    lamps(k, np.linspace(-.5, .5, 8), -.41, (.22,)); strip_(k, [(.3, -.42, .55), (.42, -.55, .3), (.55, -.62, .05), (.8, -.75, .01), (1.0, -.62, .03), (.9, -.5, .012)], .06, 'Leather', 24, (0, -.4, 1), False); river(k, 2, 2.8, -.4, 7)
+@piece('computer', 25000, .9)
+def sb_comp_patch(k):
+    """the plugboard: every cable is one thought"""
+    R = k.r; cabinet(k, hole=(.75, 2.4)); k.box((0, -.37, 1.57), (1.82, .06, 1.62), 'Coal', g=.6); X = np.linspace(-.8, .8, 20); Z_ = np.linspace(.88, 2.26, 12); y = -.4; J = [(x, z) for x in X for z in Z_]
+    [k.lathe([(.024, 0), (.024, .008), (.013, .012), (.011, .002)], (x, y, z), 'Copper', 7, R.random(), rot=FR) for x, z in J]; [k.box((x, y, 1.57), (.012, .012, 1.56), 'Copper') for x in (-.42, 0, .42)]
+    for i in range(46):
+        a = R.choice(J); b = R.choice([q for q in J if .12 < abs(q[0] - a[0]) < 1.1]); m = R.choice(WIRE); r = R.uniform(.010, .016); s = R.uniform(.12, .65); o = R.uniform(.07, .26); lo = min(a[1], b[1]) - s; e = y - .075; plug(k, (a[0], y, a[1]), m); plug(k, (b[0], y, b[1]), m); cord(k, [(a[0], e, a[1]), (a[0], e - o * .6, a[1] - .06), (a[0] * .7 + b[0] * .3, y - o, lo + s * .25), ((a[0] + b[0]) / 2, y - o, lo), (a[0] * .3 + b[0] * .7, y - o, lo + s * .25), (b[0], e - o * .6, b[1] - .06), (b[0], e, b[1])], r, m, 17)
+    for i in range(15): a = R.choice(J); m = R.choice(WIRE); x = a[0]; q = x + R.uniform(-.3, .3); plug(k, (x, y, a[1]), m); cord(k, [(x, y - .07, a[1]), (x, y - .16, a[1] - .1), (q, y - .24, .7), (q, y - .2, .1), (q + R.uniform(-.2, .2), y - R.uniform(.35, .6), .02), (q + R.uniform(-.5, .5), y - R.uniform(.35, .8), .02)], R.uniform(.012, .018), m, 18)
+    lamps(k, np.linspace(-.8, .8, 20), -.41, (2.51, 2.6), r=.017); [turnwheel(k, (x, -.41, .45), .1, (0, -1, 0), 'Copper', 3, .06) for x in (-.6, -.2, .2, .6)]; river(k, 2, 2.8, -.4, 5)
+@piece('computer', 25000, .9)
+def sb_comp_desk(k):
+    """the operator's desk; the screen glass is .9 x .7, leans back 12 degrees"""
+    R = k.r; k.block((0, 0, .75), (2.4, 1.0, .08), 'SubDeck', bev=.03, chip=0, cell=.2, g=.3); [(k.block((x, .02, .36), (.5, .88, .72), 'Hull', bev=.03, chip=0, cell=.25), [(face(k, x - .21, x + .21, z, z + .19, -.43, 'SubWall', rv=.4), k.tube([(x - .06, -.44, z + .1), (x - .06, -.47, z + .1), (x + .06, -.47, z + .1), (x + .06, -.44, z + .1)], .009, 'Copper', 5)) for z in (.08, .29, .5)]) for x in (-.92, .92)]
+    screen(k, (-.3, .06, 1.33), .9, .7, 12, d=.36); k.block((-.3, .28, .86), (.8, .4, .2), 'Rust', bev=.03, chip=0)
+    with k.at((-.3, -.3, .79)): k.block((0, .02, .03), (.86, .36, .07), 'Coal', bev=.02, chip=0, cell=.15, g=.8); keys(k, (0, -.09, .085), .76)
+    with k.at((.76, .2, .8), (-24, 0, 0)):     # the side board: levers, meters, lamps
+        k.block((0, .06, .22), (.74, .14, .5), 'Hull', bev=.03, chip=0, cell=.2, g=.3); [gauge(k, (x, -.015, .37), .085) for x in (-.24, 0, .24)]; lamps(k, np.linspace(-.3, .3, 9), -.012, (.17, .23), r=.016)
+        for i, x in enumerate(np.linspace(-.27, .27, 5)): k.box((x, -.015, .06), (.05, .02, .12), 'Copper'); e = A(x, -.17, .09 + .05 * (i % 3)); k.tube([(x, -.02, .06), e], .01, 'Steel', 5); k.ball(e, .023, ('EnamelRed', 'Coal')[i % 2], 8)
+    [valve(k, (x, .3, .79), .24, .05) for x in (.3, 1.13)]; [valve(k, (-1.08 + i * .11, .3 - .02 * i, .79), .2, .042, i != 1) for i in range(3)]
+    lamp = [(-1.05, .05, .8), (-1.1, .1, 1.3), (-1.0, -.05, 1.5), (-.95, -.2, 1.44)]; k.lathe([(.1, 0), (.09, .02), (.02, .03)], (-1.05, .05, .79), 'Copper', 16); k.tube(spline(lamp, 12), .012, 'Copper', 6); k.lathe([(.11, 0), (.08, .07), (.025, .11), (.001, .115)], (-.95, -.2, 1.36), 'Hull', 18, .3); k.ball((-.95, -.2, 1.385), .035, 'GlassGold', 8, .9)
+    [k.box((.55 + R.uniform(-.05, .05), -.27 + R.uniform(-.03, .03), .795 + .003 * i), (.21, .28, .002), 'Paper', (0, 0, R.uniform(-14, 14)), g=.6) for i in range(5)]; k.lathe([(.035, 0), (.04, .09), (.035, .09), (.031, .01), (.001, .01)], (1.02, -.33, .79), 'SubWall', 12); strip_(k, [(.2, -.2, .81), (.3, -.38, .83), (.36, -.52, .74), (.38, -.55, .4), (.45, -.62, .05), (.7, -.8, .012), (.95, -.7, .03)], .05, 'Paper', 40, (.1, -.6, 1))
+    [cord(k, [(x, .4, .95), (x + .05, .56, .8), (x, .55, .3), (x + .1, .6, .03)], .02, 'Coal') for x in (-.5, -.3, -.1, .6)]; vine(k, [(1.15, .4, .84), (1.21, 0, .82), (1.22, -.3, .78), (1.18, -.54, .55), (1.2, -.52, .2)], .014, 26, size=(.06, .14)); [k.ball((x, -.42, .02), (.25, .12, .06), 'Moss', 11, .4, .2) for x in (-1.0, 1.0)]
+    with k.at((-1.55, -.75, 0)): k.lathe([(.2, 0), (.18, .035), (.04, .06), (.035, .42), (.07, .45)], m='Rust', n=16, g=.4); k.lathe([(.001, .44), (.19, .45), (.21, .49), (.19, .53), (.001, .54)], m='Leather', n=18, g=.4)
+WALL = (((-.92, -.10, 2.10), 1.45, 1.05, 4, False), ((.62, -.08, 2.52), .90, .66, 0, False), ((.36, -.10, 1.52), .60, .60, 6, True), ((1.32, -.10, 1.50), .74, .56, 6, False))
+@piece('computer', 32000, 1.2)
+def sb_comp_wall(k):
+    """back wall with four eyes of glass"""
+    shell(k); R = k.r; [screen(k, c, w, h, t, o, .42) for c, w, h, t, o in WALL]
+    def duct(p, w=.11):
+        p = [A(*q) for q in p]
+        for a, b in zip(p[:-1], p[1:]): d = np.abs(b - a); k.box((a + b) / 2, d + w * np.where(d > 1e-6, 1, 1) * A(1, .8, 1), 'SubDeck', g=.35); [k.box(a + (b - a) * q, A(w, w * .8, w) * 1.25 * np.where(d > 1e-6, .25, 1), 'Copper', g=.4) for q in (.3, .7)]
+    y = .12; duct([(-.92, y, 1.45), (-.92, y, .72), (1.32, y, .72), (1.32, y, 1.1)]); duct([(.36, y, 1.1), (.36, y, .72)]); duct([(-.1, y, 2.5), (.1, y, 2.5)]); duct([(1.1, y, 2.55), (1.62, y, 2.55), (1.62, y, 1.9)]); duct([(-.92, y, 2.75), (-.92, y + .1, 3.3)]); duct([(.62, y, 2.95), (.62, y + .1, 3.3)])
+    k.box((1.62, -.0, 2.55), (.46, .26, .72), 'Hull', g=.4); [valve(k, (1.48 + .14 * i, -.17, 2.24 + .24 * j), .19, .042, (i, j) != (1, 1)) for i in range(3) for j in range(3)]; [k.box((1.62, -.16, 2.23 + .24 * j), (.44, .12, .018), 'Copper') for j in range(3)]
+    k.block((0, .02, .92), (3.7, .44, .1), 'Hull', bev=.03, chip=0, cell=.3, g=.3); lamps(k, np.linspace(-1.75, 1.75, 30), -.21, (.92,), r=.017); [k.tube([(x, -.12, .96), (x, -.17, 1.06)], .011, 'Steel', 5) for x in np.linspace(-1.7, -.2, 14)]; [gauge(k, (x, -.01, .5), .13) for x in (-1.6, -1.25)]; k.box((-1.42, .14, .5), (.8, .26, .42), 'Hull', g=.2)
+    run(k, 3.55, .1, 'Copper', .28); cables(k, 3.8, 7)
+    for i in range(16): a = R.uniform(-1.8, 1.8); b = np.clip(a + R.uniform(-.7, .7), -1.9, 1.9); cord(k, [(a, .1, 3.5), (a, .02, 3.3), ((a + b) / 2, .0, 3.15 - R.uniform(0, .15)), (b, .04, 3.3), (b, .12, 3.5)], R.uniform(.012, .024))
+    for i in range(9): x = R.uniform(-.1, 1.8); cord(k, [(x, .06, .7), (x + .05, -.1, .5), (x + R.uniform(-.2, .2), -.14, .15), (x + R.uniform(-.3, .3), -.3, .025)], R.uniform(.014, .026))
+    [vine(k, [(x, float(bow(4.6)) - .1, 4.6), (x, -.05, 3.9), (x + .05, -.22, 3.3), (x - .05, -.24, 3.3 - L)], .018, 22, size=(.07, .17)) for x, L in ((-1.93, 1.5), (-1.86, .6), (-.03, .3), (1.93, 1.0))]; barnacles(k, lambda r: (A(r.uniform(-1.9, 1.9), -.2, .1 + .2 * r.random()), (0, -1, 0)), 26, (.02, .045))
+HEART = (0, 0, 2.3)
+@piece('computer', 48000, 1.6)
+def sb_comp_core(k):
+    """the memory: woven planes round a heart of light, open to the front"""
+    R = k.r; k.lathe([(1.3, 0), (1.3, .1), (1.22, .14), (1.22, .3), (1.12, .34), (1.1, .52), (.98, .56), (.001, .56)], m='Hull', n=48, g=.3, b=.2); k.rivets([(cos(a) * 1.26, sin(a) * 1.26, .125) for a in np.arange(36) * T / 36], .026, 'Rust', (0, 0, 1), 6)
+    [k.rivets([(cos(a) * 1.22, sin(a) * 1.22, .22)], .02, 'Rust', (cos(a), sin(a), 0), 5) for a in np.arange(40) * T / 40]
+    for a in np.arange(26) * T / 26: valve(k, (cos(a) * 1.05, sin(a) * 1.05, .535), .22, .042, R.random() > .12, n=7)
+    side = [pi / 8 + i * pi / 4 for i in range(8)]; rc = .98
+    for a in side: k.tube([(cos(a) * rc, sin(a) * rc, .5), (cos(a) * rc, sin(a) * rc, 3.95)], .038, 'Copper', 8, .3); [k.ball((cos(a) * rc, sin(a) * rc, z), .062, 'Steel', 8, .4) for z in (.95, 2.3, 3.65)]
+    for z, r in ((.95, .035), (2.28, .03), (2.34, .03), (3.65, .035)):
+        a = np.linspace(-pi / 2 + .8, 1.5 * pi - .8, 40) if 2 < z < 3 else np.linspace(-pi, pi, 56); k.tube(np.stack([np.cos(a) * 1.02, np.sin(a) * 1.02, a * 0 + z], 1), r, 'Hull', 7, .4)
+    for i in range(8):     # the woven planes; the front side stays open
+        am = i * pi / 4; front = abs((am + pi / 2 + pi) % T - pi)
+        if front < .1: continue
+        for z in (1.62, 2.98):
+            if front < .9 and z > 2 and i == 7: continue
+            with k.at((cos(am) * .92, sin(am) * .92, z), turn=look((cos(am), sin(am), 0), (-sin(am), cos(am), 0))):
+                w, h = .29, .58; flip = 1; ax = A(1, 0, 0); k.tube([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], .024, 'Copper', 5, .35, closed=True); U, W_ = np.linspace(-w + .05, w - .05, 7), np.linspace(-h + .05, h - .05, 13); bad = i in (6, 7) and z < 2
+                [k.tube([(u, -h, 0), (u, h if not (bad and j > 3) else .1, 0)], .0045, 'Copper', 3, .6, caps=False) for j, u in enumerate(U)]; [k.tube([(-w, v, 0), (w if not (bad and v > .1) else -.05, v, 0)], .0045, 'EnamelRed', 3, .6, caps=False) for v in W_]
+                [k.box((u, v, 0), (.03, .03, .014), 'GlowTube' if R.random() < .3 else 'Coal', (0, 0, 45), g=R.uniform(.4, 1)) for ju, u in enumerate(U) for v in W_ if not (bad and v > .1 and ju > 3)]
+                if bad: [cord(k, [(u, .1, 0), (u + .03, .02, .1), (u + R.uniform(-.1, .1), -.25, .14)], .005, 'Copper', 8) for u in U[3:]]
+    c = A(*HEART); k.ball(c, .42, 'GlowTeal', 34, lambda P: np.clip(.5 + .55 * nz(P * 5.5, 5), .05, 1), 0, dent=lambda u: 1 + .07 * nz(u * 3.1, 4))
+    for t, r in (((20, 25, 0), .56), ((70, -20, 0), .61), ((-55, 35, 0), .66)): k.ring(c, r, .021, 'Copper', 44, 6, .5, eul(t)); q = eul(t); [k.ball(c + q @ A(cos(a) * r, sin(a) * r, 0), .04, 'GlowTube', 8, .8) for a in np.arange(4) * T / 4]
+    for s in (-1, 1): k.lathe([(.3, 0), (.26, .12), (.1, .3), (.07, .8), (.1, 1.0), (.06, 1.22), (.12, 1.3)] if s < 0 else [(.42, 0), (.38, .14), (.12, .3), (.07, .5), (.11, .75), (.06, .86), (.12, .92)], (0, 0, .56 if s < 0 else 3.78), 'Copper', 24, .4, rot=(0, 0, 0) if s < 0 else (180, 0, 0))
+    for a in np.arange(9) * T / 9: q = np.linspace(.35, 1.0, 9); k.tube(np.stack([np.cos(a + q * 2) * .3 * np.sin(q * pi) + np.cos(a) * .05, np.sin(a + q * 2) * .3 * np.sin(q * pi) + np.sin(a) * .05, 2.72 + (q - .35) * 1.55], 1), .011, 'GlowTube', 4, .5)
+    k.lathe([(1.08, 3.72), (1.12, 3.78), (1.12, 3.95), (1.0, 4.02), (.7, 4.08), (.62, 4.2), (.6, 4.32), (.4, 4.4), (.001, 4.4)], m='Hull', n=48, g=.35, b=.35); k.lathe([(.001, 3.73), (1.08, 3.73)], m='SubDeck', n=40, g=.1); k.rivets([(cos(a) * 1.06, sin(a) * 1.06, 4.0) for a in np.arange(28) * T / 28], .024, 'Rust', (0, 0, 1), 6)
+    for i, a in enumerate(np.linspace(-pi / 2 + .62, 1.5 * pi - .62, 13)):     # thick cables from the crown into the floor
+        r = R.uniform(.04, .07); d = R.uniform(-.12, .12); P = [(.55, 4.24), (.85, 4.27), (1.13, 4.1), (1.2, 3.6), (1.17, 2.6), (1.2, 1.4), (1.27, .5), (1.32, .04), (1.36, -.12)]; k.tube(spline([(cos(a + d * j / 8) * q, sin(a + d * j / 8) * q, z) for j, (q, z) in enumerate(P)], 26), r, 'Coal' if i % 3 else 'Leather', 8, .5); [k.ring((cos(a + d * j / 8) * q, sin(a + d * j / 8) * q, z), r * 1.15, .014, 'Copper', 12, 5) for j, (q, z) in enumerate(P) if j in (4, 5)]
+    [vine(k, [(cos(a) * .8, sin(a) * .8, 4.1), (cos(a) * 1.18, sin(a) * 1.18, 4.0), (cos(a) * 1.2, sin(a) * 1.2, 3.5), (cos(a + .1) * 1.12, sin(a + .1) * 1.12, 3.6 - L)], .018, int(16 * L) + 6, size=(.07, .17)) for a, L in ((-2.45, .9), (-.75, 1.5), (-.95, .5), (.3, 1.4), (3.0, 1.2), (-2.2, .4))]
+    [k.ball((cos(a) * 1.25, sin(a) * 1.25, .03), (.3, .2, .09), 'Moss', 11, .4, .2) for a in (-2.2, -.6, 1.0)]; [gauge(k, (x, -1.18 * math.sqrt(1 - (x / 1.22) ** 2) - .05, .235), .075) for x in (-.2, 0, .2)]
+@piece('computer', 16000, .6)
+def sb_comp_cipher(k):
+    """a small machine that turns words into other words"""
+    R = k.r; k.block((0, 0, .72), (.95, .7, .05), 'Wood', bev=.015, chip=1, grain=.005, g=.3); [k.tube([(x * .4, y * .28, .7), (x * .43, y * .31, 0)], .025, 'Rust', 7) for x in (-1, 1) for y in (-1, 1)]; [k.tube([(-.42, y * .3, .2), (.42, y * .3, .2)], .014, 'Rust', 5) for y in (-1, 1)]
+    with k.at((-.06, 0, .745)):
+        k.block((0, .02, .08), (.58, .5, .16), 'Wood', bev=.012, chip=0, grain=.004, g=.15); k.box((0, .02, .163), (.53, .45, .012), 'Coal', g=.6); [k.box((x * .285, y * .24 + .02, .08), (.03, .03, .17), 'Copper') for x in (-1, 1) for y in (-1, 1)]
+        keys(k, (0, -.17, .19), .46, 3, 9, .05, 6)
+        for j in range(3): [(k.lathe([(.018, 0), (.018, .006), (.014, .008)], ((i - 4 + .25 * (j % 2)) * .051, .01 + j * .042, .169), 'Copper', 8, .4), k.lathe([(.014, .006), (.001, .009)], ((i - 4 + .25 * (j % 2)) * .051, .01 + j * .042, .169), 'GlowTube' if (i * 5 + j * 7) % 13 in (0, 4) else 'Bone', 8, .8)) for i in range(9)]
+        for i, x in enumerate(np.linspace(-.15, .15, 5)):     # rotors
+            k.lathe([(.03, -.028), (.07, -.026), (.07, -.004), (.082, -.002), (.082, .016), (.07, .018), (.07, .026), (.03, .028)], (x, .185, .2), ('Steel', 'Copper')[i % 2], 26, .5, rot=ALONG); [k.box((x + .007, .185 + cos(a) * .083, .2 + sin(a) * .083), (.016, .01, .01), 'Coal', turn=eul((math.degrees(a), 0, 0))) for a in np.arange(13) * T / 13 + i * .3]
+        k.tube([(-.24, .185, .2), (.25, .185, .2)], .016, 'Steel', 8); [k.box((x, .185, .2), (.02, .06, .09), 'Copper') for x in (-.21, .21)]; k.lathe([(.035, 0), (.035, .03), (.001, .035)], (.25, .185, .2), 'EnamelRed', 12, rot=ALONG)
+        with k.at((0, .27, .165), (-22, 0, 0)): k.block((0, .015, .24), (.58, .03, .48), 'Wood', bev=.01, chip=0, grain=.003, g=.2); k.box((0, -.003, .24), (.46, .01, .34), 'Paper', g=.4); [k.box((-.02 + R.uniform(-.02, .02), -.009, .12 + .035 * i), (.36 * R.uniform(.6, 1), .003, .006), 'Coal') for i in range(8)]
+        k.ring((.35, -.02, .035), .04, .02, 'Paper', 18, 5, .6); strip_(k, [(.29, -.02, .1), (.36, -.05, .09), (.42, -.16, .03), (.44, -.32, .015), (.47, -.4, -.1), (.42, -.44, -.35), (.5, -.46, -.55), (.4, -.52, -.735), (.15, -.55, -.735)], .022, 'Paper', 44, (.3, -.5, 1))
+        [k.tube(spline([(-.2 + i * .035, -.24, .06), (-.2 + i * .03, -.3, .03), (.0 + i * .04, -.3, .02), (.02 + i * .04, -.24, .06)], 9), .006, WIRE[i + 2], 4) for i in range(5)]
+    vine(k, [(-.46, .3, .76), (-.45, .05, .77), (-.48, -.25, .74), (-.46, -.36, .5), (-.45, -.33, .2)], .01, 20, size=(.05, .1)); lampcage(k, (.38, .24, .74), (0, 0, 1), .45, 'GlassGold'); [k.ball((x, y, .02), (.16, .12, .05), 'Moss', 10, .4, .2) for x, y in ((-.44, -.3), (.42, .32))]
+def card(k, at, rot, g=None):
+    with k.at(at, rot): k.box((0, 0, 0), (.187, .083, .0022), 'Paper', g=k.r.uniform(.3, .9) if g is None else g); [k.box((-.08 + .016 * k.r.randrange(11), -.03 + .012 * k.r.randrange(6), 0), (.005, .009, .0032), 'Void') for _ in range(5)]
+@piece('computer', 25000, .9)
+def sb_comp_cards(k):
+    """the card reader, its boxes, and what fell out"""
+    R = k.r
+    with k.at((-.5, .35, 0)):
+        k.block((0, 0, .5), (1.2, .66, .86), 'Hull', bev=.04, chip=0, cell=.2, g=.25); face(k, -.54, .54, .14, .82, -.335, 'SubWall'); [k.box((x * .5, y * .25, .04), (.1, .1, .08), 'Rust') for x in (-1, 1) for y in (-1, 1)]; k.block((-.32, .02, 1.02), (.42, .5, .22), 'SubDeck', bev=.03, chip=0, g=.3); [k.box((-.32 + q * .115, -.02, 1.24), (.014, .3, .24), 'Copper') for q in (-1, 1)]
+        [k.box((-.32, -.1 + .0042 * i, 1.23), (.19 + .004 * (i % 3), .003, .085 * 2), 'Paper', (-12, 0, R.uniform(-1, 1)), g=.3 + .5 * (i % 4) / 3) for i in range(36)]; [k.lathe([(.05, -.15), (.05, .15)], (.0 + .17 * i, .0, .97), 'Steel', 16, .5, rot=FR) for i in range(3)]
+        for i in range(4): x = -.02 + .15 * i; k.box((x, -.12, 1.03), (.012, .34, .2), 'Copper', (0, 14, 0)); [k.box((x + .05 + .004 * j, -.12, 1.02), (.003, .187, .083 * 1.6), 'Paper', (0, 14, 0), g=R.random()) for j in range(R.randrange(2, 9))]
+        [gauge(k, (x, -.35, .66), .085) for x in (-.4, -.18)]; lamps(k, np.linspace(.02, .46, 7), -.345, (.62, .7), r=.017); turnwheel(k, (.3, -.34, .36), .15, (0, -1, 0), 'EnamelRed', 5, .08); [k.box((-.3, -.345, z), (.4, .02, .018), 'Void') for z in (.24, .3, .36, .42)]; [valve(k, (.2 + .11 * i, .22, .93), .2, .042, i != 2) for i in range(4)]
+    for i, (x, y, r, s) in enumerate(((.55, .35, 12, 1), (.6, .33, -6, 1), (1.02, .1, 38, 1))):
+        z = .17 * (i == 1)
+        with k.at((x, y, z), (0, 0, r)): [k.box((0, q * .125, .08), (.44, .012, .16), 'Wood', g=.3) for q in (-1, 1)]; [k.box((q * .215, 0, .08), (.012, .25, .16), 'Wood', g=.4) for q in (-1, 1)]; k.box((0, 0, .008), (.43, .24, .014), 'Wood'); k.box((0, -.133, .09), (.07, .006, .035), 'Copper'); [k.box((-.19 + .0062 * j, 0, .085 + .012 * R.random()), (.0035, .2, .14), 'Paper', (0, R.uniform(4, 12), 0), g=R.random()) for j in range(58) if i != 2 or j < 30]
+    for i in range(92): a = R.gauss(0, 1); card(k, (np.clip(.62 + a * .42, -1.0, 1.4), np.clip(-.42 + R.gauss(0, .22), -1.0, .02), .006 + .0035 * (i % 8)), (R.uniform(-3, 3), R.uniform(-3, 3), R.uniform(0, 360)))
+    strip_(k, [(-.85, -.02, .55), (-.86, -.15, .5), (-.9, -.25, .1), (-1.0, -.45, .012), (-1.25, -.7, .014), (-1.05, -1.0, .012), (-.6, -.85, .03), (-.55, -.55, .1), (-.75, -.6, .13), (-.7, -.85, .06), (-.3, -1.05, .012), (.15, -.85, .016), (.5, -1.1, .03), (.95, -.95, .012), (1.35, -1.15, .02)], .07, 'Paper', 110, (0, -.12, 1))
+    k.ring((-1.12, -.2, .035), .11, .034, 'Paper', 26, 6, .5); k.lathe([(.05, 0), (.05, .07), (.03, .07)], (-1.12, -.2, 0), 'Copper', 12); vine(k, [(-1.05, .4, .9), (-1.13, .1, .85), (-1.12, .0, .5), (-1.15, -.02, .1)], .013, 18, size=(.06, .13)); [k.ball((x, y, .01), (.24, .14, .05), 'Moss', 11, .4, .2) for x, y in ((-1.0, .02), (.1, .0), (1.2, .4))]
+@piece('computer', 14000, .5)
+def sb_comp_cables(k):
+    """cables across the floor, 4 m along X, never higher than .1"""
+    R = k.r; x = np.linspace(-2, 2, 34)
+    for i in range(15):
+        o = R.uniform(0, 99); r = (.034, .024, .018, .028, .014)[i % 5]; y = -.3 + .6 * i / 14 + .20 * np.sin(x * 1.1 + 1.0) * (1 - (x / 2) ** 4) + (.11 * nz(np.stack([x * 1.3 + o, x * 0, x * 0], 1), 3)) * (1 - (x / 2) ** 4); z = r + .032 * np.clip(nz(np.stack([x * 1.9 + o, x * 0 + 5, x * 0], 1), 4), 0, 1); k.tube(np.stack([x, y, z], 1), r, WIRE[(i * 3) % 8] if i % 5 > 1 else 'Coal', 6, .3 + .5 * R.random())
+    for a in (-1.35, .1, 1.45): c = .20 * sin(a * 1.1 + 1) * (1 - (a / 2) ** 4); k.box((a, c, .078), (.09, .84, .012), 'Rust', (0, 0, R.uniform(-6, 6)), g=.4); [k.box((a, c + q * .43, .04), (.1, .03, .08), 'Rust', g=.4) for q in (-1, 1)]; k.rivets([(a, c + q * .38, .084) for q in (-1, 1)], .016, 'Steel', (0, 0, 1), 6)
+    for i in range(7): a = R.uniform(-1.5, 1.5); s = R.choice((-1, 1)); m = R.choice(WIRE[2:]); e = A(a + R.uniform(-.3, .3), s * R.uniform(.5, .75), .012); cord(k, [(a - .4, 0, .03), (a, s * .35, .02), e], .011, m, 12); [k.tube([e, e + (R.uniform(-.05, .05), s * .05, .012 + .01 * j)], .003, 'Copper', 3) for j in range(3)]
+    [k.ball((a, b, 0), (.28, .15, .04), 'Moss', 12, .4, .2) for a, b in ((-1.7, .3), (.6, -.38), (1.2, .5))]; [k.add(np.array([(0, 0, .0), (.03, .04, .012), (0, .10, .004), (-.03, .04, .012)]) @ eul((0, 0, R.uniform(0, 360))).T + A(R.uniform(-1.8, 1.8), R.choice((-1, 1)) * R.uniform(.3, .6), .012), [(0, 1, 2, 3)], 'Ivy', None, 0, False) for _ in range(46)]
+
+if __name__ == '__main__': F.main(MAKE, GROUPS, os.path.join(GAME, 'Assets', 'Game', 'Models', 'Submarine'), os.path.join(GAME, 'Temp', 'submarine'), dict(outside=(90, 2), inside=(60, 2), growth=(20, 1), below=(60, 2), computer=(24, 1)))

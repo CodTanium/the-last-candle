@@ -12,9 +12,9 @@ namespace TypeO
     public sealed class Curio : MonoBehaviour
     {
         public string Kind = "bell", Key = "", Title = ""; [TextArea] public string Text = ""; public Transform Part; public GameObject Shows; public float Reach = 2.2f; public static readonly List<Curio> All = new List<Curio>(); void OnEnable() => All.Add(this); void OnDisable() => All.Remove(this); public static int Used;
-        float _swing, _next; Quaternion _rest; bool Lit => LootChest.Taken.Contains("candle_" + Key);
+        float _swing, _next; int _step; Quaternion _rest; bool Lit => LootChest.Taken.Contains("candle_" + Key);
         public bool Near { get { var pc = PlayerController.Instance; return pc != null && !(Kind == "candle" && Lit) && (pc.transform.position - transform.position).WithY(0).sqrMagnitude < Reach * Reach && Mathf.Abs(pc.transform.position.y - transform.position.y) < 2.5f; } }
-        public string Prompt => Kind switch { "bell" => "ring the bell", "drink" => "drink", "wish" => "throw 20 ashes and wish", "scope" => "look through the glass", "dummy" => "hit the dummy", "pet" => "pet " + Title, "eat" => "eat something warm", "fortune" => "hear your fortune (50 ashes)", "door" => Title, "lute" => "play a chord", "candle" => "light the candle", "board" => "read: " + Title, _ => Title };
+        public string Prompt => Kind switch { "bell" => "ring the bell", "drink" => "drink", "wish" => "throw 20 ashes and wish", "scope" => "look through the glass", "dummy" => "hit the dummy", "pet" => "pet " + Title, "eat" => "eat something warm", "fortune" => "hear your fortune (50 ashes)", "door" => Title, "lute" => "play a chord", "candle" => "light the candle", "board" => "read: " + Title, "terminal" => "type a command", _ => Title };
         void Start() { if (Part != null) _rest = Part.localRotation; if (Shows != null) Shows.SetActive(Kind != "candle" || Lit); }
         void Update()
         {
@@ -41,6 +41,12 @@ namespace TypeO
                 case "pet": Juice.Rise(at + Vector3.up * 0.8f, new Color(1f, 0.45f, 0.6f), 9, 0.5f, 1.4f); Sfx.Play(Title.Contains("camel") ? "camel" : "ui", at, 0.5f); FloatingText.Say(at + Vector3.up * 2.4f, "\u2665", new Color(1f, 0.4f, 0.55f), 26); break;
                 case "eat": pc.Actor.Health.Heal(pc.Actor.Health.Max * 0.4f); Give(pc, 3, 180f); Sfx.Play("potion", at, 0.6f, 1.2f); _next = Time.time + 8f; break;
                 case "door": Sfx.Play("train_steam", at, 0.5f, 0.7f); Outland.From = Key; Session.Travel(Text); break;
+                case "terminal":   // every press is the next command; the last answer is a gift, once
+                    {
+                        var steps = Text.Split('|'); int k = Mathf.Min(_step++, steps.Length - 1); var two = steps[k].Split('~'); Sfx.Play("ui", at, 0.6f, 0.7f + 0.06f * k); Remnant.Tell(two[0], two.Length > 1 ? two[1] : "", at); Fx.Ring(pc.transform.position, 1.6f, new Color(0.3f, 1f, 0.6f, 0.4f));
+                        if (k == steps.Length - 1 && LootChest.Taken.Add("terminal_" + Key)) { if (Shows != null) Shows.SetActive(true); Juice.Quest(true); pc.Progress.AddXp(300); var gift = ItemDb.Get(Title); if (gift != null) LootDrop.Drop(new ItemStack(gift, 1), at + (pc.transform.position - at).WithY(0).normalized * 1.6f, at + Vector3.up); QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "terminal"); }
+                    }
+                    break;
                 case "lute": Sfx.Play("lute", at, 0.8f); Juice.Rise(at + Vector3.up, gold, 8, 0.4f, 1.2f); break;
                 case "candle": LootChest.Taken.Add("candle_" + Key); if (Shows != null) Shows.SetActive(true); Sfx.Play("key", at, 0.7f, 1.5f); Juice.Rise(at + Vector3.up * 0.8f, gold, 16, 0.4f, 1.6f); { int all = All.Count(c => c.Kind == "candle"), lit = All.Count(c => c.Kind == "candle" && c.Lit); if (lit < all) Hud.Toast($"The candle catches. {lit} of {all} are lit."); else { Hud.Toast("Every candle in the city burns. +400 ashes, +300 experience"); pc.Bag.Ashes += 400; pc.Progress.AddXp(300); if (ItemDb.Get("lg_eventide") != null) LootDrop.Drop(new ItemStack(ItemDb.Get("lg_eventide"), 1), at + (pc.transform.position - at).normalized, at + Vector3.up); Juice.Quest(true); QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "all_candles"); } } break;
             }
