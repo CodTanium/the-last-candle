@@ -6,11 +6,12 @@
 
 An open source 3D action RPG, seen from above, made with Unity 6.
 
-[**⬇ Download for Windows**](https://github.com/CodTanium/the-last-candle/releases/latest) · [How to play](release/HOW-TO-PLAY.txt) · [Help to build it](CONTRIBUTING.md)
+[**⬇ Download the newest test version (0.2.0-pre-alpha.1)**](https://github.com/CodTanium/the-last-candle/releases/tag/v0.2.0-pre-alpha.1) · [Older: 0.1.0](https://github.com/CodTanium/the-last-candle/releases/latest) · [What is new](CHANGELOG.md) · [How to play](release/HOW-TO-PLAY.txt) · [Help to build it](CONTRIBUTING.md)
 
 ![licence](https://img.shields.io/badge/licence-MIT-22d3ee?style=for-the-badge)
 ![engine](https://img.shields.io/badge/Unity-6000.3.29f1-0b1020?style=for-the-badge&logo=unity)
-![status](https://img.shields.io/badge/status-demo-f59e0b?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.2.0--pre--alpha.1-a855f7?style=for-the-badge)
+![status](https://img.shields.io/badge/status-pre--alpha-f59e0b?style=for-the-badge)
 
 <img src="docs/images/village.jpg" width="100%" alt="The village of Candlepeak by night, around the great candle">
 
@@ -837,7 +838,7 @@ _The numbers live in [`docs/library/codes.json`](docs/library/codes.json) and ne
 <!-- /library -->
 
 ## Play
-Download the zip from [Releases](https://github.com/CodTanium/the-last-candle/releases/latest), unzip the whole folder and start `TheLastCandle.exe`. You need Windows 10 or 11 (64-bit) and a graphics card made for games.
+Download the zip of [version 0.2.0-pre-alpha.1](https://github.com/CodTanium/the-last-candle/releases/tag/v0.2.0-pre-alpha.1), unzip the whole folder and start `TheLastCandle.exe`. You need Windows 10 or 11 (64-bit) and a graphics card made for games.
 
 The game is not signed, so Windows may warn you. Click **More info**, then **Run anyway**.
 

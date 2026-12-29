@@ -1,20 +1,32 @@
 # What is next
 
-**Works now:** the village, the fortress Cinderhold with its dragon, five worlds, more than 100 monsters, 20 bosses, quests, Hard Run, and seeing each other on one network.
+**Works now:** the village with castle, night train and caravan, the fortress Cinderhold with its dragon, the jungle The Drowned Green with the submarine The Iron Wreck, five worlds, more than 100 monsters, 20 bosses, quests, craft and salvage, Hard Run, and seeing each other on one network.
 
-## Where we stopped (2026-12-28)
-- In `pre-alpha`, not released: better models for the whole game, bigger halls, richer boss fights, hands that hold, craft and salvage, animals, and the numbered library in the README.
-- Tests at the stop: see the last commit message.
+## Where we stopped (2026-12-29)
+- Version **0.2.0-pre-alpha.1** is the newest one: a test version from the branch `pre-alpha`, with a Windows zip.
+- Checked: the .exe opens every map in its self-test without errors, all places run at about 107 to 120 pictures a second in the editor (castle garden 85), the website has no broken links.
+- **Not checked since the packs became three times bigger:** `WalkTest`, `SmithTest`, `BossTest`, `HouseTest`, `CastleTest`, `LifeTest`, `quests`, `bot`, and the full `RoomTest`. The difficulty is not balanced yet.
+
+## Now: the order of 2026-12-29
+1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Started: only research so far.**
+2. Lighter effects for normal blows and spells in big packs.
+3. Backpack: the whole hero in view, clearer icons, what each item gives.
+4. Legendary sets from long questlines.
+5. More spells, and combinations of blows and spells.
+6. An auction house, and a trader of rare things at the train.
+7. Renting floors of houses and decorating them.
+8. The arena: a traveller in the station takes you to waves of harder packs and bosses.
+9. Statues and story finds on all maps, and a fifth portal by the candle.
 
 ## Before that (2026-12-26)
-- Release 0.1.0 is online, with a Windows zip that was tested from an empty folder. Work goes on in the branch `pre-alpha`.
+- Release 0.1.0 went online, with a Windows zip that was tested from an empty folder.
 - Tests at the stop: `check`, `friends`, `ui`, `bot`, `trip`, `pad`, `quests`, `houses` and `exe` had no errors.
 - Not tested yet: a fresh clone from GitHub on another PC. If monsters look backwards there, run `ng.sh run Scripts Scripts.Go`, then `ng.sh compile`: Unity can lose scripts at the first start.
 - The secret scan on `main` is red because of a false alarm (a lamp called `_key`). It is fixed in `pre-alpha`.
 
-## Next steps
+## Later
 1. Play together for real: share monsters and loot over the network.
-2. Give the portals of Noon, Tides and the Moon places of their own; today they lead to floors 5, 2 and 4.
+2. Give the portals of Noon and the Moon places of their own; today they lead to floors 5 and 4.
 3. Boss element: the game uses the element of the world, the wiki shows the one from the boss table. Make them the same.
 4. The "E: talk" and "open the stash" lines overlap at Rook.
 5. More music: exploring outdoors has no track of its own.

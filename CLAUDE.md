@@ -39,6 +39,10 @@
 | Fog and layered weather | `Runtime/Atmosphere.cs` (one profile per place in `Here()`), `Resources/Shaders/Atmosphere.shader`; test `FogTest` |
 | Outside of the houses | `tools/blender/facade.py` makes the pieces, `Editor/FacadeBuilder.cs` places them; look with `ng.sh run Street Street.Go`, lamps with `Lamps.Go` |
 | Dragon and cave | head `tools/blender/dragon.py`, body `dragon_body.py`, hall `dragon_cave` in `fortress.py`; `Editor/FortressBuilder.cs`, `Runtime/GreatDragon.cs` (`ng.sh fortress`) |
+| Castle, station and train, bazaar | `Editor/CastleBuilder.cs`, `StationBuilder.cs`; `Runtime/Train.cs`, `Caravan.cs`; tests `CastleTest`, `StationTest` |
+| Jungle and submarine | `Editor/JungleBuilder.cs`, `WreckBuilder.cs`, `Runtime/Outland.cs`; make again with `ng.sh jungle` / `wreck` |
+| Small things on the ground, speed | `Editor/LitterBuilder.cs`, `Runtime/Litter.cs`; `AgentScripts/Cost.cs` measures what costs time, `MeshLod.Go` after new models. Depth priming is on: an own opaque shader needs the passes `DepthOnly` and `DepthNormals`, or its things vanish |
+| Version | `VERSION`, `bundleVersion` in the player settings, `CHANGELOG.md`; steps in `docs/TOOLS-AND-PLUGINS.md`, part 6 |
 | How the hero runs | `AgentScripts/HeroRun.cs` bakes `Animation/HeroRun.anim`; only the hero uses `Generated/Anim/Hero.controller`. Look with `GaitShot`, `RunFilm` |
 | Weapon reach | `CharacterVisual.WeaponLength` is the one source for picture and range; test `ReachTest` |
 | README pictures | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |

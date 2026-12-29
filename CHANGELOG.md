@@ -1,6 +1,11 @@
 # Changelog
 
 ## Not released yet
+- Nothing yet. Next: movement built from real gait numbers.
+
+## 0.2.0-pre-alpha.1 (2026-12-29): the jungle, the submarine, the castle and the train
+A test version from the branch `pre-alpha`. It holds everything since 0.1.0, also what was in the downloads "update 1" and "update 2".
+
 - **The Drowned Green:** a jungle hunting ground behind the green portal: fern road, a great fig tree, a drowned idol, a rotten camp, a waterfall, and a wide river you can cross. 45 new models. Day and night change who hunts you; macaws, moths, bats, fish and a herd of tapirs and capybaras live there by the clock. Glowing flowers open at night. The Green Regent rules it.
 - **The Iron Wreck:** a rusted submarine lies in the river. Go in through the wound in its side: eight rooms on the upper deck, a stair at the stern, three flooded holds below, and a cave under the broken keel where the Captain Below waits. 56 new models, logs to read, eight chests.
 - **The Thinking Room:** the last room of the upper deck holds the ship's computers: tube cabinets, tape, a cipher machine, a memory core, and screens where the code really runs. Type six commands at the terminal, and the program prints something it has looked for since 1943.
