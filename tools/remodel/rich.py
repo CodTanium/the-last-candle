@@ -348,6 +348,9 @@ def refine(o, k):
     if o.get('high'):
         if sheet: bpy.data.objects.remove(sheet)
         return None
+    if o.get('lo'):       # a blade brings its own light version (weapons.py)
+        if sheet: bpy.data.objects.remove(sheet)
+        return bpy.data.objects[o['lo']]
     lo = sheet or o.copy()
     if not sheet: lo.data = o.data.copy(); C.collection.objects.link(lo)
     now = sum(len(p.vertices) - 2 for p in lo.data.polygons); area = sum(p.area for p in lo.data.polygons); want = max(30, min(tris0 * (1.15 if tris0 < 1500 else .75), 3200), min(area * 700, 1800)) if not o.get('raw') else now; want = want * .5 if sheet else want

@@ -28,7 +28,7 @@ Shader "NewGame/Veil"
                 }
                 else if (_Style < 1.5)
                 {
-                    float2 w = q * 1.6 + par * 2 + float2(sin(q.y * 3 + t), cos(q.x * 3.4 + t * .8)) * .13; float ca = pow(1 - abs(nf(w * 1.7 + t * .16) - nf(w * 1.7 - t * .13 + 9)) * 2.6, 7); float shaft = pow(saturate(nf(float2(q.x * 2.3 - q.y * .5 + par.x * 3, t * .12))), 2); c = lerp(_A.rgb * .5, _A.rgb * 2.2, saturate(q.y / 3.4)) + _B.rgb * (saturate(ca) * .5 + shaft * saturate(q.y / 3) * 1.1); c += _B.rgb * Sparks(q + par, 4.5, .35, .12, 3) * .7; c += _B.rgb * rim * .5;
+                    float2 w = q * 1.6 + par * 2 + float2(sin(q.y * 3 + t), cos(q.x * 3.4 + t * .8)) * .13; float ca = pow(saturate(1 - abs(nf(w * 1.7 + t * .16) - nf(w * 1.7 - t * .13 + 9)) * 2.6), 7); float shaft = pow(saturate(nf(float2(q.x * 2.3 - q.y * .5 + par.x * 3, t * .12))), 2); c = lerp(_A.rgb * .5, _A.rgb * 2.2, saturate(q.y / 3.4)) + _B.rgb * (saturate(ca) * .5 + shaft * saturate(q.y / 3) * 1.1); c += _B.rgb * Sparks(q + par, 4.5, .35, .12, 3) * .7; c += _B.rgb * rim * .5;
                 }
                 else if (_Style < 2.5)
                 {

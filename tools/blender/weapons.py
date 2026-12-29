@@ -30,20 +30,36 @@ hide_ = lambda c=(.095, .042, .022): leather(c)
 gem_ = lambda n, c: mat(n + ' glass', c, tuple(x * .35 for x in c), 6, .08)
 
 # ------------------------------------------------------------------ shapes
+def both_of(o):
+    """the vertices of a part and of its light twin"""
+    L = list(o.data.vertices); return L + (list(bpy.data.objects[o['lo']].data.vertices) if o.get('lo') else [])
+def _grid(k, P, T, u0, u1, nu, nv, m, smooth):
+    W = nv + 1; I = lambda s, i, j: s * (nu + 1) * W + i * W + j; vs = []
+    for s in (-1, 1):
+        for i in range(nu + 1):
+            for j in range(W): u = u0 + (u1 - u0) * i / nu; v = j / nv; x, z = P(u, v); vs.append(V((x, s * max(.0005, T(u, v)), z)))
+    fs = []
+    for i in range(nu):
+        for j in range(nv): fs += [(I(0, i, j), I(0, i + 1, j), I(0, i + 1, j + 1), I(0, i, j + 1)), (I(1, i, j + 1), I(1, i + 1, j + 1), I(1, i + 1, j), I(1, i, j))]
+    rim = [(i, 0) for i in range(nu + 1)] + [(nu, j) for j in range(1, W)] + [(i, nv) for i in range(nu - 1, -1, -1)] + [(0, j) for j in range(nv - 1, 0, -1)]
+    fs += [(I(0, *b), I(0, *a), I(1, *a), I(1, *b)) for a, b in zip(rim, rim[1:] + rim[:1])]; return k.mesh('blade', vs, fs, m, X, smooth)
 def slab(k, P, T, cuts, nv=44, smooth=False):
-    """a forged plate: P(u,v) -> (x, z), T(u,v) = half its thickness; cuts = [(u0, u1, steps, material)] so an edge can be brighter than the body"""
+    """a forged plate: P(u,v) -> (x, z), T(u,v) = half its thickness; cuts = [(u0, u1, steps, material)] so an edge can be brighter than the body.
+    The game gets its own light twin of the same shape: the triangle saver tears thin blades apart."""
     out = []
     for u0, u1, nu, m in cuts:
-        W = nv + 1; I = lambda s, i, j: s * (nu + 1) * W + i * W + j; vs = []
-        for s in (-1, 1):
-            for i in range(nu + 1):
-                for j in range(W): u = u0 + (u1 - u0) * i / nu; v = j / nv; x, z = P(u, v); vs.append(V((x, s * max(.0005, T(u, v)), z)))
-        fs = []
-        for i in range(nu):
-            for j in range(nv): fs += [(I(0, i, j), I(0, i + 1, j), I(0, i + 1, j + 1), I(0, i, j + 1)), (I(1, i, j + 1), I(1, i + 1, j + 1), I(1, i + 1, j), I(1, i, j))]
-        rim = [(i, 0) for i in range(nu + 1)] + [(nu, j) for j in range(1, W)] + [(i, nv) for i in range(nu - 1, -1, -1)] + [(0, j) for j in range(nv - 1, 0, -1)]
-        fs += [(I(0, *b), I(0, *a), I(1, *a), I(1, *b)) for a, b in zip(rim, rim[1:] + rim[:1])]; o = k.mesh('blade', vs, fs, m, X, smooth); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); out.append(o)
+        lo = _grid(k, P, T, u0, u1, max(1, round(nu * .55)), max(4, round(nv * .62)), m, True); k.parts.remove(lo); o = _grid(k, P, T, u0, u1, nu, nv, m, smooth); o['lo'] = lo.name; out.append(o)
     return out
+def right_way(f):
+    """after a recipe: all faces look outwards (a turned part that goes up is inside out)"""
+    def g(k):
+        x = f(k)
+        for o in list(k.parts):
+            for q in [o] + ([bpy.data.objects[o['lo']]] if o.get('lo') else []):
+                me = q.data; c = sum((v.co for v in me.vertices), V()) / max(1, len(me.vertices))
+                if sum((p.center - c).dot(p.normal) * p.area for p in me.polygons) < 0: me.flip_normals()
+        return x
+    g.__name__ = f.__name__; return g
 def fine(k, pts, r, m, n=6): k.high = True; o = Plain.tube(k, [V(p) for p in pts], r, m, X, n); k.high = False; o['wear'] = .45; return o
 def on(k, P, T, line, r, m, lift=.0006, sides=(-1, 1)):
     """a line drawn on both faces of a plate; line = [(u, v)]"""
@@ -83,7 +99,7 @@ def pommel(k, z, r, m, core=None):
 def wider(k, n0, f, z=-9, fy=None):
     """the head of a long weapon must be read from far away: everything made since n0 gets wider"""
     for o in k.parts[n0:]:
-        for v in o.data.vertices:
+        for v in both_of(o):
             if v.co.z > z: v.co.x *= f; v.co.y *= fy or f
 S_ = lambda a, b, x: (lambda q: q * q * (3 - 2 * q))(max(0, min(1, (x - a) / (b - a))))
 bump_ = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
@@ -100,7 +116,7 @@ def weapon_greatsword(k):      # rare: folded steel, two lugs, gold and writing
     for s in (1, -1): bar(k, [(s * .010, 0, .292), (s * .075, 0, .286), (s * .140, 0, .300), (s * .190, 0, .335), (s * .200, 0, .385)], [.019, .016, .0135, .011, .002], st, .8); k.spike((s * .150, 0, .300), (s * .215, 0, .270), .0095, st, X, n=8); k.ring((s * .045, 0, .315), .020, .0045, g, X, 'Y', 20); [rivet(k, (s * x, y * .014, .290 + .10 * max(0, x - .08)), g, .006) for x in (.06, .10, .14) for y in (1, -1)]
     k.box((0, 0, .298), (.078, .048, .060), g, X, bevel=.012); [k.ball((0, s * .023, .298), (.018, .010, .022), ru, X, seg=16) for s in (1, -1)]
 def weapon_flame(k):      # rare: a black wave blade with a hot seam
-    st, ed, g, le, hot = black(), honed(), bronze(), hide_((.13, .022, .018)), glow((1, .30, .03), 7, 'Glow ember'); z0 = .222; wv = lambda t: .0115 * sin(t * 25) * (1 - .5 * t); P, T = blade(k, z0, .950, lambda t: .047 - .012 * t + .016 * bump_(t, .05, .05), .0105, st, ed, left=lambda t: -wv(t), right=wv, mid=lambda t: .006 * sin(t * 12.5), tip=.20, fuller=.62, nv=90)
+    st, ed, g, le, hot = black(), honed(), bronze(), hide_((.13, .022, .018)), glow((1, .30, .03), 7, 'Glow ember'); z0 = .222; wv = lambda t: .0115 * sin(t * 25) * (1 - .5 * t); P, T = blade(k, z0, .950, lambda t: .047 - .012 * t + .016 * bump_(t, .05, .05), .0105, st, ed, left=lambda t: -wv(t), right=wv, mid=lambda t: .006 * sin(t * 12.5), tip=.20, fuller=.62, nv=54)
     crack = lambda t: .5 + .055 * sin(t * 41) * (1 - t) + .035 * sin(t * 97); slab(k, lambda u, v: (P(crack(v * .72 + .06) + (u - .5) * (.10 * (1 - v) + .012), v * .72 + .06)), lambda u, v: T(.5, v * .72 + .06) + .0022, [(0, 1, 2, hot)], 60)
     pommel(k, .002, .027, g, gem_('coal', (.05, .02, .02))); grip(k, .030, .186, .0148, le, g); [ferrule(k, z, .0150, g) for z in (.030, .188)]
     for s in (1, -1): [k.spike((s * .018, 0, .205), (s * x, 0, z), r, m_, X, bend=(0, 0, b), n=9) for x, z, r, b, m_ in ((.150, .275, .0155, -.030, st), (.095, .165, .0120, .014, st), (.075, .290, .0090, -.012, g))]
@@ -124,17 +140,17 @@ def moon(k, side, z, x0, reach, root, horn, th, body, edge, up_=1.0, down=1.0, h
     def T(u, v): return th * (.95 - .35 * S_(.12, .45, u) if u < .78 else .60 * (1 - (u - .78) / .22) + .02) * (1 - .25 * abs(v * 2 - 1) ** 3)
     slab(k, P, T, [(0, .78, 12, body), (.78, 1, 3, edge)], nv); return P, T
 def weapon_axe(k):
-    w, le, st, ed, ir, g = objects.wood((.15, .085, .045)), hide_(), damask(), honed(), iron(), bronze(); stick(k, .95, .0165, w); grip(k, .045, .290, .0168, le, g); [ferrule(k, z, .0170, ir) for z in (.045, .292, .56)]; k.lathe([(.004, -.006), (.024, -.004), (.028, .012), (.022, .030), (.015, .034)], (0, 0, 0), ir, X, 18)
+    w, le, st, ed, ir, g = objects.wood((.15, .085, .045)), hide_(), damask(), honed(), iron(), bronze(); stick(k, .95, .0165, w); grip(k, .045, .345, .0168, le, g); [ferrule(k, z, .0170, ir) for z in (.045, .347, .56)]; k.lathe([(.004, -.006), (.024, -.004), (.028, .012), (.022, .030), (.015, .034)], (0, 0, 0), ir, X, 18)
     P, T = moon(k, 1, .770, .016, .330, .060, .215, .0235, st, ed, .95, 1.15, .02); [on(k, P, T, [(u, .16 + .68 * i / 24) for i in range(25)], r, g) for u, r in ((.70, .0022), (.655, .0012))]; runes(k, lambda u, v: P(v, u), lambda u, v: T(v, u), .5, .22, .60, 4, g, .0016, .30)
     Q, T3 = moon(k, -1, .775, .016, .205, .050, .115, .0220, st, ed, 1.0, 1.35, .03, 28); on(k, Q, T3, [(.70, .16 + .68 * i / 18) for i in range(19)], .0018, g); k.lathe([(.022, .650), (.034, .668), (.030, .690), (.038, .720), (.038, .826), (.030, .850), (.034, .872), (.022, .888)], (0, 0, 0), ir, X, 20); [k.ring((0, 0, z), .037, .0060, g, X) for z in (.700, .846)]
     k.spike((0, 0, .885), (0, 0, 1.030), .023, ir, X, n=6); [k.box((0, y * .0175, .600), (.018, .007, .130), ir, X, bevel=.003) for y in (1, -1)]; [rivet(k, (0, y * .023, z), g, .006) for y in (1, -1) for z in (.555, .60, .645)]; [rivet(k, (x, y * .024, .770 + z), g, .008) for y in (1, -1) for x in (.062, -.056) for z in (.03, -.03)]
 def weapon_club(k):      # an iron mace with eight cruel flanges
-    w, le, st, ed, ir, g = objects.wood((.16, .09, .045)), hide_(), rusty(), honed(), iron(), bronze(); stick(k, .62, .0185, w); grip(k, .040, .260, .0190, le); [ferrule(k, z, .0190, ir) for z in (.040, .262, .44)]; k.lathe([(.004, -.022), (.024, -.018), (.031, .0), (.024, .020), (.018, .026)], (0, 0, 0), ir, X, 18)
+    w, le, st, ed, ir, g = objects.wood((.16, .09, .045)), hide_(), rusty(), honed(), iron(), bronze(); stick(k, .62, .0185, w); grip(k, .040, .365, .0190, le); [ferrule(k, z, .0190, ir) for z in (.040, .200, .367, .46)]; k.lathe([(.004, -.022), (.024, -.018), (.031, .0), (.024, .020), (.018, .026)], (0, 0, 0), ir, X, 18)
     k.lathe([(.022, .50), (.040, .515), (.030, .545), (.034, .575), (.040, .66), (.040, .74), (.034, .82), (.030, .855), (.036, .870), (.020, .888)], (0, 0, 0), ir, X, 24); k.spike((0, 0, .880), (0, 0, .940), .021, ir, X, n=6)
     for i in range(6):
         a = tau * i / 6; n0 = len(k.parts); r1 = .158; P = lambda u, v: (.030 + (r1 - .030) * u * (.30 + .70 * max(0, 1 - abs(v - .62) / .40) ** .75 + .16 * bump_(v, .05, .10)), .560 + .275 * v + .030 * u); T = lambda u, v: .0150 * (1 - .80 * u); slab(k, P, T, [(0, .74, 4, st), (.74, 1, 2, ed)], 24)
         for o in k.parts[n0:]:
-            for vv in o.data.vertices: x, y = vv.co.x, vv.co.y; vv.co.x, vv.co.y = x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)
+            for vv in both_of(o): x, y = vv.co.x, vv.co.y; vv.co.x, vv.co.y = x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)
     [k.ring((0, 0, z), r, .0065, g, X) for z, r in ((.548, .040), (.842, .040))]
 def weapon_dagger(k):
     st, ed, g, le, ru = damask(), honed(), gilt(), hide_((.075, .018, .016)), gem_('ruby', (.42, .012, .02)); z0 = .208; saw = lambda t: (.0075 * (1 - (t * 11) % 1) if .10 < t < .46 else 0); P, T = blade(k, z0, .517, lambda t: .035 + .010 * bump_(t, .55, .20) - .012 * t, .0098, st, ed, left=saw, mid=lambda t: .012 * sin(t * 4.2), tip=.30, fuller=.5, nv=64)
@@ -200,16 +216,16 @@ def weapon_lg_ninth(k):      # sword: the Ninth Messenger's sickle word, a scyth
 def weapon_lg_wyrm(k):      # greatsword: the spine of a dragon with fire between the bones
     bo, ed, st, g, le, hot = mat('dragon bone', (.34, .26, .19), (.12, .075, .050), 14, .55), honed(), black(), bronze(), hide_((.085, .020, .016)), glow((1, .24, .02), 9, 'Glow ember'); z0 = .322
     def tooth(o): return lambda t: .026 * (((t * 8 + o) % 1)) ** 1.6 * (1 - .4 * t) if t < .86 else 0
-    P, T = blade(k, z0, 1.110, lambda t: .062 - .010 * t, .0135, st, ed, left=tooth(0), right=tooth(.5), nv=150, tip=.15, fuller=.55, ew=.14); cr = lambda t: .5 + .05 * sin(t * 50) * (1 - t) + .03 * sin(t * 121); slab(k, lambda u, v: P(cr(.03 + .86 * v) + (u - .5) * (.16 * (1 - .8 * v)), .03 + .86 * v), lambda u, v: T(.5, .03 + .86 * v) + .0015, [(0, 1, 2, hot)], 70)
+    P, T = blade(k, z0, 1.110, lambda t: .062 - .010 * t, .0135, st, ed, left=tooth(0), right=tooth(.5), nv=104, tip=.15, fuller=.55, ew=.14); cr = lambda t: .5 + .05 * sin(t * 50) * (1 - t) + .03 * sin(t * 121); slab(k, lambda u, v: P(cr(.03 + .86 * v) + (u - .5) * (.16 * (1 - .8 * v)), .03 + .86 * v), lambda u, v: T(.5, .03 + .86 * v) + .0015, [(0, 1, 2, hot)], 70)
     for j in range(11):      # vertebrae over the glowing seam
-        v = .045 + j * .076; c = P(.5, v); q = 1 - .45 * v; [k.ball((c[0], s * (T(.5, v) + .003), c[1]), (.024 * q, .012 * q, .021 * q), bo, X, seg=14) for s in (1, -1)]; [k.spike((c[0] + s * .012, y * (T(.5, v) + .004), c[1]), (c[0] + s * .052 * q, y * (T(.3, v) + .002), c[1] + .034), .0100 * q, bo, X, bend=(0, y * .004, -.004), n=7) for s in (1, -1) for y in (1, -1)]
+        v = .045 + j * .076; c = P(.5, v); q = 1 - .45 * v; [k.ball((c[0], s * (T(.5, v) + .003), c[1]), (.024 * q, .012 * q, .021 * q), bo, X, seg=10) for s in (1, -1)]; [k.spike((c[0] + s * .012, y * (T(.5, v) + .004), c[1]), (c[0] + s * .052 * q, y * (T(.3, v) + .002), c[1] + .034), .0100 * q, bo, X, bend=(0, y * .004, -.004), n=7) for s in (1, -1) for y in (1, -1)]
     for s in (1, -1): [k.spike((s * .020, 0, z), (s * x, 0, z1), r, bo, X, bend=(0, 0, b), n=10) for z, x, z1, r, b in ((.300, .215, .410, .024, -.060), (.296, .150, .235, .017, .020), (.312, .110, .425, .014, -.020))]
     k.ball((0, 0, .300), (.050, .036, .040), bo, X, seg=24); [k.ball((s * .020, y * .031, .306), (.0095, .006, .0065), hot, X, seg=10) for s in (1, -1) for y in (1, -1)]; [k.spike((s * .011, y * .034, .282), (s * .013, y * .036, .252), .0065, ed, X, n=6) for s in (1, -1) for y in (1, -1)]
     grip(k, .040, .262, .0150, le, g); [ferrule(k, z, .0152, g) for z in (.040, .150, .264)]; [k.spike((0, 0, .030), (x, y, -.012), .012, bo, X, bend=(x * .5, y * .5, 0), n=8) for x, y in ((.034, 0), (-.034, 0), (0, .026), (0, -.026))]; k.ball((0, 0, .008), .016, hot, X, seg=14)
 def wheel(k, c, r, m, rim, spokes=8, t=.012, hub=.024):
     c = V(c); k.ring(c, r, t, m, X, 'Y', 44); k.ring(c + V((0, -t * .8, 0)), r * .93, t * .35, rim, X, 'Y', 44); k.ring(c + V((0, t * .8, 0)), r * .93, t * .35, rim, X, 'Y', 44); [bar(k, [c + V((cos(a) * hub * .8, 0, sin(a) * hub * .8)), c + V((cos(a) * r * .5, 0, sin(a) * r * .5)), c + V((cos(a) * r, 0, sin(a) * r))], [.010, .0065, .009], m, .8, 6) for a in [tau * i / spokes + .2 for i in range(spokes)]]; [k.ball(c + V((0, s * t * .8, 0)), (hub, t * 1.2, hub), rim, X, seg=20) for s in (1, -1)]
 def weapon_lg_eventide(k):      # axe: made of the night train: driving wheel, rod, red paint, firebox
-    st, ed, red, br, ir, w, hot = black(), honed(), A('red enamel', (.32, .018, .014), (.13, .008, .008), 'enamel', .55, .30, (.70, .45, .30)), gilt(), iron(), objects.wood((.10, .055, .032)), glow((1, .38, .06), 8, 'Glow firebox'); le = hide_((.045, .028, .020)); stick(k, .66, .0170, ir); grip(k, .045, .290, .0170, le, br); [ferrule(k, z, .0172, br) for z in (.045, .292, .44, .60)]; k.lathe([(.004, -.006), (.022, -.004), (.030, .008), (.030, .022), (.020, .030)], (0, 0, 0), br, X, 6)
+    st, ed, red, br, ir, w, hot = black(), honed(), A('red enamel', (.32, .018, .014), (.13, .008, .008), 'enamel', .55, .30, (.70, .45, .30)), gilt(), iron(), objects.wood((.10, .055, .032)), glow((1, .38, .06), 8, 'Glow firebox'); le = hide_((.045, .028, .020)); stick(k, .66, .0170, ir); grip(k, .045, .345, .0170, le, br); [ferrule(k, z, .0172, br) for z in (.045, .347, .46, .60)]; k.lathe([(.004, -.006), (.022, -.004), (.030, .008), (.030, .022), (.020, .030)], (0, 0, 0), br, X, 6)
     P, T = moon(k, 1, .770, .085, .345, .105, .230, .0215, red, ed, 1.0, 1.10, .02, 48); [on(k, P, T, [(u, .06 + .88 * i / 30) for i in range(31)], r, br) for u, r in ((.74, .0030), (.66, .0013))]; [on(k, P, T, [(.10 + .56 * i / 8, v) for i in range(9)], .0022, br) for v in (.10, .90)]
     wheel(k, (0, 0, .770), .098, st, br, 10, .0165, .030); [k.ball((0, s * .016, .770), (.016, .010, .016), hot, X, seg=16) for s in (1, -1)]; bar(k, [(.062, -.022, .815), (.0, -.024, .640), (-.004, -.022, .520)], [.0125, .010, .0125], ir, .6); bar(k, [(-.062, .022, .725), (.0, .024, .600), (.004, .022, .520)], [.0125, .010, .0125], ir, .6)
     k.lathe([(.030, -.150), (.036, -.146), (.036, -.090), (.042, -.086), (.042, -.070)], (0, 0, 0), ir, X, 6)['turn'] = 1; o = k.parts[-1]
@@ -218,17 +234,17 @@ def weapon_lg_eventide(k):      # axe: made of the night train: driving wheel, r
     for vv in o.data.vertices: x, y, z = vv.co; vv.co = (-.145 - z, y, .770 + x)
     k.spike((-.190, 0, .770), (-.262, 0, .770), .026, ir, X, n=6); k.lathe([(.020, .860), (.030, .868), (.024, .888), (.022, .950), (.034, .985), (.036, 1.000), (.024, 1.002), (.022, .985)], (0, 0, 0), st, X, 22); k.ring((0, 0, .994), .035, .0045, br, X); [rivet(k, (P(.45, v)[0], s * (T(.45, v) + .002), P(.45, v)[1]), br, .008) for v in (.18, .34, .50, .66, .82) for s in (1, -1)]
 def weapon_lg_anchor(k):      # axe: the iron leviathan's anchor, broken, sharpened, and still dripping
-    ru, ed, br, le, lamp, sh = rusty(), honed(), green(), hide_((.050, .045, .035)), glow((.55, 1, .35), 7, 'Glow signal'), mat('barnacle shell', (.52, .50, .42), (.24, .22, .17), 16, .75); bar(k, [(0, 0, z) for z in (0, .2, .4, .6, .70)], [.0165, .0168, .0168, .021, .030], ru, 1, 7); grip(k, .045, .300, .0178, le, None, .04, cross=True); [ferrule(k, z, .0182, ru) for z in (.045, .302)]
+    ru, ed, br, le, lamp, sh = rusty(), honed(), green(), hide_((.050, .045, .035)), glow((.55, 1, .35), 7, 'Glow signal'), mat('barnacle shell', (.52, .50, .42), (.24, .22, .17), 16, .75); bar(k, [(0, 0, z) for z in (0, .2, .4, .6, .70)], [.0165, .0168, .0168, .021, .030], ru, 1, 7); grip(k, .045, .330, .0178, le, None, .04, cross=True); [ferrule(k, z, .0182, ru) for z in (.045, .332)]
     k.ring((0, 0, -.012), .026, .0085, ru, X, 'Y', 24); bar(k, [(0, 0, .55), (.0, 0, .68), (0, 0, .80), (0, 0, .93)], [.022, .034, .038, .030], ru, .75)
     for s in (1, -1):      # the arms curve down like an anchor turned over; the flukes are the blades
         def F(u, v, s=s): a = math.radians(84 - 122 * v); ro = .300 + .030 * bump_(v, .55, .25); ri = .188 - .035 * bump_(v, .45, .20) + .112 * v ** 2.4; q = ri + (ro - ri) * u; return s * q * cos(a) * 1.05, .665 + q * sin(a)
         T = lambda u, v: .0220 * (1 - .50 * u if u < .72 else .50 * (1 - (u - .72) / .28) + .02) * (1 - .35 * v); slab(k, F, T, [(0, .72, 8, ru), (.72, 1, 3, ed)], 44)
         bar(k, [(F(.18, v)[0], 0, F(.18, v)[1]) for v in (0, .15, .3, .45, .6, .75, .9)], [.036, .033, .031, .028, .024, .018, .008], ru, .85); [rivet(k, (F(.55, v)[0], y * .018, F(.55, v)[1]), br, .011) for v in (.16, .32, .48, .64) for y in (1, -1)]; k.spike((F(.15, .42)[0], 0, F(.15, .42)[1]), (F(-.75, .52)[0], 0, F(-.75, .52)[1]), .020, ru, X, n=7)
     k.lathe([(.030, .585), (.044, .600), (.044, .630), (.032, .645)], (0, 0, 0), br, X, 22); k.lathe([(.034, .845), (.050, .860), (.052, .950), (.040, .965)], (0, 0, 0), br, X, 22); k.ball((0, 0, .985), (.030, .030, .034), lamp, X, seg=18); [k.ring((0, 0, .985), .035, .0042, br, X, ax, 24) for ax in ('X', 'Y')]; k.ball((0, 0, 1.024), .010, br, X, seg=12)
-    rp = mat('wet rope', (.24, .19, .12), (.09, .065, .04), 20, .8); [k.tube([V((cos(i * .55 + j) * .030, sin(i * .55 + j) * .027, .335 + .009 * j + .20 * i / 46)) for i in range(47)], .0072, rp, X, 7) for j in (0, 1)]; k.tube([V((.030, 0, .54)), V((.052, -.012, .50)), V((.050, -.010, .43)), V((.060, -.014, .37))], [.007, .007, .0068, .0095], rp, X, 7)
+    rp = mat('wet rope', (.24, .19, .12), (.09, .065, .04), 20, .8); [k.tube([V((cos(i * .55 + j) * .030, sin(i * .55 + j) * .027, .355 + .009 * j + .18 * i / 46)) for i in range(47)], .0072, rp, X, 7) for j in (0, 1)]; k.tube([V((.030, 0, .54)), V((.052, -.012, .50)), V((.050, -.010, .43)), V((.060, -.014, .37))], [.007, .007, .0068, .0095], rp, X, 7)
     for i in range(16): s = k.rnd.choice((1, -1)); t = k.rnd.random(); p = V((s * (.05 + .16 * t), k.rnd.choice((1, -1)) * .017, .905 - .10 * t * t - .02 * k.rnd.random())); r = .006 + .007 * k.rnd.random(); k.lathe([(r, 0), (r * .8, r * .9), (r * .45, r * 1.2), (r * .3, r * .7)], p, sh, X, 9)
 def weapon_lg_bell(k):      # mace: a bell of the Drowned Halls in a cage; its tongue glows
-    br, ir, le, w, tl, ed = green(), rusty(), hide_((.030, .050, .055)), objects.wood((.075, .060, .050)), glow((.10, .95, .80), 7, 'Glow tongue'), honed(); stick(k, .60, .0185, w); grip(k, .040, .270, .0190, le, br); [ferrule(k, z, .0192, br) for z in (.040, .272, .44, .54)]; k.lathe([(.004, -.024), (.022, -.018), (.028, .0), (.022, .020), (.018, .026)], (0, 0, 0), br, X, 18)
+    br, ir, le, w, tl, ed = green(), rusty(), hide_((.030, .050, .055)), objects.wood((.075, .060, .050)), glow((.10, .95, .80), 7, 'Glow tongue'), honed(); stick(k, .60, .0185, w); grip(k, .040, .365, .0190, le, br); [ferrule(k, z, .0192, br) for z in (.040, .200, .367, .46, .54)]; k.lathe([(.004, -.024), (.022, -.018), (.028, .0), (.022, .020), (.018, .026)], (0, 0, 0), br, X, 18)
     k.lathe([(.150, .610), (.158, .604), (.160, .618), (.140, .650), (.118, .690), (.104, .740), (.096, .790), (.078, .826), (.044, .846), (.020, .850)], (0, 0, 0), br, X, 40, thick=.013); [k.ring((0, 0, z), r, .0060, ir if i % 2 else br, X, 'Z', 44) for i, (z, r) in enumerate(((.640, .152), (.675, .132), (.765, .107), (.800, .101)))]
     Q = lambda u, v: (0, 0)
     for i in range(6):
@@ -244,7 +260,7 @@ def weapon_lg_reed(k):      # bow: horn, liana and jaguar teeth of the river peo
         for i in (4, 6, 7, 9, 10, 12): k.spike(pts[i] + V((.016, 0, 0)), pts[i] + V((.098 - .004 * i, 0, s * .036)), .0160 - .0004 * i, bo, X, bend=(0, 0, -s * .006), n=7)
         k.spike(pts[-1], pts[-1] + V((.050, 0, s * .012)), .0095, bo, X, n=7); gem(k, tuple(pts[3] + V((.020, 0, 0))), .030, .048, jade, 6, 1.35); gem(k, tuple(pts[13] + V((.004, 0, 0))), .009, .018, jade, 6, 1.35)
         for j in range(3):      # feathers
-            col = ((.05, .30, .28), (.45, .06, .03), (.50, .33, .05))[j]; f = mat(f'feather {j}', col, tuple(x * .4 for x in col), 20, .7); y = (j - 1) * .010; b = pts[15 - j] + V((-.004, y, 0)); slab(k, lambda u, v: (b.x - .035 * v - .03 * v * v + (u - .5) * .030 * sin(math.pi * min(1, .12 + v * .88)) ** .7, b.z - .150 * v), lambda u, v: .0012, [(0, 1, 4, f)], 14); o = k.parts[-1]; [setattr(vv.co, 'y', vv.co.y + y * 1.6) for vv in o.data.vertices]
+            col = ((.05, .30, .28), (.45, .06, .03), (.50, .33, .05))[j]; f = mat(f'feather {j}', col, tuple(x * .4 for x in col), 20, .7); y = (j - 1) * .010; b = pts[15 - j] + V((-.004, y, 0)); slab(k, lambda u, v: (b.x - .035 * v - .03 * v * v + (u - .5) * .030 * sin(math.pi * min(1, .12 + v * .88)) ** .7, b.z - .150 * v), lambda u, v: .0012, [(0, 1, 4, f)], 14); o = k.parts[-1]; [setattr(vv.co, 'y', vv.co.y + y * 1.6) for vv in both_of(o)]
     a, b = (V((limb(.97).x - .004, 0, c + s * limb(.97).z)) for s in (1, -1)); Plain.tube(k, [a, a.lerp(b, .5), b], .0024, bo, X, 6); grip(k, c - .075, c + .075, .0165, le, g); [ferrule(k, c + z, .0175, g) for z in (-.077, .077)]; [k.spike((.014, 0, c + z * .105), (.105, 0, c + z * .185), .019, g, X, bend=(.012, 0, 0), n=8) for z in (1, -1)]
 def weapon_lg_crown(k):      # staff: nine candles in a crown of thorns round one flame
     w, le, g, wx, hot, st = objects.wood((.085, .055, .040)), hide_((.085, .025, .020)), gilt(), mat('candle wax', (.70, .60, .43), (.45, .33, .19), 10, .38), glow((1, .52, .12), 8, 'Glow flame'), black(); k.tube([(0, 0, 0), (.005, 0, .3), (-.005, 0, .7), (.004, 0, 1.1), (0, 0, 1.34)], [.0175, .0172, .0178, .019, .024], w, X, 14); grip(k, .44, .84, .0190, le, g, .04, cross=True); [ferrule(k, z, .0196, g, .020) for z in (.18, .44, .84, 1.06, 1.24)]; k.spike((0, 0, .06), (0, 0, -.004), .021, g, X, n=6)
@@ -276,5 +292,5 @@ def weapon_photos(name, tall, wide=0):
 
 ARMS = [weapon_axe, weapon_club, weapon_dagger, weapon_spear, weapon_shield1, weapon_shield2, weapon_sword, weapon_greatsword, weapon_flame, weapon_curved, weapon_katana, weapon_hammer, weapon_staff]
 LEGENDS = [weapon_lg_wick, weapon_lg_ninth, weapon_lg_wyrm, weapon_lg_eventide, weapon_lg_anchor, weapon_lg_bell, weapon_lg_reed, weapon_lg_crown, weapon_lg_fang, weapon_lg_fang_left, weapon_lg_hatch]
-if not os.environ.get('OLDARMS'): objects.OBJ.update({f.__name__: f for f in ARMS})
-objects.OBJ.update({f.__name__: f for f in LEGENDS}); CAPS.update({f.__name__: 9000 for f in ARMS}); CAPS.update({f.__name__: 18000 for f in LEGENDS})
+if not os.environ.get('OLDARMS'): objects.OBJ.update({f.__name__: right_way(f) for f in ARMS})
+objects.OBJ.update({f.__name__: right_way(f) for f in LEGENDS}); CAPS.update({f.__name__: 14000 for f in ARMS}); CAPS.update({f.__name__: 24000 for f in LEGENDS})

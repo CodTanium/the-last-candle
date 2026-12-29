@@ -11,7 +11,7 @@ from fortress import A, T, pi, cos, sin, rad, nz, fbm, ss, spline, look, eul, un
 NEW = dict(Hull=((.15, .20, .20), (.43, .23, .13), .8, .34), Primer=((.25, .075, .055), (.40, .20, .10), .8, .3), Rust=((.18, .09, .055), (.50, .26, .13), .8, .16), SubWall=((.40, .46, .40), (.44, .27, .15), 0, .4), SubDeck=((.16, .18, .175), (.36, .21, .12), 0, .42),
            GlowTeal=((.03, .55, .50), (.25, 1, .80), 0, 0), GlassRed=((1, .05, .03), (1, .22, .10), 0, 0), DeepWater=((.008, .045, .045), (.02, .11, .10), 0, .95), EggSkin=((.20, .27, .11), (.58, .62, .30), 0, .86))
 F.LOOK.update({n: (a, b, None, 1, s, {'GlowTeal': 1.3, 'GlassRed': 1.8}.get(n, 0)) for n, (a, b, m, s) in NEW.items()})
-F.LOOK.update(Coal=((.015, .015, .02), (.05, .05, .06), None, 1, .35, 0), GlassGold=((1, .42, .08), (1, .78, .36), None, 1, 0, 1.6), Moss=((.1, .14, .025), (.27, .32, .06), None, 1, .05, 0), Ivy=((.05, .13, .035), (.2, .33, .08), None, 1, .35, 0), Kelp=((.1, .2, .05), (.3, .36, .08), None, 1, .5, 0), Shell=((.62, .3, .28), (.98, .87, .76), None, 1, .6, 0), CoralB=((.3, .12, .42), (.6, .34, .66), None, 1, .25, 0), Coral=((.62, .1, .1), (.95, .36, .25), None, 1, .25, 0))
+F.LOOK.update(BannerBlue=((.03, .06, .24), (.08, .16, .46), None, 1, .1, 0), Rope=((.2, .14, .08), (.5, .38, .22), None, 1, .1, 0), Coal=((.015, .015, .02), (.05, .05, .06), None, 1, .35, 0), GlassGold=((1, .42, .08), (1, .78, .36), None, 1, 0, 1.6), Moss=((.1, .14, .025), (.27, .32, .06), None, 1, .05, 0), Ivy=((.05, .13, .035), (.2, .33, .08), None, 1, .35, 0), Kelp=((.1, .2, .05), (.3, .36, .08), None, 1, .5, 0), Shell=((.62, .3, .28), (.98, .87, .76), None, 1, .6, 0), CoralB=((.3, .12, .42), (.6, .34, .66), None, 1, .25, 0), Coral=((.62, .1, .1), (.95, .36, .25), None, 1, .25, 0))
 F.SOFT.update(Ivy=.4, Kelp=.4, Moss=.4)
 _show = F.show_mat
 def show_mat(n):
@@ -102,7 +102,7 @@ def plateface(k, x0, x1, z0, z1, f, m, g=None, step=.25, bump=.02, seed=0, dark=
 def streaks(x, z, top, seed=0, deep=.55, long=1.6): s = np.clip(nz(np.stack([x * 5.5, z * .25, x * 0 + seed], -1), 4) - .1, 0, 1) * 1.5; return 1 - deep * np.clip(s, 0, 1) * np.exp(-np.clip(top - z, 0, 9) / long)
 
 # ================================================================= the hull
-LIST = 8.0; ROLL = eul((LIST, 0, 0)); BREAK = 13.0; UP = 7.0; HOLE = (-14.0, 2.45, 1.2)      # lists to the camera; broken behind the tower, the stern stands up; the wound: x, half width, lower edge
+LIST = 8.0; ROLL = eul((LIST, 0, 0)); BREAK = 13.0; UP = 10.5; HOLE = (-14.0, 2.45, 1.2)      # lists to the camera; broken behind the tower, the stern stands up; the wound: x, half width, lower edge
 PROF = np.array([(0, -4), (1.3, -3.92), (2.7, -3.35), (3.85, -2.3), (4.42, -.9), (4.45, .35), (3.95, 1.35), (3.1, 2.0), (2.42, 2.3)]); SKIRT = np.array([(2.42, 2.3), (2.36, 2.6), (2.24, 3.3), (2.12, 3.86)])
 _sp = spline(PROF, 60); _d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_sp, axis=0), axis=1))]); GIRTH = _d[-1]
 def ends(x): s = np.clip((x + 36) / 15, 0, 1); e = np.clip((36 - x) / 21, 0, 1); return s, e
@@ -124,7 +124,7 @@ def wound(P, more=0.0):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; r = np.stack([x * 1.9, z * 1.9, y * 0], -1); j = .75 * nz(r * .8, 41) + .35 * nz(r * 2.1, 42); return (np.abs(x - HOLE[0]) < HOLE[1] + j - more + .35 * np.clip(z - 2, 0, 1)) & (z > HOLE[2] + .10 + .12 * nz(r, 44) + more) & (y < 1.1 + j)
 TOP = GIRTH + 1.57
 def hull(k, x0, x1):
-    fx = lambda p: roll(kink(p)) if x0 >= BREAK else roll(p); R = k.r; xs = np.arange(x0, x1 + .01, 3.0 if x1 - x0 > 10 else 2.0); rows = [0, 1.9, 3.6, 5.1, 6.4, 7.6, 8.7, GIRTH, TOP]; nearx = lambda x: abs(x - HOLE[0]) < 5
+    fx = lambda p: roll(kink(p)) if x0 >= BREAK else roll(p); R = k.r; xs = np.linspace(x0, x1, int(round((x1 - x0) / 3)) + 1); rows = [0, 1.9, 3.6, 5.1, 6.4, 7.6, 8.7, GIRTH, TOP]; nearx = lambda x: abs(x - HOLE[0]) < 5
     def on(x, t, side): P, n = skinpt(x, t, side); q = fx(P); e = fx(P + n * .1) - q; return q, unit(e)
     # the inner skin and the ribs: seen where plates are gone
     for side in (-1, 1):
@@ -225,7 +225,7 @@ def sb_hull_a(k):
     gz = lambda a: z + 2.62 - .5 * math.cos((a - x) / (w + .9) * pi / 2) ** 2 + .05 * math.sin(a * 5); k.tube([(a, -2.45 - .25 * math.cos((a - x) / (w + .9) * pi / 2), gz(a)) for a in np.linspace(x - w - .9, x + w + .9, 22)], .07, 'Rust', 5, .35)     # a deck girder that still holds, bent
     for i in range(13): a = x + R.uniform(-w - .3, w + .3); vine(k, [(a, -2.6, gz(a) + .06), (a, -2.76, gz(a) - .15), (a + R.uniform(-.1, .1), -2.72, gz(a) - R.uniform(.4, 1.0))], .014, 13, size=(.08, .17))
     for i in range(26):     # tongues of plate, torn outward all round the hole
-        q = i / 26; side = -1 if q < .4 else 1 if q > .6 else 0; h = z + .15 + (q / .4 if side < 0 else (1 - q) / .4 if side else 0) * 2.3; o = (np.array(x + side * (w + .25)) if side else np.array(x + (q - .5) / .1 * w)); t = np.interp(h if side else z - .1, [-.6, 1.2, 1.75, 2.1, 3.6], [6.2, 8.0, 9.0, GIRTH + .1, TOP]); P, n = on(o, np.array(t), -1); d = A(-side, 0, .25 * R.uniform(-1, 1)) if side else A(R.uniform(-.3, .3), 0, 1.0); d = unit(d - n * np.dot(d, n)); c = np.cross(n, d); L, W_ = R.uniform(.45, 1.1), R.uniform(.18, .42); cu = R.uniform(.5, 1.3)
+        q = i / 26; side = -1 if q < .4 else 1 if q > .6 else 0; h = z + .15 + (q / .4 if side < 0 else (1 - q) / .4 if side else 0) * 2.3; o = (np.array(x + side * (w + .25)) if side else np.array(x + (q - .5) / .1 * w)); t = np.interp(h if side else z + .25, [-.6, 1.2, 1.75, 2.1, 3.6], [6.2, 8.0, 9.0, GIRTH + .1, TOP]); P, n = on(o, np.array(t), -1); d = A(-side, 0, .25 * R.uniform(-1, 1)) if side else A(R.uniform(-.3, .3), 0, 1.0); d = unit(d - n * np.dot(d, n)); c = np.cross(n, d); L, W_ = R.uniform(.45, 1.1), R.uniform(.18, .42); cu = R.uniform(.5, 1.3)
         k.slab(lambda u, v, P=P, n=n, d=d, c=c, L=L, W_=W_, cu=cu: P + n * .05 - d * .25 + d * (np.sin(v * cu * 1.4) / (cu * 1.4) * L * 1.2)[..., None] + n * ((1 - np.cos(v * cu * 1.4)) / (cu * 1.4) * L * 1.3)[..., None] + c * ((u - .5) * 2 * W_ * (1 - v) ** .7 + .08 * np.sin(v * 9 + P[0]))[..., None], 5, 8, .03, R.choice(('Hull', 'Rust', 'Rust')), R.uniform(.1, .8), .2)
     for i in range(9): s = R.uniform(.3, .8); a = R.choice((-1, 1)) * R.uniform(1.2, w); k.slab(lambda u, v, s=s: np.stack([(u - .5) * s, (v - .5) * s * 1.3, .12 * np.sin(u * 4 + v * 3)], -1), 5, 5, .025, 'Rust', .5) if 0 else k.box((x + a, -2.9 + R.uniform(-.3, .8), z + .08), (s, s * .5, .03), 'Rust', (R.uniform(-15, 15), R.uniform(-15, 15), R.uniform(0, 180)))
     rail(k, dk, -33.5, -18.0, -2.0); rail(k, dk, -34, -10, 2.0); [bollard(k, dk(q, -1.6, .05)) for q in (-31.5, -20)]; deckhatch(k, dk(-22.5, 0, .02), 0); k.lathe([(.3, 0), (.26, .06), (.2, .3), (.3, .42), (.22, .5), (.001, .52)], dk(-29.5, 0, .02), 'Rust', 18, .4, .4)
@@ -251,8 +251,8 @@ def sb_hull_c(k):
     # a dark wall just inside the break
     a = np.linspace(-pi, pi, 40); t = np.abs(a) / pi * TOP; P = np.stack([on(np.array(BREAK + .5), np.array(q), -1 if w < 0 else 1)[0] for q, w in zip(t, a)]); c = P.mean(0); k.add(np.concatenate([P * .96 + c * .04, [c]]), [(i, i + 1, 40) for i in range(39)], 'Rust', .05, 0, True, .22)
     for side in (-1, 1):
-        o = G_(33.2, side * 1.35, -1.75); a = G_(26.5, side * 1.1, -2.0); k.tube([a, o], .15, 'Rust', 12, .4); d = unit(o - a); screw(k, o + d * .25, 1.02, d, 'Bronze', 3); [k.tube([G_(32.4, side * 1.3, -1.72), G_(32.0, side * .25, z)], .09, 'Hull', 6, .4) for z in (-1.0, -2.6)]
-        with k.at(G_(34.8, side * 1.35, -1.6), turn=turn): k.slab(lambda u, v: np.stack([(u - .35) * 1.35 * (1 - .15 * v), .05 * np.sin(u * 5), (v - .5) * 2.3], -1), 9, 11, .09, 'Hull', .5, .3); [k.box((-.05, 0, z), (1.2, .13, .05), 'Rust') for z in (-.7, 0, .7)]; k.tube([(-.1, 0, -1.3), (-.1, 0, 1.6)], .07, 'Rust', 8)
+        o = G_(33.4, side * 1.75, -1.75); a = G_(26.5, side * 1.3, -2.0); k.tube([a, o], .15, 'Rust', 12, .4); d = unit(o - a); screw(k, o + d * .25, 1.15, d, 'Bronze', 3); [k.tube([G_(32.6, side * 1.7, -1.72), G_(32.0, side * .25, z)], .09, 'Hull', 6, .4) for z in (-1.0, -2.6)]
+        with k.at(G_(35.4, side * 1.75, -1.6), turn=turn): k.slab(lambda u, v: np.stack([(u - .35) * 1.35 * (1 - .15 * v), .05 * np.sin(u * 5), (v - .5) * 2.3], -1), 9, 11, .09, 'Hull', .5, .3); [k.box((-.05, 0, z), (1.2, .13, .05), 'Rust') for z in (-.7, 0, .7)]; k.tube([(-.1, 0, -1.3), (-.1, 0, 1.6)], .07, 'Rust', 8)
         with k.at(G_(33.6, side * .7, -.75), turn=turn): k.slab(lambda u, v, s=side: np.stack([(u - .5) * 1.5, s * v * 2.0, .05 * np.sin(u * 5 + v * 3)], -1), 8, 10, .1, 'Hull', .4, .4, flip=side < 0); k.tube(spline([(-.9, side * .2, 0), (-.4, side * 2.1, 0), (.8, side * 2.15, 0)], 12), .05, 'Rust', 7)
         for i in range(8): p = G_(R.uniform(29, 34.5), side * R.uniform(.4, 1.6), -1.4); vine(k, [p, p - (0, 0, .5), p - (R.uniform(-.1, .1), 0, R.uniform(.8, 1.9))], .014, 12, 'Kelp', (.1, .26))
 def screw(k, at, r, d, m='Bronze', blades=3):
@@ -320,7 +320,7 @@ def sb_mast(k):
 @piece('outside', 12000)
 def sb_propeller(k):
     """a lost screw, 2 m, half sunk in the bank"""
-    screw(k, (0, 0, .62), 1.05, unit(A(.25, -.75, .62)), 'Bronze', 4); [fern(k, (cos(a) * 1.0, sin(a) * .7, 0), .5, 8) for a in (.3, 2.6, 4.2)]; k.ball((0, .15, -.05), (1.3, .9, .22), 'Moss', 16, .4, .2, dent=lambda u: 1 + .2 * nz(u * 3, 4)); barnacles(k, lambda r: (A(r.uniform(-.8, .8), r.uniform(-.3, .2), r.uniform(.3, 1.1)), (0, -1, .4)), 0)
+    screw(k, (0, 0, .62), 1.05, unit(A(.25, -.75, .62)), 'Bronze', 4); [fern(k, (cos(a) * 1.0, sin(a) * .7, 0), .5, 8) for a in (.3, 2.6, 4.2)]; k.ball((0, .15, -.05), (1.3, .9, .22), 'Moss', 30, .4, .2, dent=lambda u: 1 + .2 * nz(u * 3, 4)); barnacles(k, lambda r: (A(r.uniform(-.8, .8), r.uniform(-.3, .2), r.uniform(.3, 1.1)), (0, -1, .4)), 0)
 @piece('outside', 16000)
 def sb_mine(k):
     """contact mine, floats: middle of the ball at z .25, chain down to -4"""
@@ -410,7 +410,7 @@ def sb_back_bunks(k):
     k.lathe([(.12, 0), (.14, .2), (.13, .22), (.11, .03)], (.2, -.7, .02), 'Copper', 14); [k.tube(spline([(x, -.75, .02), (x, -.75, .3), (x + .02, -.85, .33)], 6), [.07, .06, .05, .06, .06, .05], 'Leather', 8) for x in (-1.5, -1.3)]
 @piece('inside', 30000)
 def sb_back_torn(k):
-    """the hull is open: roots come in, water runs down, barnacles round the edge"""
+    """the hull is open: roots come in, barnacles round the edge. Water may run from (0, -.3, 1.4) to the floor (game effect)"""
     R = k.r; c = A(.1, 0, 2.55); r0 = lambda P: np.hypot((P[..., 0] - c[0]) / 1.25, (P[..., 2] - c[2]) / 1.35) - 1 + .30 * nz(P * 1.9, 5) + .13 * nz(P * 5, 6); hole = lambda P: r0(P) < 0
     old = globals()['wallpt']
     def bent(x, z): P, n = old(x, z); q = r0(P); return P + n * (.42 * np.exp(-np.clip(q, 0, 9) / .13) * (q > -.4) * (.6 + .6 * nz(P * 3, 8)))[..., None], n
@@ -421,7 +421,6 @@ def sb_back_torn(k):
     for i in range(16):
         a = R.uniform(0, T); s = c + A(cos(a) * 1.0, .75, sin(a) * 1.0); e = c + A(cos(a) * R.uniform(1.0, 1.7), 0, sin(a) * 1.0 - R.uniform(.4, 1.6)); e[1] = float(bow(e[2])) - R.uniform(.1, .5); m = (s + e) / 2 + (0, -.45, .2); q = [s, m, e, e + A(R.uniform(-.4, .4), -.12, -R.uniform(.4, 1.0))]; q[3][2] = max(q[3][2], .05); w = R.uniform(.03, .11); k.tube(spline(q, 18) + np.stack([nz(np.stack([np.arange(18) * .4, np.arange(18) * 0 + i, np.arange(18) * 0], 1), z) * .08 for z in (1, 2, 3)], 1), np.linspace(w, w * .25, 18), 'Bark', 8, R.random(), .3)
     for i in range(9): x = c[0] + R.uniform(-1.0, 1.0); z = c[2] - .95; vine(k, [(x, .3, z + .4), (x, float(bow(z)) - .3, z), (x, float(bow(.9)) - .3, R.uniform(.5, 1.2))], .012, 15)
-    x = np.linspace(-.42, .42, 9); z = np.linspace(1.35, .05, 14); X, Z_ = np.meshgrid(x, z, indexing='ij'); k.net(np.stack([X * (1 + .3 * (1.35 - Z_)) - .1, bow(Z_) - .30 - .05 * np.sin(X * 14 + Z_ * 2) - .18 * (1.35 - Z_) ** .5, Z_], -1), 'GlowTeal' if 0 else 'Mirror', g=.7, flip=False)
     def edge(r): a = r.uniform(0, T); q = r.uniform(1.25, 1.6); z = c[2] + sin(a) * 1.35 * q; x = c[0] + cos(a) * 1.25 * q; z = min(4.8, max(.3, z)); return A(np.clip(x, -1.9, 1.9), float(bow(z)) - .04, z), (0, -1, 0)
     barnacles(k, edge, 90, (.025, .07)); [fern(k, (c[0] + a, .1, c[2] - 1.15), .55, 8) for a in (-.6, .1, .7)]; k.ball((0, -.35, 0), (1.5, .6, .1), 'Moss', 16, .3, 0, dent=lambda u: 1 + .25 * nz(u * 3, 2))
 @piece('inside', 9000)
@@ -504,7 +503,7 @@ def sb_torpedo_rack(k):
 @piece('inside', 22000)
 def sb_periscope(k):
     """the periscope, 5 m, eyepiece and handles to the camera"""
-    k.lathe([(.75, 0), (.72, .05), (.5, .07), (.46, .02)], m='SubDeck', n=36, g=.4); k.rivets([(cos(a) * .62, sin(a) * .62, .06) for a in np.arange(12) * T / 12], .03, 'Rust', (0, 0, 1)); k.lathe([(.24, .03), (.24, 1.0), (.3, 1.05), (.3, 1.75), (.24, 1.82), (.19, 1.9), (.19, 5.0)], m='Steel', n=30, g=.5); [k.ring((0, 0, z), .31, .03, 'Copper', 32, 7) for z in (1.08, 1.72)]; k.ring((0, 0, 3.6), .21, .05, 'Copper', 28, 7); k.block((0, -.32, 1.45), (.36, .3, .42), 'Hull', bev=.05, chip=0, g=.2)
+    k.lathe([(.75, 0), (.72, .05), (.5, .07), (.46, .02)], m='SubDeck', n=36, g=.4); k.rivets([(cos(a) * .62, sin(a) * .62, .06) for a in np.arange(12) * T / 12], .03, 'Rust', (0, 0, 1)); k.lathe([(.24, .03), (.24, 1.0), (.3, 1.05), (.3, 1.75), (.24, 1.82), (.19, 1.9), (.19, 4.95), (.001, 5.0)], m='Steel', n=30, g=.5); [k.ring((0, 0, z), .31, .03, 'Copper', 32, 7) for z in (1.08, 1.72)]; k.ring((0, 0, 3.6), .21, .05, 'Copper', 28, 7); k.block((0, -.32, 1.45), (.36, .3, .42), 'Hull', bev=.05, chip=0, g=.2)
     for x in (-.085, .085): k.lathe([(.055, 0), (.06, .1), (.075, .14), (.05, .15)], (x, -.45, 1.52), 'Coal', 14, .5, rot=FR); k.lathe([(.05, .13), (.001, .13)], (x, -.45, 1.52), 'GlowTeal', 12, .5, rot=FR)
     for s in (-1, 1): k.tube([(s * .25, -.15, 1.25), (s * .55, -.2, 1.2), (s * .78, -.22, 1.2)], [.05, .045, .045], 'Copper', 10); k.lathe([(.05, 0), (.06, .03), (.06, .26), (.05, .29), (.001, .3)], (s * .72, -.215, 1.2), 'Leather', 12, .4, rot=(0, 90 * s, 0)); pipe(k, [(s * .42, .25, .05), (s * .42, .25, 4.95)], .05, 'Rust' if s < 0 else 'Copper', flanges=1.3)
     turnwheel(k, (.3, 0, .75), .17, (1, 0, 0), 'EnamelRed'); gauge(k, (0, -.25, .8), .12); k.box((0, .25, 2.6), (1.1, .1, .08), 'Rust'); [k.tube(spline([(.1, .2, 4.8), (.5 + i * .06, .1, 3.8), (.3, .15, 2.7)], 14), .015, 'Coal', 5) for i in range(3)]
@@ -577,7 +576,7 @@ def sb_lockers(k):
         op = i == 2; k.block((x, .1, 1.0), (.48, .5, 2.0), 'Hull', bev=.02, chip=0, cell=.4, g=(.1, .5, .3, .7)[i])
         if op: k.box((x, -.14, 1.0), (.42, .05, 1.85), 'Void'); k.sheet(lambda u, v, x=x: np.stack([x + (u - .5) * (.18 + .2 * v), -.19 - .03 * np.sin(u * 11), 1.75 - v * 1.2], -1), 11, 12, 'Leather', g=lambda u, v: .3 + .4 * np.sin(u * 11) ** 2)
         with k.at((x - .22, -.17, 1.0), (0, 0, -105 if op else 0)): k.box((.22, 0, 0), (.44, .03, 1.9), 'SubDeck', g=(.2, .6, .4, .8)[i]); [k.box((.22, -.02, z), (.26, .02, .02), 'Void') for z in (.55, .62, .69, .76)]; k.box((.37, -.03, 0), (.03, .04, .14), 'Steel')
-    k.box((0, .1, 2.03), (2.0, .52, .05), 'Rust'); k.ball((-.5, .1, 2.18), (.2, .16, .14), 'Leather', 14); k.block((.55, .05, 2.17), (.5, .32, .22), 'Wood', bev=.01, chip=0)
+    k.box((0, .1, 2.03), (2.0, .52, .05), 'Rust'); k.block((-.45, .1, 2.17), (.75, .3, .24), 'Linen', bev=.1, cell=.08, rough=.03, chip=0, g=.2, dark=.8); [k.ring((x, .1, 2.17), .15, .012, 'Leather', 16, 5, .4, XT) for x in (-.65, -.25)]; k.block((.55, .05, 2.17), (.5, .32, .22), 'Wood', bev=.01, chip=0)
 @piece('inside', 12000)
 def sb_battery(k):
     """a row of battery cells under cables, 3 m; one leaks"""
@@ -610,13 +609,13 @@ def sb_steam(k):
 @piece('inside', 20000, 1.0)
 def sb_skeleton(k):
     """a sailor who stayed: sits with his back to a wall (wall = +Y), cap and coat without any sign"""
-    F.skull(k, (0, -.02, 1.0), 1.0 if 0 else .95, (18, 0, 14)); b = lambda a, c, r: F.bone(k, a, c, r)
+    F.skull(k, (0, -.03, .94), 1.15, (-8, 0, 14)); b = lambda a, c, r: F.bone(k, a, c, r)
     sp = spline([(0, .02, .12), (0, .08, .4), (0, .08, .7), (0, .02, .9)], 9); [k.lathe([(.035, 0), (.045, .02), (.035, .045)], p, 'Bone', 8) for p in sp]
     for i in range(6): z = .82 - i * .065; w = .15 + .02 * math.sin(i); [k.tube(spline([(0, .08, z), (s * w, .06, z - .01), (s * w * .95, -.08, z - .05), (s * .04, -.13, z - .06)], 9), .011, 'Bone', 5) for s in (-1, 1)]
     k.lathe([(.08, 0), (.16, .06), (.17, .12), (.1, .1)], (0, .02, .02), 'Bone', 14, wob=lambda a, z: 1 + .15 * np.cos(2 * a)); b((-.1, 0, .12), (-.22, -.5, .42), .035); b((-.22, -.5, .42), (-.2, -.86, .06), .03); b((.1, 0, .12), (.3, -.52, .1), .035); b((.3, -.52, .1), (.42, -.98, .06), .03); b((-.19, .03, .84), (-.33, -.05, .5), .025); b((-.33, -.05, .5), (-.18, -.36, .4), .02); b((.19, .03, .84), (.34, 0, .48), .025); b((.34, 0, .48), (.45, -.2, .12), .02); b((-.19, .03, .85), (.19, .03, .85), .02)
     for s, o in ((-1, (-.2, -.88, .04)), (1, (.42, -1.0, .04))): k.tube(spline([A(*o) + (0, .1, .22), A(*o) + (0, .06, .05), A(*o) + (0, -.18, .03)], 9), np.linspace(.075, .06, 9), 'Leather', 9, .3)
-    k.sheet(lambda u, v: np.stack([np.sin((u - .5) * 4.4) * (.24 + .07 * v), .1 - np.cos((u - .5) * 4.4) * .17 * (1 + .5 * v) + .12, .88 - v * .72 - .03 * np.sin(u * 17) * v], -1), 26, 14, 'ClothC', g=lambda u, v: .2 + .4 * np.sin(u * 17) ** 2, holes=lambda u, v: (nz(np.stack([u * 7, v * 6, u * 0], -1), 4) > .5) & (v > .25)); [k.sheet(lambda u, v, s=s: np.stack([s * (.2 + .15 * u) + .05 * np.cos(v * T) , .02 - .06 * u + .07 * np.sin(v * T), .87 - .36 * u], -1), 7, 10, 'ClothC', .3) for s in (-1, 1)]
-    k.lathe([(.13, 0), (.14, .05), (.17, .08), (.15, .12), (.001, .13)], (-.0, .0, 1.12), 'ClothC', 20, .15, rot=(16, 0, 12)); k.sheet(lambda u, v: np.stack([np.sin((u - .5) * 2.4) * (.13 + .07 * v), -np.cos((u - .5) * 2.4) * (.13 + .08 * v), 1.12 - .03 * v], -1), 10, 4, 'Leather'); k.lathe([(.045, 0), (.05, .02), (.05, .17), (.018, .23), (.018, .3), (.001, .3)], (.55, -.3, .05), 'Emerald', 12, .1, rot=(88, 0, 40)); k.block((-.12, -.42, .44), (.2, .15, .03), 'Leather', rot=(30, 0, 20), bev=.005, chip=0); barnacles(k, lambda r: (A(r.uniform(-.4, .5), r.uniform(-.8, .1), .02), (0, 0, 1)), 14, (.02, .05))
+    k.sheet(lambda u, v: np.stack([np.sin((u - .5) * 4.4) * (.24 + .07 * v), .1 - np.cos((u - .5) * 4.4) * .17 * (1 + .5 * v) + .12, .88 - v * .72 - .03 * np.sin(u * 17) * v], -1), 26, 14, 'BannerBlue', g=lambda u, v: .2 + .4 * np.sin(u * 17) ** 2, holes=lambda u, v: (nz(np.stack([u * 7, v * 6, u * 0], -1), 4) > .5) & (v > .25)); [k.sheet(lambda u, v, s=s: np.stack([s * (.2 + .15 * u) + .05 * np.cos(v * T) , .02 - .06 * u + .07 * np.sin(v * T), .87 - .36 * u], -1), 7, 10, 'BannerBlue', .3) for s in (-1, 1)]
+    k.lathe([(.13, 0), (.14, .05), (.17, .08), (.15, .12), (.001, .13)], (0, .02, 1.16), 'BannerBlue', 20, .15, rot=(-10, 0, 12)); k.sheet(lambda u, v: np.stack([np.sin((u - .5) * 2.4) * (.13 + .07 * v), -np.cos((u - .5) * 2.4) * (.12 + .05 * v), 1.17 + .01 * v], -1), 10, 4, 'Leather'); k.lathe([(.045, 0), (.05, .02), (.05, .17), (.018, .23), (.018, .3), (.001, .3)], (.55, -.3, .05), 'Emerald', 12, .1, rot=(88, 0, 40)); k.block((-.12, -.42, .44), (.2, .15, .03), 'Leather', rot=(30, 0, 20), bev=.005, chip=0); barnacles(k, lambda r: (A(r.uniform(-.4, .5), r.uniform(-.8, .1), .02), (0, 0, 1)), 14, (.02, .05))
 @piece('growth', 9000, .8)
 def sb_barnacles(k):
     """a patch 1.4 m on a wall (front = -Y) or, turned, on a floor"""

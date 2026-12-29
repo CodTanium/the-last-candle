@@ -1603,8 +1603,8 @@ MonoBehaviour:
   TintStrength: 0.6
   YawFix: 0
   Source: Male_Peasant
-  Walk: 0.572677
-  Run: 2.4874175
+  Walk: 0.46906552
+  Run: 2.848482
   WalkAt: 1.5
   RunAt: 4.5
   Steps:

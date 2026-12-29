@@ -14,6 +14,7 @@ Shader "NewGame/River"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
             #pragma multi_compile_fog
             #include "Scenery.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -38,7 +39,7 @@ Shader "NewGame/River"
                 Light m = GetMainLight(TransformWorldToShadowCoord(i.w)); spec += m.color * m.shadowAttenuation * pow(saturate(dot(n, normalize(m.direction + vd))), 700) * 1.3; float3 dif = m.color * m.shadowAttenuation * .12;
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.p); uint cnt = GetAdditionalLightsCount();
-                LIGHT_LOOP_BEGIN(cnt) Light l = GetAdditionalLight(lightIndex, i.w); float3 lc = l.color * l.distanceAttenuation; dif += lc * .10; spec += lc * pow(saturate(dot(n, normalize(l.direction + vd))), 140) * 1.2; LIGHT_LOOP_END
+                LIGHT_LOOP_BEGIN(cnt) Light l = GetAdditionalLight(lightIndex, i.w); if (!IsMatchingLightLayer(l.layerMask, GetMeshRenderingLayer())) continue; float3 lc = l.color * l.distanceAttenuation; dif += lc * .10; spec += lc * pow(saturate(dot(n, normalize(l.direction + vd))), 140) * 1.2; LIGHT_LOOP_END
                 #endif
                 float deep = saturate((scene - own)*2.5); float line_ = caus(q - vd.xz*.25) * deep * saturate(1.6 - (scene - own)*.35); col += (_Light.rgb * .10 + dif * 1.3) * line_ * .85; float edge = pow(1 - saturate(vd.y), 3); col += (_Light.rgb * .10 + unity_AmbientSky.rgb * .55) * edge + unity_AmbientSky.rgb * .10 * saturate(n.x * 2 + n.z * 2);
                 col += _Light.rgb * dif + min(spec, 1.1) + foam * (.25 + dif * 2.4 + unity_AmbientSky.rgb * .5); float al = saturate(lerp(.18, _Deep.a, saturate(gap*.55)) + foam*.5 + line_*.12 + dot(spec, .33));

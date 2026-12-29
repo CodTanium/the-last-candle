@@ -9,7 +9,7 @@ namespace TypeO.EditorTools
     public static class ObjectBuilder
     {
         const string Root = "Assets/Game/Models/Objects", Out = "Assets/Game/Resources/Props";
-        static readonly string[] Arms = { "weapon_axe", "weapon_club", "weapon_dagger", "weapon_spear", "weapon_sword", "weapon_greatsword", "weapon_flame", "weapon_curved", "weapon_katana", "weapon_hammer", "weapon_staff", "weapon_shield1", "weapon_shield2" };   // tools/remodel/rich.py: they become the weapon in the hand, Characters/W_axe ...
+        static readonly string[] Arms = { "weapon_axe", "weapon_club", "weapon_dagger", "weapon_spear", "weapon_sword", "weapon_greatsword", "weapon_flame", "weapon_curved", "weapon_katana", "weapon_hammer", "weapon_staff", "weapon_shield1", "weapon_shield2", "weapon_lg_wick", "weapon_lg_ninth", "weapon_lg_wyrm", "weapon_lg_eventide", "weapon_lg_anchor", "weapon_lg_bell", "weapon_lg_reed", "weapon_lg_crown", "weapon_lg_fang", "weapon_lg_fang_left", "weapon_lg_hatch" };   // tools/remodel/rich.py: they become the weapon in the hand, Characters/W_axe ...
         public static string Build(int max = 20, bool all = false)
         {
             AssetDatabase.Refresh(); Directory.CreateDirectory(Out); string log = ""; int made = 0;
@@ -23,7 +23,7 @@ namespace TypeO.EditorTools
                     var mf = r.GetComponent<MeshFilter>(); r.sharedMaterials = r.sharedMaterials.Select((x, i) => { if (x == null || !x.name.StartsWith("Glow")) return skin; var g = ForgeBuilder.Glow(dir, x); if (glow == Color.black) { glow = g.GetColor("_BaseColor"); at = r.transform.TransformPoint(mf.sharedMesh.GetSubMesh(i).bounds.center); } return g; }).ToArray();
                     if (hand == null) r.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                 }
-                if (glow != Color.black) { var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(go.transform); l.transform.position = at; l.type = LightType.Point; l.color = glow / Mathf.Max(0.01f, glow.maxColorComponent); l.range = 5.5f; l.intensity = 4f; l.shadows = LightShadows.None; if (n.StartsWith("hall_")) { l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 1.4f; l.transform.position += Vector3.up * 0.5f; } }
+                if (glow != Color.black) { var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(go.transform); l.transform.position = at; l.type = LightType.Point; l.color = glow / Mathf.Max(0.01f, glow.maxColorComponent); l.range = 5.5f; l.intensity = 4f; l.shadows = LightShadows.None; if (n.StartsWith("hall_")) { l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 1.4f; l.transform.position += Vector3.up * 0.5f; } if (n.StartsWith("weapon_")) { l.range = 2.4f; l.intensity = 1.6f; } }
                 if (hand != null)
                 {
                     var was = AssetDatabase.LoadAssetAtPath<GameObject>(done); string keep = $"{dir}/W_before.prefab"; if (was != null && !File.Exists(keep)) File.Copy(done, keep); float low = 0;

@@ -24,7 +24,7 @@ The names are also on the title screen of the game.
 | Bodies, clothes, animations, village houses, props, plants | [Quaternius](https://quaternius.com) |
 | Dungeon parts, some weapons | [KayKit Dungeon](https://kaylousberg.com), Kay Lousberg |
 | Ground, stone and wood pictures | [ambientCG](https://ambientcg.com) |
-| Furniture, statues, vases, lanterns | [Poly Haven](https://polyhaven.com) |
+| Furniture, statues, vases, lanterns, jungle floor (`forest_leaves_03`, `mud_forest`) | [Poly Haven](https://polyhaven.com) |
 | Sounds of hits, steps, doors | [Kenney](https://kenney.nl) |
 | Forest, rain, wind and three music tracks (Heartfelt Battle, Shakkar, The Old Tower Inn) | [OpenGameArt](https://opengameart.org), CC0 |
 | Weapon icons `os_*`, item icons `df_*` | OSARE weapon icons (Blarumyrran), Dark Fantasy Item Sprites (ETTiNGRiNDER) |
@@ -39,6 +39,6 @@ The names are also on the title screen of the game.
 | [Jolt Physics](https://github.com/jrouwe/JoltPhysics), joltc, JoltPhysicsUnity | Jorrit Rouwe, Amer Koleci, Chris Parker | MIT |
 
 ## Our own work
-All monsters and animals made by `tools/blender` and `tools/remodel` (more than 100 kinds and 20 bosses), 67 objects, the castle, railway and bazaar pieces, the sounds of `tools/make-sounds.py`, the close-up pictures in `Models/Remodel/Surfaces`, the code, and the boss and refuge music (made with ACE-Step).
+All monsters and animals made by `tools/blender` and `tools/remodel` (more than 100 kinds and 20 bosses), 67 objects, the castle, railway, bazaar, jungle and submarine pieces, all weapons, the sounds of `tools/make-sounds.py`, the close-up pictures in `Models/Remodel/Surfaces`, the code, and the boss and refuge music (made with ACE-Step).
 
 Made with Unity.

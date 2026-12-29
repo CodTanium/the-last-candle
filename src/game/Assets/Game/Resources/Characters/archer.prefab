@@ -1095,8 +1095,8 @@ MonoBehaviour:
   TintStrength: 0.35
   YawFix: 0
   Source: Female_Ranger
-  Walk: 0.5317341
-  Run: 2.8543136
+  Walk: 0.5580185
+  Run: 3.2312315
   WalkAt: 1.5
   RunAt: 4.5
   Steps:

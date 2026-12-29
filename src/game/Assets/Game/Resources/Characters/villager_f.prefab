@@ -547,16 +547,16 @@ MonoBehaviour:
   TintStrength: 0.2
   YawFix: 0
   Source: Female_Peasant
-  Walk: 0.5942802
-  Run: 2.965216
+  Walk: 0.5930726
+  Run: 3.4066315
   WalkAt: 1.6
   RunAt: 4.5
   Steps:
   - 0.5930726
-  - 0.8611748
-  - 1.79944
+  - 0.8611744
+  - 1.7994397
   - 2.5239167
-  - 3.4066334
+  - 3.4066315
   Pin: 
   OwnArmour: 0
 --- !u!1 &402870186008257065

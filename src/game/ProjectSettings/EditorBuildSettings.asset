@@ -17,6 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Game/Generated/Fortress.unity
     guid: 067f4d4b660af78498720349df40dafd
+  - enabled: 1
+    path: Assets/Game/Generated/Jungle.unity
+    guid: 4c03775c6f4610341a2166cf269b8ce7
+  - enabled: 1
+    path: Assets/Game/Generated/Submarine.unity
+    guid: 49acb306e4c52964795c91502e9a523a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

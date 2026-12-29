@@ -23,9 +23,15 @@ namespace TypeO
         /// <summary>The village sets its own look every frame (hour and weather): exposure, saturation, colour, glow, and 0..1 how dark it is.</summary>
         public static void Mood(float exposure, float sat, Color filter, float bloom, float dark)
         {
-            var i = Instance; if (i == null || i._heroLight == null || i._key == null) return; i._ca.postExposure.value = exposure; i._ca.saturation.value = sat; i._ca.colorFilter.value = filter; i._bloom.intensity.value = bloom; i._bloom.threshold.value = Mathf.Lerp(1.05f, 0.9f, dark); i._heroLight.intensity = Mathf.Lerp(0.5f, 4f, dark); i._heroLight.range = Mathf.Lerp(7f, 10f, dark); i._key.intensity = Mathf.Lerp(0.85f, 0.6f, dark);
+            var i = Instance; if (i == null || i._heroLight == null || i._key == null) return; i._ca.postExposure.value = exposure + Mathf.Lerp(0.35f, 0.05f, dark); i._ca.saturation.value = sat; i._ca.colorFilter.value = filter; i._bloom.intensity.value = bloom; i._bloom.threshold.value = Mathf.Lerp(1.05f, 0.9f, dark); i._heroLight.intensity = Mathf.Lerp(0.5f, 4f, dark); i._heroLight.range = Mathf.Lerp(7f, 10f, dark); i._key.intensity = Mathf.Lerp(0.85f, 0.6f, dark);
         }
         public static bool HeroLight => Instance != null && Instance._heroLight != null;
+
+        /// <summary>A light from behind that only touches characters: it draws a bright line round every head and shoulder, so a pack never melts into the floor.</summary>
+        void Rim(Color c, float power)
+        {
+            var rim = new GameObject("Rim light").AddComponent<Light>(); rim.transform.SetParent(transform, false); rim.transform.rotation = Quaternion.Euler(24f, 205f, 0f); rim.type = LightType.Directional; rim.intensity = power; rim.color = c; rim.shadows = LightShadows.None; rim.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = 2u;
+        }
 
         struct Look { public Color Tint, Fog; public float Sat, Exposure; public Look(Color t, Color f, float s, float e) { Tint = t; Fog = f; Sat = s; Exposure = e; } }
         static Look For(Region r) => r switch
@@ -86,8 +92,8 @@ namespace TypeO
             {
                 if (_heroLight == null)
                 {   // the mountain: clear warm air, strong colours, soft glow
-                    _ca.colorFilter.value = Fortress.Current != null ? new Color(1f, 0.99f, 0.98f) : Color.white; _ca.postExposure.value = 0.35f; _ca.contrast.value = 10f; _ca.saturation.value = 2f; _smh.shadows.value = new Vector4(0.97f, 1f, 1.05f, 0.02f); _bloom.threshold.value = 1.05f; _bloom.intensity.value = 0.55f; _vig.intensity.value = 0.28f;
-                    _heroLight = new GameObject("Hero light").AddComponent<Light>(); _heroLight.transform.SetParent(pc.transform, false); _heroLight.transform.localPosition = new Vector3(-1.2f, 3.4f, -1.2f); _heroLight.type = LightType.Point; _heroLight.range = 7f; _heroLight.intensity = 1.6f; _heroLight.color = new Color(0.96f, 0.95f, 1f); _heroLight.shadows = LightShadows.None; var key = new GameObject("Character light").AddComponent<Light>(); key.transform.SetParent(transform, false); key.transform.rotation = Quaternion.Euler(32f, 30f, 0f); key.type = LightType.Directional; key.intensity = 1.5f; _key = key; key.color = new Color(0.97f, 0.98f, 1f); key.shadows = LightShadows.None; key.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = 2u;
+                    _ca.colorFilter.value = Fortress.Current != null ? new Color(1f, 0.99f, 0.98f) : Color.white; _ca.postExposure.value = Fortress.Current != null ? 0.6f : 0.5f; _ca.contrast.value = 12f; _ca.saturation.value = 2f; _smh.shadows.value = new Vector4(0.97f, 1f, 1.05f, 0.02f); _bloom.threshold.value = 1.05f; _bloom.intensity.value = 0.55f; _vig.intensity.value = 0.28f;
+                    _heroLight = new GameObject("Hero light").AddComponent<Light>(); _heroLight.transform.SetParent(pc.transform, false); _heroLight.transform.localPosition = new Vector3(-1.2f, 3.4f, -1.2f); _heroLight.type = LightType.Point; _heroLight.range = 7f; _heroLight.intensity = 1.6f; _heroLight.color = new Color(0.96f, 0.95f, 1f); _heroLight.shadows = LightShadows.None; var key = new GameObject("Character light").AddComponent<Light>(); key.transform.SetParent(transform, false); key.transform.rotation = Quaternion.Euler(32f, 30f, 0f); key.type = LightType.Directional; key.intensity = 1.5f; _key = key; key.color = new Color(0.97f, 0.98f, 1f); key.shadows = LightShadows.None; key.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = 2u; Rim(new Color(0.75f, 0.88f, 1f), 1.5f);
                 }
                 return;
             }
@@ -98,7 +104,7 @@ namespace TypeO
                 {
                     _ca.colorFilter.value = Realm.Now.Grade * new Color(0.95f, 0.98f, 1.03f);                // near neutral: the lights bring the colour (cold moon against warm fire)
                     _smh.shadows.value = new Vector4(0.96f, 1f, 1.06f, 0.02f);
-                    _ca.postExposure.value = 0.5f; _ca.contrast.value = 9f; _ca.saturation.value = 2f;
+                    _ca.postExposure.value = 0.55f; _ca.contrast.value = 20f; _ca.saturation.value = 6f; if (CameraRig.Instance != null) CameraRig.Instance.Distance = 14.8f;
                     _heroLight = new GameObject("Hero light").AddComponent<Light>(); _heroLight.transform.SetParent(pc.transform, false);
                     _heroLight.transform.localPosition = new Vector3(-1.2f, 4.2f, -1.2f); _heroLight.type = LightType.Point;
                     _heroLight.range = 12f; _heroLight.intensity = 2.6f; _heroLight.color = new Color(0.86f, 0.92f, 1f); _heroLight.shadows = LightShadows.None;
@@ -106,6 +112,7 @@ namespace TypeO
                     var key = new GameObject("Character light").AddComponent<Light>(); key.transform.SetParent(transform, false);
                     key.transform.rotation = Quaternion.Euler(38f, 20f, 0f); key.type = LightType.Directional; key.intensity = 2.2f; key.color = new Color(0.95f, 0.98f, 1f); key.shadows = LightShadows.None;
                     key.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = 2u;
+                    Rim(new Color(0.55f, 0.8f, 1f), 3.4f);
                 }
                 return;
             }

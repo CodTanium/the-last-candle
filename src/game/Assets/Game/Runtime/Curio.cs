@@ -1,3 +1,4 @@
+using TypeO.Core;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -41,7 +42,7 @@ namespace TypeO
                 case "eat": pc.Actor.Health.Heal(pc.Actor.Health.Max * 0.4f); Give(pc, 3, 180f); Sfx.Play("potion", at, 0.6f, 1.2f); _next = Time.time + 8f; break;
                 case "door": Sfx.Play("train_steam", at, 0.5f, 0.7f); Outland.From = Key; Session.Travel(Text); break;
                 case "lute": Sfx.Play("lute", at, 0.8f); Juice.Rise(at + Vector3.up, gold, 8, 0.4f, 1.2f); break;
-                case "candle": LootChest.Taken.Add("candle_" + Key); if (Shows != null) Shows.SetActive(true); Sfx.Play("key", at, 0.7f, 1.5f); Juice.Rise(at + Vector3.up * 0.8f, gold, 16, 0.4f, 1.6f); { int all = All.Count(c => c.Kind == "candle"), lit = All.Count(c => c.Kind == "candle" && c.Lit); if (lit < all) Hud.Toast($"The candle catches. {lit} of {all} are lit."); else { Hud.Toast("Every candle in the city burns. +400 ashes, +300 experience"); pc.Bag.Ashes += 400; pc.Progress.AddXp(300); Juice.Quest(true); QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "all_candles"); } } break;
+                case "candle": LootChest.Taken.Add("candle_" + Key); if (Shows != null) Shows.SetActive(true); Sfx.Play("key", at, 0.7f, 1.5f); Juice.Rise(at + Vector3.up * 0.8f, gold, 16, 0.4f, 1.6f); { int all = All.Count(c => c.Kind == "candle"), lit = All.Count(c => c.Kind == "candle" && c.Lit); if (lit < all) Hud.Toast($"The candle catches. {lit} of {all} are lit."); else { Hud.Toast("Every candle in the city burns. +400 ashes, +300 experience"); pc.Bag.Ashes += 400; pc.Progress.AddXp(300); if (ItemDb.Get("lg_eventide") != null) LootDrop.Drop(new ItemStack(ItemDb.Get("lg_eventide"), 1), at + (pc.transform.position - at).normalized, at + Vector3.up); Juice.Quest(true); QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "all_candles"); } } break;
             }
         }
     }

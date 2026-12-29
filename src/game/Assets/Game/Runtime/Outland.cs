@@ -1,3 +1,4 @@
+using TypeO.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,15 +16,15 @@ namespace TypeO
         public static Outland Current { get; private set; } public static string From = "";
         public string Kind = "Jungle", Title = "The Drowned Green"; public Light Sun; public float Shadows = 75f; public View Plain = new View { Pitch = 42f, Dist = 2f, Fov = 26f }; public List<View> Views = new List<View>(); public List<Renderer> Glowing = new List<Renderer>(); public float LastNight { get; private set; }
         public static bool Jungle => Current != null && Current.Kind == "Jungle"; public static bool Wreck => Current != null && Current.Kind == "Submarine";
-        static readonly int Hero = Shader.PropertyToID("_NGHero"), Canopy = Shader.PropertyToID("_NGCanopy"), GlowId = Shader.PropertyToID("_Glow"); float _shadow; UniversalRenderPipelineAsset _rp; RoomZone _room; bool _night, _set; Material _glow; Color _glow0;
+        static readonly int Hero = Shader.PropertyToID("_NGHero"), Canopy = Shader.PropertyToID("_NGCanopy"), GlowId = Shader.PropertyToID("_Glow"); float _shadow; UniversalRenderPipelineAsset _rp; RoomZone _room; bool _night, _set; readonly Dictionary<Material, (Material live, Color c)> _lights = new Dictionary<Material, (Material, Color)>();
 
-        static void Slain(EnemyBrain e) { if (e.Def.Id is "iron_leviathan" or "rootking") LootChest.Taken.Add("slain_" + e.Def.Id); } void OnEnable() => EnemyBrain.Killed += Slain; void OnDisable() => EnemyBrain.Killed -= Slain;
+        static void Slain(EnemyBrain e) { if (e.Def.Id is "iron_leviathan" or "rootking") { LootChest.Taken.Add("slain_" + e.Def.Id); foreach (var id in e.Def.Id == "rootking" ? new[] { "lg_wick" } : new[] { "lg_anchor", "lg_hatch" }) if (ItemDb.Get(id) != null) LootDrop.Drop(new ItemStack(ItemDb.Get(id), 1), e.transform.position, e.transform.position + Vector3.up * 2f); } } void OnEnable() => EnemyBrain.Killed += Slain; void OnDisable() => EnemyBrain.Killed -= Slain;
         void Awake() { Current = this; _rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (_rp != null) { _shadow = _rp.shadowDistance; _rp.shadowDistance = Shadows; } DynamicGI.UpdateEnvironment(); }
         void OnDestroy() { if (Current == this) Current = null; if (_rp != null && _shadow > 0) _rp.shadowDistance = _shadow; Shader.SetGlobalVector(Hero, Vector4.zero); Shader.SetGlobalFloat(Canopy, 0f); CameraRig.Scenic(0, 1, 0); }
         void Start()
         {
             if (Kind == "Jungle") gameObject.AddComponent<Ambience>(); if (!Title.StartsWith("-")) Hud.Banner(Title);
-            foreach (var r in Glowing) if (r != null) { var s = r.sharedMaterials; for (int i = 0; i < s.Length; i++) if (s[i] != null && s[i].name.StartsWith("Neon")) { if (_glow == null) { _glow = new Material(s[i]); _glow0 = _glow.GetColor(GlowId); } s[i] = _glow; } r.sharedMaterials = s; }
+            foreach (var r in Glowing) if (r != null) { var s = r.sharedMaterials; for (int i = 0; i < s.Length; i++) if (s[i] != null && (s[i].name.StartsWith("Neon") || s[i].name.StartsWith("JGl") || s[i].name.StartsWith("JNight"))) { if (!_lights.TryGetValue(s[i], out var g)) { var m = new Material(s[i]); _lights[s[i]] = g = (m, m.GetColor(GlowId)); } s[i] = g.live; } r.sharedMaterials = s; }
         }
         void Arrive() { _set = true; if (From == "") return; foreach (var s in FindObjectsByType<SceneMark>(FindObjectsSortMode.None)) if (s.From == From) { PlayerController.Instance.Teleport(s.transform.position); CameraRig.Snap(); } From = ""; }
         public static bool Beaten(string boss) => LootChest.Taken.Contains("slain_" + boss);
@@ -35,7 +36,7 @@ namespace TypeO
             var pc = PlayerController.Instance; if (pc == null) return; if (!_set) Arrive(); var p = pc.transform.position;
             foreach (var r in RoomZone.All) if (r != _room && r.Inside(p, -1f)) { _room = r; if (r.Title != "" && Time.timeSinceLevelLoad > 4f) { Hud.Banner(r.Title); Sfx.Play("key", r.transform.position, 0.35f, 0.5f); } }
             if (Kind != "Jungle") return; bool night = Ambience.IsNight; if (night != _night || LastNight == 0f) { if (LastNight != 0f) { Hud.Toast(night ? "Night falls. The hunters wake." : "Morning. The jungle fills again."); Sfx.Play(night ? "jungle_roar" : "jungle_macaw", p + Vector3.forward * 12f, 0.7f); } _night = night; LastNight = Time.time; foreach (var r in RoomZone.All) r.Again(night); }
-            float dark = Ambience.Current != null ? Ambience.Current.Night : 0f; Shader.SetGlobalFloat(Canopy, 0.75f * (1f - 0.6f * dark)); if (_glow != null) { var c = _glow0 * Mathf.Lerp(0.22f, 1.25f, Mathf.Max(dark, 0.5f * Ambience.Current.Raindrops)) * (0.9f + 0.1f * Mathf.Sin(Time.time * 1.3f)); c.a = _glow0.a; _glow.SetColor(GlowId, c); }
+            float dark = Ambience.Current != null ? Ambience.Current.Night : 0f; Shader.SetGlobalFloat(Canopy, 0.75f * (1f - 0.6f * dark)); float wake = Mathf.Lerp(0.25f, 1.3f, Mathf.Max(dark, Ambience.Current != null ? 0.5f * Ambience.Current.Raindrops : 0f)) * (0.9f + 0.1f * Mathf.Sin(Time.time * 1.3f)); foreach (var g in _lights.Values) { var c = g.c * wake; c.a = g.c.a; g.live.SetColor(GlowId, c); }
         }
 
         void LateUpdate()

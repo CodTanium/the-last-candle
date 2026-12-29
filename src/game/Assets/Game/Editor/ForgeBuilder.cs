@@ -15,8 +15,8 @@ namespace TypeO.EditorTools
 
         public static string Build(int max = 12, bool all = false)
         {
-            AssetDatabase.Refresh(); var log = ""; int made = 0; var stiff = new HashSet<string>(File.ReadAllLines("Assets/Game/Resources/Data/bestiary.txt").Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('|')).Where(p => p[2] != "X" && (p[6] is "ghoul" or "skull" or "sack" or "candle" or "stone" or "cage" or "mushroom" || p[4] == "fat")).Select(p => p[0])) { "bone_thrall", "treant", "puglin", "hollow_husk" };
-            foreach (var first in AssetDatabase.GetSubFolders(Root).Concat(new[] { $"{Rich}/hollow_husk", $"{Rich}/gloam_archer" }))   // the last two were never made by forge.py
+            AssetDatabase.Refresh(); var log = ""; int made = 0; var stiff = new HashSet<string>(File.ReadAllLines("Assets/Game/Resources/Data/bestiary.txt").Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('|')).Where(p => p[2] != "X" && (p[6] is "ghoul" or "skull" or "sack" or "candle" or "stone" or "cage" or "mushroom" || p[4] == "fat")).Select(p => p[0])) { "bone_thrall", "treant", "puglin", "hollow_husk", "vine_brute", "spore_toad", "drowned_sailor", "lamp_diver" };
+            foreach (var first in AssetDatabase.GetSubFolders(Root).Concat(new[] { "hollow_husk", "gloam_archer", "mire_stalker", "thorn_shaman", "vine_brute", "spore_toad", "canopy_hunter", "needle_wasp", "drowned_sailor", "brine_crawler", "pipe_eel", "lamp_diver", "torpedo_haunt", "rootking", "iron_leviathan" }.Select(x => $"{Rich}/{x}")))   // the last two were never made by forge.py
             {
                 string n = Path.GetFileName(first), dir = Best(first, n), fbx = $"{dir}/{n}.fbx"; if (!File.Exists(fbx) || !HasPicture(dir, n)) continue; string done = $"Assets/Game/Resources/Characters/{n}.prefab"; if (!all && File.Exists(done) && File.GetLastWriteTimeUtc(done) > File.GetLastWriteTimeUtc(fbx)) continue; if (made >= max) { log += "MORE\n"; break; } made++;
                 Pictures(dir, n);
@@ -40,7 +40,7 @@ namespace TypeO.EditorTools
         public static void Pictures(string dir, string n) { Picture(Pic(dir, n, "Color"), true, false); Picture(Pic(dir, n, "Normal"), false, true); Picture(Pic(dir, n, "Mask"), false, false); }
         static void Picture(string path, bool colour, bool normal)
         {
-            var t = (TextureImporter)AssetImporter.GetAtPath(path); t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = colour; t.alphaSource = colour || normal ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; bool rich = path.StartsWith(Rich); bool boss = Bestiary.Bosses.Any(b => path.Contains("/" + b.Model + "/")); t.maxTextureSize = rich && boss ? 2048 : 1024;   // seen from above 1024 is enough; the grain below fills in the rest up close
+            var t = (TextureImporter)AssetImporter.GetAtPath(path); t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = colour; t.alphaSource = colour || normal ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; bool rich = path.StartsWith(Rich); bool boss = Bestiary.Bosses.Any(b => path.Contains("/" + b.Model + "/")) || path.Contains("/rootking/") || path.Contains("/iron_leviathan/"); t.maxTextureSize = path.Contains("/iron_leviathan/") ? 4096 : rich && boss ? 2048 : 1024;   // seen from above 1024 is enough; the grain below fills in the rest up close
             t.mipmapEnabled = true; if (rich) { t.anisoLevel = 4; t.textureCompression = colour || normal ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed; } t.SaveAndReimport();
         }
 
@@ -67,7 +67,7 @@ namespace TypeO.EditorTools
         /// <summary>Gives every finished model the grain and the picture sizes above, without importing the meshes again.</summary>
         public static string Grain()
         {
-            int n = 0, pics = 0; foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { Rich })) { var p = AssetDatabase.GUIDToAssetPath(guid); if (!p.EndsWith("_Skin.mat")) continue; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m.GetTexture("_DetailNormalMap") == null) { Detail(m, 1f); EditorUtility.SetDirty(m); n++; } string dir = Path.GetDirectoryName(p).Replace('\\', '/'), id = Path.GetFileName(dir); bool boss = Bestiary.Bosses.Any(b => b.Model == id); int want = boss ? 2048 : 1024; foreach (var tag in new[] { "Color", "Normal" }) if (AssetImporter.GetAtPath(Pic(dir, id, tag)) is TextureImporter t && t.maxTextureSize != want) { t.maxTextureSize = want; t.SaveAndReimport(); pics++; } if (pics > 40) { AssetDatabase.SaveAssets(); return $"MORE grain {n} pictures {pics}"; } }
+            int n = 0, pics = 0; foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { Rich })) { var p = AssetDatabase.GUIDToAssetPath(guid); if (!p.EndsWith("_Skin.mat")) continue; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m.GetTexture("_DetailNormalMap") == null) { Detail(m, 1f); EditorUtility.SetDirty(m); n++; } string dir = Path.GetDirectoryName(p).Replace('\\', '/'), id = Path.GetFileName(dir); bool boss = Bestiary.Bosses.Any(b => b.Model == id) || id is "rootking" or "iron_leviathan"; int want = boss ? 2048 : 1024; foreach (var tag in new[] { "Color", "Normal" }) if (AssetImporter.GetAtPath(Pic(dir, id, tag)) is TextureImporter t && t.maxTextureSize != want) { t.maxTextureSize = want; t.SaveAndReimport(); pics++; } if (pics > 40) { AssetDatabase.SaveAssets(); return $"MORE grain {n} pictures {pics}"; } }
             AssetDatabase.SaveAssets(); return $"done grain {n} pictures {pics}";
         }
         public static Material Glow(string dir, Material from)

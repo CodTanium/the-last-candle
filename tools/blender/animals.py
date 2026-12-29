@@ -156,13 +156,11 @@ def village_rooster(k): return _bird(k, (.30, .07, .035), (.42, .16, .04), (.025
 
 @obj
 def village_tapir(k):
-    """a tapir of the river: black front and legs, pale saddle, a short soft trunk"""
-    s = hide((.62, .60, .54), spots=((.04, .038, .045), .5, .30), rough=.75); d = hide((.045, .042, .05), name='dark', rough=.7); h = hoof(); k.tube([(0, .62, .80), (0, .42, .80), (0, .1, .74), (0, -.22, .74), (0, -.44, .80)], [.17, .27, .31, .28, .19], n=30); k.ball((0, .42, .82), (.26, .26, .25)); k.ball((0, -.32, .76), (.25, .26, .28))
-    main = k.body; k.body = []
+    """a tapir of the river: dark brown, one skin, pale lips and ear rims, a short soft trunk"""
+    s = hide((.17, .115, .085), spots=((.075, .055, .05), .7, .5), rough=.72); d = hide((.045, .042, .05), name='dark', rough=.7); h = hoof(); k.tube([(0, .62, .80), (0, .42, .80), (0, .1, .74), (0, -.22, .74), (0, -.44, .80)], [.17, .27, .31, .28, .19], n=30); k.ball((0, .42, .82), (.26, .26, .25)); k.ball((0, -.32, .76), (.25, .26, .28))
     for x in (-.15, .15): leg(k, x, -.32, .58, .092, True, h); leg(k, x, .42, .58, .10, False, h)
     k.limb((0, -.38, .86), (0, -.66, .98), .20, .15, n=20); head(k, (0, -.76, 1.0), (0, -1.04, .86), .135, .075, None, .92); k.tube([(0, -1.02, .88), (0, -1.12, .84), (0, -1.16, .74)], [.072, .058, .042], n=14)
-    for o in k.body: o.data.materials.clear(); o.data.materials.append(d); o['bone'] = B
-    k.parts += k.body; k.body = main; [ear(k, (x * .08, -.70, 1.10), (x * .15, -.68, 1.21), .045, d, nose((.4, .33, .32))) for x in (-1, 1)]; k.tube([(0, .74, .86), (0, .82, .80), (0, .84, .70)], [.035, .026, .008], d, B, 8); F.fur(k, d, [((q * .01, -.50 - j * .03, 1.075 + .008 * j), (q * .2, .5, .9), B, 1) for j in range(9) for q in (-1, 0, 1)], .05, .006)
+    [ear(k, (x * .08, -.70, 1.10), (x * .15, -.68, 1.21), .045, d, nose((.4, .33, .32))) for x in (-1, 1)]; k.tube([(0, .74, .86), (0, .82, .80), (0, .84, .70)], [.035, .026, .008], d, B, 8); F.fur(k, d, [((q * .01, -.50 - j * .03, 1.075 + .008 * j), (q * .2, .5, .9), B, 1) for j in range(9) for q in (-1, 0, 1)], .05, .006)
     return dict(skin=s, voxel=.012, smooth=6, amp=.003, scale=9, tris=9500)
 
 
@@ -171,6 +169,5 @@ def village_capybara(k):
     """the big calm rodent: a barrel, a blunt square nose, small ears"""
     s = hide((.40, .23, .11), spots=((.24, .13, .06), 1.2, .5)); h = hoof((.10, .08, .07)); n = nose((.13, .08, .07)); k.tube([(0, .42, .36), (0, .30, .37), (0, .04, .345), (0, -.20, .36), (0, -.34, .42)], [.11, .19, .215, .19, .135], n=28); k.ball((0, .28, .38), (.185, .18, .18))
     for x in (-.10, .10): leg(k, x, -.20, .26, .052, True, h, False); leg(k, x, .25, .26, .058, False, h, False)
-    head(k, (0, -.44, .52), (0, -.68, .47), .115, .082, None, .95); k.ball((0, -.62, .485), (.082, .10, .088)); k.ball((0, -.70, .515), (.045, .02, .026), n, B, seg=16); [ear(k, (x * .075, -.38, .615), (x * .10, -.36, .665), .03, s) for x in (-1, 1)]
-    F.fur(k, hide((.46, .28, .14), name='wool'), [((cos(a) * .15, .34 - j * .09, .40 + sin(a) * .15), (cos(a) * .5, .9, sin(a) * .4), B, 1) for j in range(8) for a in [q * .36 + .5 for q in range(7)]], .05, .005)
+    head(k, (0, -.44, .52), (0, -.68, .47), .115, .082, None, .95); k.ball((0, -.62, .485), (.082, .10, .088)); k.ball((0, -.70, .515), (.045, .02, .026), n, B, seg=16); [ear(k, (x * .055, -.385, .595), (x * .10, -.36, .675), .032, s) for x in (-1, 1)]
     return dict(skin=s, voxel=.0085, smooth=5, amp=.003, scale=13, tris=9000)

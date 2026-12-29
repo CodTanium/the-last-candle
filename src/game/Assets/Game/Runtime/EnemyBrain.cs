@@ -23,7 +23,8 @@ namespace TypeO
         public AiState State { get; private set; } = AiState.Idle;
         public Actor Actor { get; private set; }
         public int BossPhase { get; private set; } = 1;
-        public int Tier = 1;
+        public int Tier = 1; /// <summary>One of the crowd round the real pack: falls fast, hits softer, gives less.</summary>
+        public bool Lesser;
         /// <summary>The room it lives in: when one sees the hero, its neighbours hear it.</summary>
         [System.NonSerialized] public RoomZone Pack;
         float _wanderAt;
@@ -52,10 +53,10 @@ namespace TypeO
             Def = EnemyDef.Defaults.TryGetValue(EnemyId, out var d) ? d : EnemyDef.Defaults["husk"];
             var stats = Def.ToStats();
             Elites.ApplyAll(stats, Affixes);
-            stats.Add(new StatMod(StatId.MaxHealth, 0f, Realm.Health * (IsBoss ? 1.45f : 1f) - 1f, "tier")); stats.Add(new StatMod(StatId.Damage, Realm.Damage - 1f, 0f, "tier"));
+            stats.Add(new StatMod(StatId.MaxHealth, 0f, Realm.Health * (IsBoss ? 1.45f : Lesser ? 0.38f : 1f) - 1f, "tier")); stats.Add(new StatMod(StatId.Damage, Realm.Damage * (Lesser ? 0.55f : 1f) - 1f, 0f, "tier"));
             Actor.Init(stats);
             Actor.Team = Team.Enemy; Actor.DisplayName = IsElite ? $"{Def.Name} ({string.Join(", ", Affixes)})" : Def.Name;
-            Actor.XpValue = Def.Xp * 1.9f * (1f + 0.35f * (CryptRoom.Depth - 1)) * (IsElite ? 3f : 1f);
+            Actor.XpValue = Def.Xp * 1.9f * (1f + 0.35f * (CryptRoom.Depth - 1)) * (IsElite ? 3f : Lesser ? 0.34f : 1f);
             Actor.Radius = Def.Role == EnemyRole.Boss ? 2.3f : Def.Role == EnemyRole.Brute ? 0.8f : 0.45f;
             if (IsElite) { var ec = EliteColor(Affixes[0]); Actor.SetTint(ec * 0.09f); var aura = new GameObject("aura").AddComponent<Light>(); aura.transform.SetParent(transform, false); aura.transform.localPosition = Vector3.up * 0.7f; aura.type = LightType.Point; aura.color = ec; aura.range = 4.5f; aura.intensity = 5f; aura.shadows = LightShadows.None; }
             if (IsBoss) { var glow = new GameObject("boss light").AddComponent<Light>(); glow.transform.SetParent(transform, false); var side = Quaternion.Inverse(transform.rotation) * -CameraRig.Forward; glow.transform.localPosition = side * (Actor.Radius + 3.5f) + Vector3.up * 8f; glow.type = LightType.Point; glow.color = Color.Lerp(new Color(1f, 0.72f, 0.5f), BossGlow, 0.35f); glow.range = 16f; glow.intensity = 55f; glow.shadows = LightShadows.None; }   // so the giant is seen in a dark hall
@@ -136,7 +137,7 @@ namespace TypeO
             if (_agent.isOnNavMesh) _agent.isStopped = true;
             _agent.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
-            if (IsBoss) MindEnd(); LastWish(); if (!Small && !_echo) LootDrop.Spawn(transform.position, IsBoss, IsElite, transform.position + Vector3.up);
+            if (IsBoss) MindEnd(); LastWish(); if (!Small && !_echo && (!Lesser || Random.value < 0.3f)) LootDrop.Spawn(transform.position, IsBoss, IsElite, transform.position + Vector3.up);
             Killed?.Invoke(this);
             PlayerController.Instance?.OnEnemyDown(this);
         }

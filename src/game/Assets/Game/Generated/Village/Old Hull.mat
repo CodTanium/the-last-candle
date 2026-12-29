@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Old Hull
+  m_Shader: {fileID: 4800000, guid: 3c8d4804b76eccb42bb802b6d5347437, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Map:
+        m_Texture: {fileID: 2800000, guid: 0ab1311631cc4ef4faf9a39f5163aff2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Nrm:
+        m_Texture: {fileID: 2800000, guid: 34ef68cb7148a9042bc6879c7bca9c63, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Edge: 0.7
+    - _Fade: 0
+    - _FadeY: 0
+    - _Local: 1
+    - _Metal: 0.1
+    - _Moss: 0.8
+    - _Relief: 0.7
+    - _Scale: 0.9
+    - _Smooth: 0.34
+    - _Through: 0
+    - _Wind: 0
+    - _Window: 1
+    m_Colors:
+    - _Glow: {r: 0, g: 0, b: 0, a: 0}
+    - _Tint: {r: 0.15, g: 0.2, b: 0.2, a: 1}
+    - _Tint2: {r: 0.43, g: 0.23, b: 0.13, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

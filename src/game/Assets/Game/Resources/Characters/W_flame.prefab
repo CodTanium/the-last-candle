@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 6124541750623252023}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0000420087, y: 0.2219722, z: 0.017976243}
+  m_LocalPosition: {x: -0.0012573828, y: 0.62112415, z: -0.000053788768}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42,9 +42,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.34999993, b: 0.049999967, a: 1}
-  m_Intensity: 4
-  m_Range: 5.5
+  m_Color: {r: 1, g: 0.29999995, b: 0.03, a: 1}
+  m_Intensity: 1.6
+  m_Range: 2.4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -157,7 +157,7 @@ Transform:
   m_GameObject: {fileID: 6218253244408872306}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.014461994, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -197,7 +197,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 4dfa66ffe622b5549854653413abbac2, type: 2}
-  - {fileID: 2100000, guid: c108c538b7e548847ba49d980669c132, type: 2}
+  - {fileID: 2100000, guid: f3ed303c4e9f0554ab15283aa5c5a96b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

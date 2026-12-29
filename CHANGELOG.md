@@ -1,6 +1,12 @@
 # Changelog
 
 ## Not released yet
+- **The Drowned Green:** a jungle hunting ground behind the green portal: fern road, a great fig tree, a drowned idol, a rotten camp, a waterfall, and a wide river you can cross. 45 new models. Day and night change who hunts you; macaws, moths, bats, fish and a herd of tapirs and capybaras live there by the clock. Glowing flowers open at night. The Green Regent rules it.
+- **The Iron Wreck:** a rusted submarine lies in the river. Go in through the wound in its side: eight rooms on the upper deck, a stair at the stern, three flooded holds below, and a cave under the broken keel where the Captain Below waits. 47 new models, logs to read, seven chests.
+- **13 new monsters and bosses** for both places, all with their own skin and moves.
+- **Weapons:** every weapon model is new, and nine legendary ones have one burning part that breathes and flares when you strike: Wickbrand, The Ninth Word, Spine of Cinderhold, Eventide's Last Whistle, Drowned Man's Anchor, Bell of the Ninth Hour, Crown of Nine Candles, Ember Fang and the shield Leviathan's Hatch.
+- **Packs are three times bigger:** most are weaker followers round their leader, so it is a crowd and not a wall.
+- **Light:** the light that belongs to characters no longer falls on floors and walls (it did, everywhere, and made the picture flat). Halls are dark with warm pools of light, characters have a bright edge, the camera is closer.
 - **Highcandle Castle:** houses 4 and 7 are gone. In their place one big castle runs south from the town in three steps: the outer ward, the royal court with the keep, and the round garden of the guardians over the valley. You can walk all of it. Walls between you and the camera fade away. Level design only for now: no enemies yet.
 - **The night line:** a railway behind the town with a viaduct, a tunnel, a glass-roofed station and the steam train "Eventide". It comes in, stands ten minutes (travellers get off, wait and board), whistles and drives away; three minutes later the next one comes.
 - **The caravan:** a bazaar with camels, wagons, tents and five traders. It walks up the mountain road, opens for eight minutes, folds up and walks away.

@@ -656,8 +656,8 @@ MonoBehaviour:
   TintStrength: 1
   YawFix: 0
   Source: Skeleton
-  Walk: 1.0487504
-  Run: 1.0592378
+  Walk: 0.9102308
+  Run: 0.9193331
   WalkAt: 3
   RunAt: 3
   Steps: []

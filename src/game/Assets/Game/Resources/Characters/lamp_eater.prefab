@@ -423,16 +423,16 @@ MonoBehaviour:
   TintStrength: 0.15
   YawFix: 180
   Source: tools/remodel/rich.py
-  Walk: 0.33327764
-  Run: 1.8033812
+  Walk: 0.35111585
+  Run: 2.2152166
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.35211453
-  - 0.3622051
-  - 1.091641
-  - 1.606619
-  - 2.2215207
+  - 0.35111585
+  - 0.3611778
+  - 1.088544
+  - 1.6020603
+  - 2.2152166
   Pin: 
   OwnArmour: 0
 --- !u!1 &6140665911996760340

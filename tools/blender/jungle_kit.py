@@ -28,6 +28,8 @@ def show_mat(n):
         s = ma('ADD', ma('ADD', ma('MULTIPLY', xy.outputs[2], .42), ma('MULTIPLY', sp.outputs[2], .42)), ma('MULTIPLY', ma('SUBTRACT', no.outputs[0], .5), 1.1)); r = N.new('ShaderNodeMapRange'); r.inputs[1].default_value = .44; r.inputs[2].default_value = .72; r.inputs[4].default_value = MOSS[n]; ln(s, r.inputs[0]); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; ln(r.outputs[0], x.inputs[0]); ln(src, x.inputs[6]); x.inputs[7].default_value = (.05, .085, .012, 1); ln(x.outputs[2], b.inputs['Base Color'])
     return m
 F.show_mat = show_mat
+_close = F.close_up
+F.close_up = lambda n, o, pics: _close(n, o, pics, float(os.environ.get('PITCH', 38)), float(os.environ.get('YAW', -22)))      # YAW=0 PITCH=15: from the front
 MAKE = {}; GROUPS = {}
 def piece(group, tris=60000, low=0.0, reach=2.2):
     def d(f):
@@ -117,7 +119,7 @@ def trunk(k, H, r0, r1, fins, seed, m='JBark', lean=(0, 0), nu=64, nv=26, flare=
 def fin(k, a0, out, hi, th, r0, m='JBark', g=.5, nu=22, nv=13):
     """one buttress root: a high board at the trunk that runs out over the ground like a snake"""
     o = k.R.uniform(0, 50); u = np.linspace(0, 1, nu); s = r0 * .3 + (out - r0 * .3) * u; sway = (.10 * out * np.sin(u * 5 + o) + .06 * out * np.sin(u * 9 + o * 2)) * u ** 1.2; d = A(cos(a0), sin(a0), 0); q = A(-sin(a0), cos(a0), 0); v = np.linspace(-1, 1, nv); uu, vv = np.meshgrid(np.arange(nu), v, indexing='ij'); h = hi * (1 - u) ** 2.3 + th * .75 * (1 - u ** 3) + .02; w = th * (.55 + .6 * u) * (1 - .75 * u ** 4); H = h[uu]; av = np.abs(vv); z = H * (1 - av ** 2.6); y = np.sign(vv) * w[uu] * (.30 + .70 * (1 - z / np.maximum(H, .01)) ** 2) * np.minimum(1, av * 2.2); P = A(0, 0, 0) + d * s[uu][..., None] + q * (sway[uu] + y)[..., None]; P[..., 2] = z - .12 * u[uu] ** 3; P += .05 * th * nz(P * 2.2 + o, 5)[..., None]
-    k.net(P, m, g=np.clip(g + .16 * nz(P * .8 + o, 8), 0, 1), b=.3 + .5 * (1 - av) ** 2, flip=True)
+    k.net(P, m, g=np.clip(g + .16 * nz(P * .8 + o, 8), 0, 1), b=.3 + .5 * (1 - av) ** 2, flip=False)
     e = P[-1, nv // 2]
     for j in range(2): a1 = a0 + k.R.uniform(-.7, .7); L = k.R.uniform(.5, 1.2) * out * .35; k.tube(spline([e - d * .25 * out + A(0, 0, .05), e + A(0, 0, .03), e + A(cos(a1), sin(a1), 0) * L * .5 + A(0, 0, .02), e + A(cos(a1), sin(a1), 0) * L - A(0, 0, .12)], 7), np.linspace(th * .42, th * .12, 7), m, 6, g, .4)
 def liana(k, a, c, sag, r=.05, m='JBark', leaf=None, n=12, every=.5, b=.0):
@@ -137,9 +139,10 @@ def world(k):
     v = np.concatenate(k.v); f = [tuple(q) for t, _, _ in k.f for q in t]; return BVHTree.FromPolygons([tuple(q) for q in v], f)
 def drop(tree, x, y, z=60.0):
     h, n, _, _ = tree.ray_cast((x, y, z), (0, 0, -1)); return (None, None) if h is None else (np.array(h), np.array(n))
+ARCH = tpl((0, .3, .65, 1), (.45, 1, .75, 0), .25, .62); ARCHO = tpl((0, .35, .75, 1), (.25, .95, .85, 0), .15, .5)
 def tuft(k, at, N=(0, 0, 1), s=.4, m='JLeaf', n=7, t=LANCE, W=.28, g=None, b=.35):
-    """a rosette: fern-like leaves out of one point"""
-    q = look(N); a = np.arange(n) * T / n + k.R.uniform(0, 6); e = k.R.uniform(.35, .95, n); D = np.stack([np.cos(a), np.sin(a), e], 1) @ q.T; U = np.stack([-np.cos(a) * e, -np.sin(a) * e, 0 * a + 1], 1) @ q.T; leaves(k, np.repeat(np.asarray(at, float)[None], n, 0), D, U, s * k.R.uniform(.7, 1.2, n), s * W, t, m, g, b)
+    """a rosette that arches: outer leaves low and dark, inner ones upright and light"""
+    q = look(N); n = int(n * 1.7); W = W * .62 if t is LANCE else W * .8; t = ARCH if t is LANCE else ARCHO if t is OVAL else t; i = np.arange(n) / n; a = np.arange(n) * 2.399963 + k.R.uniform(0, 6); e = .35 + 1.75 * i + k.R.uniform(-.15, .15, n); D = np.stack([np.cos(a), np.sin(a), e], 1) @ q.T; U = np.stack([-np.cos(a) * e, -np.sin(a) * e, 0 * a + 1], 1) @ q.T; ln = s * k.R.uniform(.75, 1.25, n) * (1.1 - .35 * i); leaves(k, np.repeat(np.asarray(at, float)[None], n, 0), D, U, ln, ln * W, t, m, (.28 + .45 * i) if g is None else g, b)
 def overgrow(k, box, n, s=.35, ms=('JLeaf', 'JLime', 'JTeal'), flat=.35, tree=None, z=60.0, low=-9.0):
     """plants settle on what looks up"""
     tr = tree or world(k); done = 0
@@ -334,21 +337,21 @@ def jcliff(k, w, d, h, seed, nu, nv, lean, roots, ferns):
         tuft(k, c, unit(m + A(0, 0, .9)), R.uniform(.45, 1.15), ('JLeaf', 'JLime', 'JTeal', 'JLeaf', 'JWine')[R.randint(5)], R.randint(6, 10), (LANCE, OVAL, HEART)[R.randint(3)], R.uniform(.22, .5)); n += 1
     for i in range(ferns // 3): u = R.uniform(.15, .85); c, m = on(u, R.uniform(.72, .9)); L = R.uniform(1.2, 3.2); s_ = np.linspace(0, 1, 7); v = R.uniform(.55, .9); p = np.array([(lambda q: q[0] + q[1] * .12)(on(u + .01 * sin(j * 9), v - j * L / h)) for j in s_]); k.tube(p, .015, 'JLeaf', 3, .4, .1, caps=False); twine(k, p, ('JLime', 'JLeaf', 'JTeal')[i % 3], .2, .34, HEART, .3)
     [flower(k, c + m * .15, m + A(0, -.3, .4), .22, ('JPink', 'JOrange', 'JViolet')[i % 3], 5) for i in range(7) for c, m in [on(R.uniform(.2, .8), R.uniform(.2, .8))]]; k.sharp = 34; k.reach = 3
-@piece('stone', 34000)
-def jg_cliff_a(k): jcliff(k, 12, 5, 10.8, 13, 116, 84, .14, 12, 46)
-@piece('stone', 34000)
+@piece('stone', 38000)
+def jg_cliff_a(k): jcliff(k, 12, 5, 10.8, 23, 116, 84, .14, 12, 46)
+@piece('stone', 38000)
 def jg_cliff_b(k): jcliff(k, 12.5, 5.5, 11.6, 57, 116, 84, .24, 9, 52)
 def boulder(k, size, seed, nu=64, nv=40):
-    size = np.array(size); a = np.arange(nu) * T / nu; t = np.linspace(.0, pi * .72, nv); aa, tt = np.meshgrid(a, t, indexing='ij'); u = np.stack([np.cos(aa) * np.sin(tt), np.sin(aa) * np.sin(tt), np.cos(tt)], -1); u = np.sign(u) * np.abs(u) ** .85; P = u * size / 2; D, sh = F.skin(P, u, seed, size.min() / 3.4, ((2.4, .95), (1.1, .8), (.5, .7))); P = P + u * D[..., None]; P[..., 2] += size[2] * .30; k.net(P, 'JRock', True, False, g=.5, b=np.clip(u[..., 2], 0, 1) * .75, dark=sh, flip=False); k.sharp = 32
+    size = np.array(size); a = np.arange(nu) * T / nu; t = np.linspace(.0, pi * .72, nv); aa, tt = np.meshgrid(a, t, indexing='ij'); u = np.stack([np.cos(aa) * np.sin(tt), np.sin(aa) * np.sin(tt), np.cos(tt)], -1); u = np.sign(u) * np.abs(u) ** .85; P = u * size / 2; D, sh = F.skin(P, u, seed, size.min() / 3.4, ((2.4, .95), (1.1, .8), (.5, .7))); P = P + u * D[..., None]; P[..., 2] += size[2] * .30; k.net(P, 'JRock', True, False, g=.5, b=np.clip(u[..., 2], 0, 1) * .75, dark=sh, flip=True); k.sharp = 32
 @piece('stone', 7000)
 def jg_boulder_a(k): boulder(k, (3.4, 2.8, 2.9), 21); overgrow(k, (-1.3, 1.3, -1.1, 1.1), 9, .42); [k.rock((x, y, .1), .5 * s_, 'JRock', 2, b=.4) for x, y, s_ in ((1.7, -.9, 1), (-1.6, -1.1, .8), (1.2, -1.5, .6))]
 @piece('stone', 7000)
 def jg_boulder_b(k): boulder(k, (2.2, 1.9, 1.5), 44, 52, 30); R = k.R; [boulder_small(k, c, r_) for c, r_ in (((1.3, -.4, .2), .75), ((-1.1, -.7, .15), .6), ((.4, -1.2, .1), .45))]; overgrow(k, (-1.2, 1.4, -1, .9), 8, .36)
 def boulder_small(k, c, r): k.rock(c, (r * 1.2, r, r * .9), 'JRock', 3, b=.5)
-@piece('stone', 14000, low=-2.9)
+@piece('stone', 18000, low=-2.9)
 def jg_bank(k):
     """8 m of river bank, the edge at y 0 (z 0), the water side at -Y going down 2.5 m. Both ends fit the next one"""
-    k.low = -2.9; R = k.R; nu, nv = 82, 44; x = np.linspace(-4, 4, nu); w = np.linspace(0, 1, nv); X, W = np.meshgrid(x, w, indexing='ij'); per = lambda q, s_: nz(np.stack([np.cos(X * T / 8) * q * 1.27, np.sin(X * T / 8) * q * 1.27, W * q * 3 + s_], -1), int(s_)); Y = 1.6 - W * 5.0; edge = .30 * per(1.3, 3) + .15 * per(3, 5); Z = -2.6 * ss(1.0 + 0, 4.6, (W * 5.0) - .9 + edge) - .55 * ss(1.5, 1.95, W * 5.0 + edge) ; Z = Z + (.10 * per(4, 7) + .05 * per(9, 9)) * ss(.0, .25, W); Y = Y + .16 * per(5, 11) * ss(1.2, 2.4, W * 5) ; k.net(np.stack([X, Y, Z], -1), 'JMud', g=np.clip(.55 + .25 * per(2.2, 13) - .25 * ss(-.6, -2, Z), 0, 1), b=np.clip(.75 + Z * .55, 0, 1), flip=True); tr = world(k)
+    k.low = -2.9; R = k.R; nu, nv = 66, 36; x = np.linspace(-4, 4, nu); w = np.linspace(0, 1, nv); X, W = np.meshgrid(x, w, indexing='ij'); per = lambda q, s_: nz(np.stack([np.cos(X * T / 8) * q * 1.27, np.sin(X * T / 8) * q * 1.27, W * q * 3 + s_], -1), int(s_)); Y = 1.6 - W * 5.0; edge = .30 * per(1.3, 3) + .15 * per(3, 5); Z = -2.6 * ss(1.0 + 0, 4.6, (W * 5.0) - .9 + edge) - .55 * ss(1.5, 1.95, W * 5.0 + edge) ; Z = Z + (.10 * per(4, 7) + .05 * per(9, 9)) * ss(.0, .25, W); Y = Y + .16 * per(5, 11) * ss(1.2, 2.4, W * 5) ; k.net(np.stack([X, Y, Z], -1), 'JMud', g=np.clip(.55 + .25 * per(2.2, 13) - .25 * ss(-.6, -2, Z), 0, 1), b=np.clip(.75 + Z * .55, 0, 1), flip=True); tr = world(k)
     for i in range(16):
         x0 = R.uniform(-3.6, 3.6); n = 12; t = np.linspace(0, 1, n); y = 1.2 - t * R.uniform(2.4, 4.2); xx = x0 + .35 * np.sin(t * 5 + i) + R.uniform(-.7, .7) * t; r0 = R.uniform(.05, .17); p = []
         for a, b in zip(xx, y): h, _ = drop(tr, float(np.clip(a, -3.95, 3.95)), b); p.append((np.clip(a, -3.9, 3.9), b, (h[2] if h is not None else -2.6) + r0 * .45))
@@ -358,35 +361,35 @@ def jg_bank(k):
     for i in range(12): x0 = R.uniform(-3.7, 3.7); h, _ = drop(tr, x0, -.15); n = 6; p = h + np.stack([.05 * np.sin(np.arange(n)), -.09 * np.arange(n), -.16 * np.arange(n) + .1], 1); k.tube(p, .014, 'JLeaf', 3, .4, .2, caps=False); twine(k, p, 'JLime' if i % 2 else 'JLeaf', .13, .24, HEART, .3)
 
 # ================================================================= the river people: frog and jaguar in one god, water lines that shine
-def etch(k, tree, lines, r=.022, m='JGlyph', y0=-30.0, g=.6):
+def etch(k, tree, lines, r=.02, m='JGlyph', y0=-30.0, g=.6):
     """lines (x, z) thrown from the front on what stands there"""
     for q in lines:
         run = []
-        for x, z in spline(q, max(8, len(q) * 4)) if len(q) > 2 else np.linspace(q[0], q[1], 8):
+        for x, z in spline(q, min(34, max(14, len(q) * 3))) if len(q) > 2 else np.linspace(q[0], q[1], 8):
             h, n, _, _ = tree.ray_cast((float(x), y0, float(z)), (0, 1, 0))
-            if h is None or (run and abs(h[1] - run[-1][1]) > .45): len(run) > 2 and k.tube(run, r, m, 5, g); run = []
+            if h is None or (run and abs(h[1] - run[-1][1]) > .22): len(run) > 2 and k.tube(run, r, m, 5, g); run = []
             if h is not None: run.append(np.array(h) + np.array(n) * np.sign(-n[1]) * r * .1)
         len(run) > 2 and k.tube(run, r, m, 5, g)
 def spiral(x, z, r, turns=2.2, a0=0.0, s=1, n=22): t = np.linspace(0, 1, n); a = a0 + s * turns * T * t; q = r * (1 - .88 * t); return [(x + c * cos(b), z + c * sin(b)) for b, c in zip(a, q)]
 def circ(x, z, r, n=14, a0=0.0, a1=T): return [(x + r * cos(a), z + r * sin(a)) for a in np.linspace(a0, a1, n)]
-def god(k, at, s, tris=16000, voxel=.055, line=.030, neck=True):
+def god(k, at, s, tris=16000, voxel=.055, line=.022, neck=True):
     """the head: frog mouth and eyes, jaguar nose, ears and fangs. 4 m high at s = 1"""
     at = np.asarray(at, float); R = k.R
     def fill(q):
         q.ball((0, .25, 1.95), (1.65, 1.35, 1.60), 'JStone', 26); q.ball((0, -.45, .80), (1.80, 1.15, .66), 'JStone', 26); q.ball((0, -.35, .30), (1.35, 1.0, .5), 'JStone', 20)
-        for e in (-1, 1): q.ball((e * .62, -.95, 1.72), (.95, .78, .50), 'JStone', 22); q.ball((e * 1.06, -.70, 2.78), (.62, .58, .60), 'JStone', 22); q.tube(spline([(e * .35, -1.25, 2.55), (e * .75, -1.25, 3.05), (e * 1.35, -.98, 3.28), (e * 1.80, -.45, 2.95)], 12), (.14, .17, .19, .20, .21, .21, .20, .2, .18, .16, .14, .1), 'JStone', 9); q.ball((e * 1.25, .25, 3.42), (.52, .26, .56), 'JStone', 16, rot=(0, e * 18, 0)); q.tube(spline([(e * .25, -1.72, 1.42), (e * .9, -1.55, 1.38), (e * 1.55, -1.0, 1.52), (e * 1.85, -.35, 1.85)], 10), .15, 'JStone', 9); q.tube(spline([(e * .02, -1.62, 1.02), (e * .9, -1.45, 1.0), (e * 1.6, -.9, 1.14), (e * 1.88, -.3, 1.5)], 10), .14, 'JStone', 9)
-        q.ball((0, -1.62, 2.10), (.46, .30, .27), 'JStone', 16); q.tube([(0, -1.35, 2.2), (0, -1.05, 2.9), (0, -.6, 3.5)], (.26, .22, .16), 'JStone', 10); q.block((0, .45, .2), (2.9, 2.0, .9), 'JStone')
+        for e in (-1, 1): q.ball((e * .60, -.95, 1.98), (.90, .78, .42), 'JStone', 22); q.ball((e * 1.06, -.70, 2.78), (.62, .58, .60), 'JStone', 22); q.tube(spline([(e * .35, -1.25, 2.55), (e * .75, -1.25, 3.05), (e * 1.35, -.98, 3.28), (e * 1.80, -.45, 2.95)], 12), (.14, .17, .19, .20, .21, .21, .20, .2, .18, .16, .14, .1), 'JStone', 9); q.ball((e * 1.45, .10, 3.50), (.46, .22, .66), 'JStone', 16, rot=(0, e * 26, 0)); q.tube(spline([(e * .02, -1.78, 1.72), (e * .8, -1.62, 1.62), (e * 1.55, -1.05, 1.68), (e * 1.90, -.35, 1.95)], 12), .15, 'JStone', 9); q.tube(spline([(e * .02, -1.66, .98), (e * .9, -1.50, .98), (e * 1.62, -.95, 1.16), (e * 1.92, -.35, 1.6)], 12), .15, 'JStone', 9)
+        q.ball((0, -1.66, 2.22), (.50, .32, .28), 'JStone', 16); q.tube([(0, -1.35, 2.2), (0, -1.05, 2.9), (0, -.6, 3.5)], (.26, .22, .16), 'JStone', 10); q.block((0, .45, .2), (2.9, 2.0, .9), 'JStone')
         for a in np.linspace(-1.1, 1.1, 7): q.ball((sin(a) * 1.35, -cos(a) * .75 + .15, 3.42 + .16 * cos(a)), (.24, .24, .30), 'JStone', 10)
     def bump(p, n): return .035 * fbm(p * 1.6, 5, 4) - .05 * np.clip(nz(p * .9, 8) - .25, 0, 1) - .018 * (np.abs(nz(p * (3, 3, 3), 12)) < .05)
     with k.at(at, size=s):
         k.sculpt(fill, voxel, 'JStone', tris, 3, bump, g=lambda v: np.clip(.5 + .22 * nz(v * .9, 3), 0, 1), b=lambda v: np.clip(.35 + .35 * nz(v * .5, 9), 0, 1))
-        for e in (-1, 1): k.ball((e * 1.10, -1.02, 2.80), (.40, .32, .40), 'Coal', 18, .5); k.ball((e * 1.13, -1.27, 2.80), (.09, .10, .27), 'JGlyph', 10, .9); [k.lathe([(.12 * w, 0), (.115 * w, .15 * w), (.07 * w, .42 * w), (.01, .66 * w)], (e * x, y, 1.42), 'Bone', 9, .5, .3, rot=(180, 0, 0)) for x, y, w in ((.48, -1.55, 1.0), (.95, -1.38, .6), (1.32, -1.1, .55))]; [k.lathe([(.11 * w, 0), (.10 * w, .13), (.01, .42 * w)], (e * x, y, 1.02), 'Bone', 8, .4, .3) for x, y, w in ((.72, -1.42, .95), (.24, -1.52, .5), (1.15, -1.2, .5))]; k.ball((e * .19, -1.86, 2.06), (.09, .06, .07), 'Coal', 8, .2)
-        k.ball((0, -.55, 1.22), (1.55, .72, .20), 'Void', 18, .1)
-    L = [spiral(0, 3.02, .30, 2.1, pi / 2)] + [q for e in (-1, 1) for q in (circ(e * 1.10, 2.80, .53), spiral(e * 1.42, 1.98, .27, 1.9, pi / 2, e), [(e * .35, 1.80), (e * .85, 1.92), (e * 1.12, 2.10)], [(e * .38, 1.65), (e * .8, 1.70), (e * 1.15, 1.72)], [(e * .2, .62), (e * .75, .50), (e * 1.35, .72)], [(e * .15, .40), (e * .7, .28), (e * 1.2, .45)], spiral(e * 1.28, 3.52, .20, 1.4, 0, e))]; etch(k, world(k), [[(at[0] + x * s, at[2] + z * s) for x, z in q] for q in L], line * s, y0=at[1] - 6 * s)
+        for e in (-1, 1): k.ball((e * 1.10, -1.02, 2.80), (.40, .32, .40), 'Coal', 18, .5); k.ball((e * 1.13, -1.27, 2.80), (.09, .10, .27), 'JGlyph', 10, .9); [k.lathe([(.12 * w, 0), (.115 * w, .15 * w), (.07 * w, .42 * w), (.01, .66 * w)], (e * x, y, 1.60), 'Bone', 9, .6, .1, rot=(180, 0, 0)) for x, y, w in ((.50, -1.66, 1.15), (.85, -1.52, .55), (1.14, -1.36, .55), (1.42, -1.10, .5), (.16, -1.70, .45))]; [k.lathe([(.11 * w, 0), (.10 * w, .13), (.01, .42 * w)], (e * x, y, 1.06), 'Bone', 8, .5, .1) for x, y, w in ((.76, -1.50, .95), (.24, -1.62, .45), (1.10, -1.32, .5), (1.42, -1.08, .45))]; k.ball((e * .20, -1.93, 2.18), (.09, .06, .07), 'Coal', 8, .2)
+        k.ball((0, -.62, 1.32), (1.62, .80, .26), 'Void', 20, .1)
+    L = [spiral(0, 3.12, .26, 1.9, pi / 2)] + [q for e in (-1, 1) for q in (circ(e * 1.10, 2.80, .56, 20), spiral(e * 1.22, 2.02, .20, 1.7, pi / 2, e), [(e * .42, 2.02), (e * .68, 2.10), (e * .95, 2.08)], [(e * .40, 1.90), (e * .68, 1.95), (e * .95, 1.90)], [(e * .2, .62), (e * .75, .50), (e * 1.35, .72)], [(e * .15, .40), (e * .7, .28), (e * 1.2, .45)], spiral(e * 1.28, 3.52, .20, 1.4, 0, e))]; etch(k, world(k), [[(at[0] + x * s, at[2] + z * s) for x, z in q] for q in L], line * s, y0=at[1] - 6 * s)
 def grown(k, box, n, s=.4, roots=(), m='JBark'):
     tr = world(k); overgrow(k, box, n, s, tree=tr); R = k.R
     for i in range(len(roots)): p = np.array(roots[i], float); q = spline(p, 18); r0 = R.uniform(.05, .11); k.tube(q + .04 * np.stack([nz(q * 2 + 5 * j, j) for j in range(3)], 1), np.linspace(r0, r0 * .4, 18), m, 6, .5, .5); twine(k, q[3:], ('JLime', 'JLeaf', 'JTeal')[i % 3], .3, .28)
-@piece('ruins', 30000)
+@piece('ruins', 32000)
 def jg_idol(k):
     god(k, (0, 0, .35), .92); [k.block((x, y, .16), (w, d, .36), 'JStone', bev=.05, chip=2, b=.4) for x, y, w, d in ((-1.0, -.35, 1.9, 2.9), (1.0, -.3, 1.9, 2.9), (0, 1.35, 3.6, .8), (-1.6, -1.95, 1.1, .7), (.9, -2.0, 1.4, .6))]
     grown(k, (-1.8, 1.8, -1.4, 1.2), 22, .42, [[(-.9, .6, 3.9), (-1.3, -.7, 3.62), (-1.62, -1.0, 2.3), (-1.75, -1.0, 1.2), (-1.9, -1.4, .1)], [(.6, .8, 3.95), (.5, -.3, 3.95), (1.72, -.55, 3.2), (1.85, -.75, 1.6), (2.1, -1.2, .1)]]); [k.rock((x, y, .1), z, 'JStone', 2, b=.5) for x, y, z in ((-2.1, -1.8, .5), (2.2, -1.6, .4), (1.9, -2.3, .25))]
@@ -423,23 +426,23 @@ def jg_wall_a(k):
 @piece('ruins', 18000)
 def jg_wall_broken(k):
     top = lambda x: 1.2 + 1.5 * ss(-.3, -1.5, x) + .35 * np.sin(x * 4) - .6 * ss(.8, 2, x); kw = dict(m='JStone', ratio=1.5, b=.4, chip=1.6); k.rows(-2, 2, 0, .5, -.62, 1.24, course=.5, skip='', **kw); k.rows(-2, 2, .5, 2.9, -.45, .9, course=.47, skip='', top=top, **kw); k.core(-1.98, 1.98, 0, 2.6, -.36, .36, top=lambda x: top(x) - .25, m='JStone'); R = k.R; [k.block((x, y, z), (w, .55, .42), 'JStone', (R.uniform(-20, 20), R.uniform(-20, 20), R.uniform(0, 180)), bev=.05, chip=2, b=.6) for x, y, z, w in ((.8, -1.15, .18, .8), (1.6, -1.5, .15, .6), (-.3, -1.3, .16, .7), (1.2, -1.0, .52, .6))]; [k.rock((R.uniform(-1.5, 2.2), -R.uniform(.9, 2), .06), R.uniform(.15, .4), 'JStone', 2, b=.5) for _ in range(12)]; etch(k, world(k), glyphs(-1.9, -.4, 1.72), .02); grown(k, (-1.9, 2.1, -1.6, .6), 20, .42, [[(-1.6, .2, 2.9), (-1.4, -.55, 2.4), (-1.0, -.52, 1.3), (-1.3, -.8, .3)], [(.4, .1, 1.2), (.7, -.6, 1.0), (.5, -.9, .4), (1.0, -1.7, .08)]])
-@piece('ruins', 44000)
+@piece('ruins', 46000)
 def jg_gate(k):
     """7 m wide, the way through 4 m wide and 3.9 m high, a god over it"""
     kw = dict(m='JStone', ratio=1.4, b=.35, chip=1.3); R = k.R
     for e in (-1, 1): x0, x1 = sorted((e * 2.0, e * 3.5)); k.rows(x0 - (.12 if e > 0 else .25), x1 + (.25 if e > 0 else .12), 0, .55, -.95, 1.9, course=.55, skip='', **kw); k.rows(x0, x1, .55, 3.9, -.75, 1.5, course=.56, skip='', **kw); k.core(x0 + .05, x1 - .05, 0, 3.9, -.68, .68, m='JStone')
-    k.block((0, 0, 4.22), (7.3, 1.75, .66), 'JStone', bev=.07, chip=5, cell=.22, b=.4); [k.block((x, 0, 4.82), (1.36, 1.5, .56), 'JStone', bev=.06, chip=2, b=.5) for x in (-2.75, -1.4, 1.4, 2.75)]; [k.block((e * 2.6, .1, 5.32), (1.1, 1.1, .46), 'JStone', (0, 0, 3 * e), bev=.06, chip=2, b=.6) for e in (-1, 1)]; god(k, (0, -.15, 4.30), .50, 9000, .07, .042)
+    k.block((0, 0, 4.22), (7.3, 1.75, .66), 'JStone', bev=.07, chip=5, cell=.22, b=.4); [k.block((x, 0, 4.82), (1.36, 1.5, .56), 'JStone', bev=.06, chip=2, b=.5) for x in (-2.75, -1.4, 1.4, 2.75)]; [k.block((e * 2.6, .1, 5.32), (1.1, 1.1, .46), 'JStone', (0, 0, 3 * e), bev=.06, chip=2, b=.6) for e in (-1, 1)]; god(k, (0, -.15, 4.30), .50, 9000, .07, .032)
     tr = world(k); etch(k, tr, [q for e in (-1, 1) for z in (1.15, 2.05, 2.95) for q in (spiral(e * 2.75, z, .30, 2, 1.5, e), circ(e * 2.75, z, .40))] + glyphs(-3.5, -1.1, 4.24, .7) + glyphs(1.1, 3.5, 4.24, .7), .024)
     grown(k, (-3.6, 3.6, -.9, .8), 34, .5, [[(-3.1, .4, 5.6), (-2.6, -.85, 4.9), (-2.2, -.95, 4.0), (-2.05, -.86, 2.5), (-2.5, -.95, 1.2), (-2.2, -1.5, .06)], [(3.3, .5, 5.4), (3.5, -.9, 4.5), (3.62, -.86, 3.0), (3.2, -.86, 1.6), (3.7, -1.5, .06)], [(1.2, .2, 5.3), (1.7, -.95, 4.6), (1.95, -.9, 3.6), (1.88, -.7, 2.4)]])
     for i in range(10): x = R.uniform(-1.8, 1.8); L = R.uniform(.4, 1.25); p = A(x, R.uniform(-.8, .3), 3.92) - A(0, 0, 1) * (np.linspace(0, L, 6)[:, None]); k.tube(p, .012, 'JLeaf', 3, .4, np.linspace(0, .5, 6), caps=False); twine(k, p, 'JLime' if i % 2 else 'JLeaf', .14, .22)
 @piece('ruins', 14000)
 def jg_altar(k):
     """a bowl of still, shining water on a stepped stone"""
-    [k.rows(-w / 2, w / 2, z, z + h, -d / 2, d, 'JStone', h, 1.6, skip='', b=.4, chip=1.4) for w, d, z, h in ((3.0, 2.2, 0, .32), (2.4, 1.7, .32, .34))]; k.block((0, 0, .86), (1.7, 1.1, .42), 'JStone', bev=.05, cell=.14, chip=2, b=.3); k.lathe([(.5, 1.06), (.62, 1.12), (.78, 1.34), (.76, 1.40), (.66, 1.40), (.56, 1.24), (.01, 1.20)], m='JStone', n=36, g=.6, b=.3); k.lathe([(.62, 1.325), (.01, 1.335)], m='JGlow', n=24, g=.5); etch(k, world(k), [spiral(-.55, .86, .13, 1.6, 1.5), spiral(.55, .86, .13, 1.6, 1.5, -1), circ(0, .86, .12), [(-1.1, .5), (-.4, .56), (.3, .48), (1.1, .52)]], .016); [F.candle(k, (x, y, z), r_, h, lit=False) for x, y, z, r_, h in ((-.95, -.6, .66, .06, .2), (1.0, -.55, .66, .07, .15))]; F.skull(k, (.72, -.75, .66), 1.1, (0, 0, 20)); F.goblet(k, (-.6, -.78, .66), .22); grown(k, (-1.4, 1.4, -1, 1), 15, .36, [[(1.1, .9, .75), (1.25, .2, .72), (1.45, -.5, .4), (1.2, -1.2, .06)]])
-@piece('ruins', 26000)
+    [k.rows(-w / 2, w / 2, z, z + h, -d / 2, d, 'JStone', h, 1.6, skip='', b=.4, chip=1.4) for w, d, z, h in ((3.0, 2.2, 0, .32), (2.4, 1.7, .32, .34))]; k.block((0, 0, .86), (1.7, 1.1, .42), 'JStone', bev=.05, cell=.14, chip=2, b=.3); k.lathe([(.5, 1.06), (.62, 1.12), (.78, 1.34), (.76, 1.40), (.66, 1.40), (.56, 1.24), (.01, 1.20)], m='JStone', n=36, g=.6, b=.3); k.lathe([(.62, 1.325), (.01, 1.335)], m='JGlow', n=24, g=lambda v: .02 + .10 * np.abs(nz(v * 5, 3))); etch(k, world(k), [spiral(-.55, .86, .13, 1.6, 1.5), spiral(.55, .86, .13, 1.6, 1.5, -1), circ(0, .86, .12), [(-1.1, .5), (-.4, .56), (.3, .48), (1.1, .52)]], .016); [F.candle(k, (x, y, z), r_, h, lit=False) for x, y, z, r_, h in ((-.95, -.6, .66, .06, .2), (1.0, -.55, .66, .07, .15))]; F.skull(k, (.72, -.75, .66), 1.1, (0, 0, 20)); F.goblet(k, (-.6, -.78, .66), .22); grown(k, (-1.4, 1.4, -1, 1), 15, .36, [[(1.1, .9, .75), (1.25, .2, .72), (1.45, -.5, .4), (1.2, -1.2, .06)]])
+@piece('ruins', 34000)
 def jg_totem(k):
     """three faces, one on the other, 4 m"""
-    k.block((0, 0, .18), (1.7, 1.6, .38), 'JStone', bev=.06, chip=2, b=.4); [god(k, (0, 0, z), s_, 6500, .085, .045) for z, s_ in ((.30, .42), (1.72, .36), (2.95, .30))]; grown(k, (-.8, .8, -.7, .7), 9, .34, [[(.3, .4, 4.0), (.62, -.1, 3.2), (.5, -.55, 2.2), (.75, -.4, 1.2), (.9, -.9, .06)]])
+    k.block((0, 0, .18), (1.7, 1.6, .38), 'JStone', bev=.06, chip=2, b=.4); [god(k, (0, 0, z), s_, 6500, .085, .034) for z, s_ in ((.30, .42), (1.72, .36), (2.95, .30))]; grown(k, (-.8, .8, -.7, .7), 9, .34, [[(.3, .4, 4.0), (.62, -.1, 3.2), (.5, -.55, 2.2), (.75, -.4, 1.2), (.9, -.9, .06)]])
 
 # ================================================================= those who came before
 @piece('camp', 9000)
@@ -449,20 +452,20 @@ def jg_canoe(k):
     for sc, fl, g0 in ((1.0, False, .5), (.86, True, .25)): a = W * pi / 2; P = np.stack([(U - .5) * 4.4 * (.985 if fl else 1), np.sin(a) * w * sc, .46 * (1 - np.cos(a) * (1 if not fl else .84)) + rise + .015 * nz(np.stack([U * 9, W * 3, U * 0 + sc], -1), 3)], -1); k.net(P, 'Wood', g=np.where(np.abs(U - .5) > .40, .15, g0 + .2 * nz(np.stack([U * 3, W * 9, U * 0], -1), 5)), b=.25, flip=not fl)
     for e in (-1, 1): k.tube(np.stack([(u - .5) * 4.4, e * .46 * np.sin(np.clip(u, .004, .996) * pi) ** .55 * .95, .47 + .42 * np.abs(u * 2 - 1) ** 3.2], 1), .035, 'Wood', 6, .7, .2); [k.sheet(lambda a, b, e=e, x=x: np.stack([x + .10 * (a - .5) + 0 * b, e * (.47 * np.sin((x / 4.4 + .5) * pi) ** .55 * np.sin(b * pi / 2) + .012), .46 * (1 - np.cos(b * pi / 2)) + .42 * abs(x / 2.2) ** 3.2], -1), 3, 9, m, g=.6, flip=e < 0) for x, m in ((1.55, 'Saffron'), (1.38, 'Teal'), (-1.55, 'Saffron'), (-1.38, 'Teal'))]
     [k.plank((x, -.40, .40), (x, .40, .40), .2, .035) for x in (-.8, .7)]; k.plank((-.9, .1, .5), (.8, -.25, .52), .05, .04); k.block((1.0, -.29, .53), (.55, .18, .03), 'Wood', rot=(0, 0, -11)); overgrow(k, (-1.7, 1.7, -.3, .3), 7, .34); rope(k, [(2.05, 0, .82), (2.3, -.2, .35), (2.5, -.5, .04), (2.9, -.4, .03)], .018)
-@piece('camp', 9000)
+@piece('camp', 16000)
 def jg_tent_rotten(k):
     """a ridge tent that the jungle has taken: torn canvas, sagging, moss"""
     R = k.R; h, hw, L = 1.9, 1.35, 2.9; k.beam((-L / 2, 0, 0), (-L / 2 + .06, 0, h + .1), .07); k.beam((L / 2, 0, 0), (L / 2 - .15, .1, h - .1), .07); ridge = lambda u: h - .12 * u - .20 * np.sin(u * pi)
     hole = lambda q: (lambda u, v: nz(np.stack([u * 5 + q * 9, v * 5, u * 0], -1), 4) + .35 * v > .62)
-    for e in (-1, 1): [k.sheet(lambda u, v, e=e, o=o: np.stack([(u - .5) * L, e * (hw * v + .10 * np.sin(v * pi) * -1) , ridge(u) * (1 - v) + .03 + .05 * np.sin(u * 14) * v * (1 - v) - .16 * np.sin(v * pi) * np.sin(u * pi) - o], -1), 26, 16, m_, b=.4, g=lambda u, v: np.clip(.45 - .35 * v + .25 * nz(np.stack([u * 4, v * 4, u * 0 + e], -1), 6), 0, 1), holes=hole(e), flip=(e < 0) ^ (o > 0)) for m_, o in (('Linen', 0), ('Linen', .012))]
+    for e in (-1, 1): [k.sheet(lambda u, v, e=e, o=o: np.stack([(u - .5) * L, e * (hw * v + .10 * np.sin(v * pi) * -1) , ridge(u) * (1 - v) + .03 + .05 * np.sin(u * 14) * v * (1 - v) - .16 * np.sin(v * pi) * np.sin(u * pi) - o], -1), 66, 40, m_, b=.4, g=lambda u, v: np.clip(.45 - .35 * v + .25 * nz(np.stack([u * 4, v * 4, u * 0 + e], -1), 6), 0, 1), holes=hole(e), flip=(e < 0) ^ (o > 0)) for m_, o in (('Linen', 0),)]
     k.sheet(lambda u, v: np.stack([-L / 2 + .02 - .30 * u * v, (u * .9 + .08) * hw * v * 1.0, ridge(0) * (1 - v) + .02], -1), 9, 12, 'Linen', g=.35); [k.tube([(x, e * hw, .06), (x * 1.12, e * (hw + .65), .02)], .012, 'Rope', 4) for x in (-L / 2, L / 2) for e in (-1, 1)]; [k.tube([(x * 1.12, e * (hw + .65), -.05), (x * 1.14, e * (hw + .72), .22)], .022, 'Wood', 5) for x in (-L / 2, L / 2) for e in (-1, 1)]
     k.lathe([(.01, .0), (.18, .01), (.20, .10), (.17, .18), (.01, .19)], (-1.75, -.55, 0), 'Leather', 14, .6); k.tube([(-1.2, .1, .1), (.9, .1, .1)], (.18, .2), 'Banner', 9, .3); overgrow(k, (-1.4, 1.4, -1.3, 1.3), 15, .36, flat=.25); [tuft(k, (x, y, 0), (0, 0, 1), .6, m, 8, LANCE, .25) for x, y, m in ((-1.6, 1.2, 'JLeaf'), (1.6, -1.2, 'JLime'), (1.5, 1.1, 'JTeal'), (-.4, -1.5, 'JLime'))]
 def chest_box(k, at, s, rot=0, lid=True):
     x, y, z = s
     with k.at(at, (0, 0, rot)):
-        n = max(2, round(z / .16)); [k.plank((-x / 2, q * (y / 2 - .015), z * (i + .5) / n), (x / 2, q * (y / 2 - .015), z * (i + .5) / n), z / n - .008, .03, up=(0, q, 0), b=.35) for i in range(n) for q in (-1, 1)]; [k.plank((q * (x / 2 - .015), -y / 2, z * (i + .5) / n), (q * (x / 2 - .015), y / 2, z * (i + .5) / n), z / n - .008, .03, up=(q, 0, 0), b=.35) for i in range(n) for q in (-1, 1)]; [k.box((a * x / 2, b_ * y / 2, z / 2), (.07, .07, z + .02), 'Wood', g=.2, b=.3) for a in (-1, 1) for b_ in (-1, 1)]; [k.box((0, q * (y / 2 + .004), h), (x, .012, .045), 'Iron', g=.4) for q in (-1, 1) for h in (.08, z - .08)]
-        if lid: m = max(2, round(y / .2)); [k.plank((-x / 2 - .02, -y / 2 + y * (j + .5) / m, z + .012), (x / 2 + .02, -y / 2 + y * (j + .5) / m, z + .012), y / m - .01, .035, b=.6) for j in range(m)]
-@piece('camp', 14000)
+        n = max(2, round(z / .16)); [k.plank((-x / 2, q * (y / 2 - .015), z * (i + .5) / n), (x / 2, q * (y / 2 - .015), z * (i + .5) / n), z / n - .008, .03, up=(0, q, 0), fine=.3) for i in range(n) for q in (-1, 1)]; [k.plank((q * (x / 2 - .015), -y / 2, z * (i + .5) / n), (q * (x / 2 - .015), y / 2, z * (i + .5) / n), z / n - .008, .03, up=(q, 0, 0), fine=.3) for i in range(n) for q in (-1, 1)]; [k.box((a * x / 2, b_ * y / 2, z / 2), (.07, .07, z + .02), 'Wood', g=.2, b=.3) for a in (-1, 1) for b_ in (-1, 1)]; [k.box((0, q * (y / 2 + .004), h), (x, .012, .045), 'Iron', g=.4) for q in (-1, 1) for h in (.08, z - .08)]
+        if lid: m = max(2, round(y / .2)); [k.plank((-x / 2 - .02, -y / 2 + y * (j + .5) / m, z + .012), (x / 2 + .02, -y / 2 + y * (j + .5) / m, z + .012), y / m - .01, .035, fine=.3) for j in range(m)]
+@piece('camp', 20000)
 def jg_crates(k):
     """what an expedition left: crates, a broken one full of bottles, a lantern, a rolled map"""
     R = k.R; chest_box(k, (0, .2, 0), (1.0, .8, .75), 6); chest_box(k, (.12, .22, .79), (.75, .6, .5), -14); chest_box(k, (1.05, -.1, 0), (.8, .7, .6), 28, False); chest_box(k, (-.95, -.25, 0), (.7, .6, .45), -20)
@@ -476,7 +479,7 @@ def jg_hut(k):
     for x in (-X, 0, X):
         for y in (-Y, Y): limb(k, [(x * 1.12, y * 1.15, -.1), (x * 1.04, y * 1.05, fz), (x, y, 3.5)], .11, .08, 'Wood', 8, 8, R.uniform(.3, .7), .35, .04)
     for a, b in (((-X, -Y), (X, -Y)), ((-X, Y), (X, Y)), ((-X, -Y), (-X, Y)), ((X, -Y), (X, Y))): [k.tube([(a[0] * 1.06, a[1] * 1.06, z), (b[0] * 1.06, b[1] * 1.06, z)], .06, 'Wood', 7, .4, .3) for z in (fz - .1, 3.45)]
-    k.tube([(-X, Y, .2), (0, Y, 1.4)], .04, 'Wood', 6); k.tube([(X, Y, .2), (0, Y, 1.4)], .04, 'Wood', 6); n = 17; [k.plank((-X - .15, -Y - .75 + (2 * Y + .9) * (i + .5) / n, fz + R.uniform(-.01, .015)), (X + R.uniform(-.2, .3), -Y - .75 + (2 * Y + .9) * (i + .5) / n, fz + R.uniform(-.01, .015)), .215, .05, b=.35, chip=1) for i in range(n) if i != 3]
+    k.tube([(-X, Y, .2), (0, Y, 1.4)], .04, 'Wood', 6); k.tube([(X, Y, .2), (0, Y, 1.4)], .04, 'Wood', 6); n = 17; [k.plank((-X - .15, -Y - .75 + (2 * Y + .9) * (i + .5) / n, fz + R.uniform(-.01, .015)), (X + R.uniform(-.2, .3), -Y - .75 + (2 * Y + .9) * (i + .5) / n, fz + R.uniform(-.01, .015)), .215, .05, chip=1) for i in range(n) if i != 3]
     for side in ('l', 'r', 'b'):
         m = 24 if side == 'b' else 20
         for i in range(m):

@@ -34,6 +34,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Edge: 0
+    - _Fade: 0
+    - _FadeY: 0
     - _Local: 0
     - _Metal: 0
     - _Moss: 0.55
@@ -45,7 +47,7 @@ Material:
     - _Window: 0
     m_Colors:
     - _Glow: {r: 0, g: 0, b: 0, a: 0}
-    - _Tint: {r: 0.30723, g: 0.3135, b: 0.36554098, a: 1}
-    - _Tint2: {r: 0.48877504, g: 0.49875003, b: 0.5815425, a: 1}
+    - _Tint: {r: 0.2381032, g: 0.24296242, b: 0.2832942, a: 0.775}
+    - _Tint2: {r: 0.3788006, g: 0.3865312, b: 0.4506954, a: 0.775}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

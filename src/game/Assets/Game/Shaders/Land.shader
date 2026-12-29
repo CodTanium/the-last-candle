@@ -24,19 +24,20 @@ Shader "NewGame/Land"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             half4 frag(V i) : SV_Target
             {
                 float3 n = normalize(i.n), w = i.w; float far = saturate((length(w.xz) - 60) / 120); float m1 = nf(w.xz * .06), m2 = nf(w.xz * .35 + 40);
-                half3 gr = lerp(S(_Grass, w.xz * .28).rgb, S(_Grass, w.xz * .043).rgb, .35 + .45 * far) * 1; gr = lerp(gr, dot(gr, half3(.3,.6,.1)), .55) * lerp(half3(.5,.6,.3), half3(.95,.86,.48), smoothstep(.25, .7, m1)); if (_Lush > 0) { half v = dot(gr, half3(.4,.5,.1)); gr = lerp(half3(.045,.105,.035), half3(.16,.30,.075), smoothstep(.2,.75,m1 + (m2-.45)*.6)) * (.45 + 2.6 * v); } half3 gn = UnpackNormalScale(S(_GrassN, w.xz * .28), .8 * (1 - far));
+                half3 gr = lerp(S(_Grass, w.xz * .28).rgb, S(_Grass, w.xz * .043).rgb, .35 + .45 * far) * 1; gr = lerp(gr, dot(gr, half3(.3,.6,.1)), .55) * lerp(half3(.5,.6,.3), half3(.95,.86,.48), smoothstep(.25, .7, m1)); half wet = 0; if (_Lush > 0) { half3 lf = S(_Grass, w.xz * .23).rgb, lb = S(_Grass, w.zx * .071 + .37).rgb; half v = dot(lf, half3(.4,.5,.1)); lf = lerp(lf, lb, .3) * lerp(half3(1.05,.86,.62), half3(.78,.98,.55), smoothstep(.25,.7,m1)) * 1.55; half mk = smoothstep(.40, .62, m2 * .55 + m1 * .45 + (nf(w.xz * 2.3 + 11) - .45) * .5 + i.c.b * .12); half3 mossy = lerp(half3(.028,.075,.03), half3(.13,.24,.045), smoothstep(.2,.8, nf(w.xz * 6 + 3) * .7 + v * 1.3)) * (.6 + 1.6 * v); gr = lerp(lf, mossy, mk * .85); wet = (1 - mk) * .22 + .06; } half3 gn = UnpackNormalScale(S(_GrassN, w.xz * .28), .8 * (1 - far));
                 half3 di = S(_Dirt, w.xz * .22).rgb * half3(1.0, .93, .82) * 1.12 * lerp(.55, 1.25, nf(w.xz * 1.6 + 7)) * lerp(.8, 1.1, m2); float3 b = pow(abs(n), 4); b /= b.x + b.y + b.z; float rs = lerp(.13, .035, far);
                 half3 ro = S(_Rock, w.zy * rs).rgb * b.x + S(_Rock, w.xz * rs).rgb * b.y + S(_Rock, w.xy * rs).rgb * b.z; ro *= lerp(half3(.8,.82,.84), half3(1.12,1.0,.84), nf(float2(w.y * .16, w.x * .02 + w.z * .02))) * 1.25;
                 half3 rn = UnpackNormalScale(S(_RockN, w.zy * rs), 1.3) * b.x + UnpackNormalScale(S(_RockN, w.xz * rs), 1.3) * b.y + UnpackNormalScale(S(_RockN, w.xy * rs), 1.3) * b.z;
                 half3 pa = S(_Pave, w.xz * .2).rgb * lerp(.8, 1.3, m2) * half3(1.32, 1.24, 1.1); half3 pn = UnpackNormalScale(S(_PaveN, w.xz * .2), 1.35); float mo = smoothstep(.5, .72, nf(w.xz * .55 + 90) + (nf(w.xz * 5) - .45) * .5); pa = lerp(pa, gr * .95, mo * .75);
                 float steep = smoothstep(.78, .62, n.y + (m2 - .45) * .25), dirt = smoothstep(.35, .65, i.c.r + (m2 - .45) * .7), pave = smoothstep(.4, .6, i.c.g + (m2 - .45) * .35), snow = smoothstep(-6, 8, w.y - _SnowAt + (m1 - .45) * 30) * smoothstep(.45, .7, n.y);
                 half3 alb = lerp(gr, di, dirt); half3 tn = lerp(gn, half3(0,0,1), dirt * .5); float sm = .08; alb = lerp(alb, pa, pave); tn = lerp(tn, pn, pave); sm = lerp(sm, .32, pave); ro = lerp(ro, half3(.1,.13,.035) * (.5 + m2 * 1.4), smoothstep(.45, .8, n.y + (m2 - .45) * 1.1) * .8 * smoothstep(-40, -5, w.y)); alb = lerp(alb, ro, steep); tn = lerp(tn, rn, steep); sm = lerp(sm, .22, steep);
-                alb = lerp(alb, S(_Snow, w.xz * .1).rgb * 1.05, snow); sm = lerp(sm, .35, snow); alb = lerp(alb, half3(.09,.2,.07) * (.6 + m2), i.c.b * (1 - steep) * (1 - snow));   // blue = forest far below
+                alb = lerp(alb, S(_Snow, w.xz * .1).rgb * 1.05, snow); sm = lerp(sm, .35, snow); alb = lerp(alb, half3(.09,.2,.07) * (.6 + m2), i.c.b * (1 - steep) * (1 - snow) * (1 - _Lush)); sm = max(sm, wet * (1 - steep)); sm = lerp(sm, .42, _Lush * dirt * (1 - pave) * (1 - steep) * smoothstep(.35, .6, nf(w.xz * .9 + 21)));   // blue = forest far below
                 float3 t = normalize(cross(n, float3(0,0,1))), bt = cross(n, t); n = normalize(tn.x * t + tn.y * bt + max(tn.z, .2) * n);
                 _ngPuddle = saturate(pave + dirt * .75) * (1 - steep); return half4(MixFog(LitScene(w, n, alb * i.c.a, sm, 1, i.p, 0), i.fog), 1);
             }
