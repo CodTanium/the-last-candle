@@ -18,6 +18,11 @@
 8. The arena: a traveller in the station takes you to waves of harder packs and bosses.
 9. Statues and story finds on all maps, and a fifth portal by the candle.
 
+## Also done (2026-12-30)
+The year and the citizens, the map and autorun, the farmland with the farmin skills, the airship, the realm window, the new person window and the seven cellars. Next on this road:
+1. A quest line that starts in the cellars ([CELLARS](CELLARS.md)).
+2. More farmin nodes, seeds and dishes ([FARMING](FARMING.md)).
+
 ## Before that (2026-12-26)
 - Release 0.1.0 went online, with a Windows zip that was tested from an empty folder.
 - Tests at the stop: `check`, `friends`, `ui`, `bot`, `trip`, `pad`, `quests`, `houses` and `exe` had no errors.

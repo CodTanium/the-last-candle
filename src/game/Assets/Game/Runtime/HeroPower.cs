@@ -114,16 +114,17 @@ namespace TypeO
         }
 
         // ---------------------------------------------------------------- scrolls and potions
-        public bool Use(int i)
+        public bool Use(int i) => Use(Bag.Bag, i); /// <summary>Drinks, eats or reads what lies in this cell of the backpack or the farmin bag.</summary>
+        public bool Use(ItemStack[] box, int i)
         {
-            var s = Bag.Bag[i]; if (s == null || !A.Alive) return false; var d = s.Def;
-            if (d.type == "potion") { if ((d.heal <= 0f || A.Health.Fraction >= 0.999f) && (d.mana <= 0f || Mana >= MaxMana - 0.5f) && d.stamina <= 0f) return false; A.Health.Heal(d.heal * (1f + 0.04f * _level)); Restore(d.mana, d.stamina); _pc.Visual?.Potion(); Sfx.Play("potion", transform.position); var c = d.heal > 0f ? new Color(0.9f, 0.1f, 0.1f, 0.6f) : new Color(0.2f, 0.4f, 1f, 0.6f); Fx.Ring(transform.position, 1.6f, c); Strike.Ghost(_pc.Visual?.gameObject, c * 0.8f, 0.7f); Bag.Take(i); return true; }
+            var s = box[i]; if (s == null || !A.Alive) return false; var d = s.Def;
+            if (d.type == "potion") { if ((d.heal <= 0f || A.Health.Fraction >= 0.999f) && (d.mana <= 0f || Mana >= MaxMana - 0.5f) && d.stamina <= 0f && d.boost == "") return false; if (d.boost != "") FarmBook.Taste(this, d); A.Health.Heal(d.heal * (1f + 0.04f * _level) * (d.id.StartsWith("med_") ? FarmBook.S.Heals : 1f)); Restore(d.mana, d.stamina); _pc.Visual?.Potion(); Sfx.Play("potion", transform.position); var c = d.heal > 0f ? new Color(0.9f, 0.1f, 0.1f, 0.6f) : new Color(0.2f, 0.4f, 1f, 0.6f); Fx.Ring(transform.position, 1.6f, c); Strike.Ghost(_pc.Visual?.gameObject, c * 0.8f, 0.7f); Bag.Take(box, i); return true; }
             if (d.type != "scroll" || d.boost == "") return false;
-            if (d.boost == "home") { if (!HomeScroll.Read(_pc)) return false; Bag.Take(i); return true; }
-            if (d.boost == "portal") { if (!Passage.Read(_pc)) return false; Bag.Take(i); return true; }
-            Buffs[d.boost] = (d.amount, d.dur, d.dur, d.name, d.icon); Buffed(); var t = d.tint != null && d.tint.Length == 3 ? new Color(d.tint[0], d.tint[1], d.tint[2]) : Steel; Strike.Shock(transform.position, 3f, new Color(t.r, t.g, t.b, 0.7f), 0.04f, 0.7f); Strike.Ghost(_pc.Visual?.gameObject, t, 0.9f); Hud.Toast($"{d.name}  -  {d.dur:0} s"); Sfx.Play("key", transform.position, 0.7f, 0.8f); Bag.Take(i); return true;
+            if (d.boost == "home") { if (!HomeScroll.Read(_pc)) return false; Bag.Take(box, i); return true; }
+            if (d.boost == "portal") { if (!Passage.Read(_pc)) return false; Bag.Take(box, i); return true; }
+            Buffs[d.boost] = (d.amount, d.dur, d.dur, d.name, d.icon); Buffed(); var t = d.tint != null && d.tint.Length == 3 ? new Color(d.tint[0], d.tint[1], d.tint[2]) : Steel; Strike.Shock(transform.position, 3f, new Color(t.r, t.g, t.b, 0.7f), 0.04f, 0.7f); Strike.Ghost(_pc.Visual?.gameObject, t, 0.9f); Hud.Toast($"{d.name}  -  {d.dur:0} s"); Sfx.Play("key", transform.position, 0.7f, 0.8f); Bag.Take(box, i); return true;
         }
-        public bool Quick(bool mana) { int best = -1; for (int i = 0; i < Backpack.Size; i++) { var d = Bag.Bag[i]?.Def; if (d == null || d.type != "potion" || (mana ? d.mana : d.heal) <= 0f) continue; if (best < 0 || (mana ? d.mana < Bag.Bag[best].Def.mana : d.heal < Bag.Bag[best].Def.heal)) best = i; } if (best < 0) { Hud.Toast(mana ? "No mana potion" : "No health potion"); return false; } return Use(best); }
+        public bool Quick(bool mana) { int best = -1; ItemStack[] from = null; float low = 1e9f; foreach (var box in new[] { Bag.Bag, Bag.Farm }) for (int i = 0; i < box.Length; i++) { var d = box[i]?.Def; if (d == null || d.type != "potion" || d.boost != "" || (mana ? d.mana : d.heal) <= 0f) continue; float v = mana ? d.mana : d.heal; if (v < low) { low = v; best = i; from = box; } } if (best < 0) { Hud.Toast(mana ? "No mana potion" : "No health potion"); return false; } return Use(from, best); }
         public void Boost(string key, float amount, float time, string name, string icon) { Buffs[key] = (amount, time, time, name, icon); Buffed(); }
         void Buffed() { var s = A.Stats; s.RemoveSource("buff"); s.Add(new StatMod(StatId.Armor, Buff("def") * 2f, 0f, "buff")); s.Add(new StatMod(StatId.CritChance, Buff("crit"), 0f, "buff")); s.Add(new StatMod(StatId.MoveSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.AttackSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.HealthRegen, Buff("regen"), 0f, "buff")); }
 

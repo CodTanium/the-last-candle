@@ -14,7 +14,8 @@ namespace TypeO.Core
         public float dmg, spd = 1f, reach = 76f, poise = 1f, crit, def, hp, stam, mana, heal, stamina, spellpow, cd, amount, dur; public float[] tint;
         public bool Gear => type is "weapon" or "shield" or "head" or "chest" or "hands" or "legs" or "ring" or "amulet";
         public bool Equippable => Gear || type == "skill";
-        public bool Quest => type == "quest";
+        public bool Quest => type == "quest"; /// <summary>A thing of the farm: it lives in the farmin bag and the farmin stash.</summary>
+        public bool Farm => type is "seed" or "crop" || Farming.Made.ContainsKey(id);
     }
     [Serializable] public sealed class SetDef { public string id = "", name = ""; public int pieces = 4; public float hp, def, crit, spellpow, dmg; }
 
@@ -62,7 +63,7 @@ namespace TypeO.Core
     {
         public const int Size = 100; public static readonly string[] Slots = { "weapon", "shield", "head", "chest", "hands", "legs", "ring1", "ring2", "amulet", "skill1", "skill2", "skill3" };
         public static readonly string[] Ores = { "ore_iron", "ore_silver", "ore_ember", "ore_void" }, EnchIds = { "iron", "silver", "ember", "void" }, EnchNames = { "Tempered", "Blessed", "Burning", "Veiled" };
-        public readonly ItemStack[] Bag = new ItemStack[Size], Stash = new ItemStack[Size]; public readonly Dictionary<string, ItemStack> Worn = Slots.ToDictionary(s => s, _ => (ItemStack)null);
+        public const int FarmSize = 60, FarmStashSize = 120; public readonly ItemStack[] Bag = new ItemStack[Size], Stash = new ItemStack[Size], Farm = new ItemStack[FarmSize], FarmStash = new ItemStack[FarmStashSize]; public IEnumerable<ItemStack> FarmThings => Farm.Concat(FarmStash).Where(s => s != null); public readonly Dictionary<string, ItemStack> Worn = Slots.ToDictionary(s => s, _ => (ItemStack)null);
         public int Ashes, Banked, Forge; public Func<int> HeroLevel = () => 1; public Action<string> Say = _ => { }; public event Action Changed; readonly Stats _stats;
         public Backpack(Stats stats) { _stats = stats; }
         public void Touch() { Apply(); Changed?.Invoke(); }
@@ -88,14 +89,24 @@ namespace TypeO.Core
         public int Add(string id, int n = 1)
         {
             var d = ItemDb.Get(id); if (d == null) return n;
-            for (int i = 0; i < Size && n > 0; i++) if (Bag[i] is { } s && s.Def == d && s.Plain && s.Count < d.stack) { int k = Math.Min(n, d.stack - s.Count); s.Count += k; n -= k; }
-            for (int i = 0; i < Size && n > 0; i++) if (Bag[i] == null) { int k = Math.Min(n, d.stack); Bag[i] = new ItemStack(d, k); n -= k; }
-            Touch(); return n;
+            n = d.Farm ? Put(FarmStash, d, Put(Farm, d, n)) : Put(Bag, d, n); Touch(); return n;
         }
+        /// <summary>Lays n of a plain thing into this box: first on what lies there, then on free cells. Gives back what did not fit.</summary>
+        public static int Put(ItemStack[] box, ItemDef d, int n)
+        {
+            for (int i = 0; i < box.Length && n > 0; i++) if (box[i] is { } s && s.Def == d && s.Plain && s.Count < d.stack) { int k = Math.Min(n, d.stack - s.Count); s.Count += k; n -= k; }
+            for (int i = 0; i < box.Length && n > 0; i++) if (box[i] == null) { int k = Math.Min(n, d.stack); box[i] = new ItemStack(d, k); n -= k; }
+            return n;
+        }
+        /// <summary>Everything that fits goes from one box to the other.</summary>
+        public int Pour(ItemStack[] from, ItemStack[] to) { int moved = 0; for (int i = 0; i < from.Length; i++) if (from[i] is { } s) { int was = s.Count; if (s.Plain) { s.Count = Put(to, s.Def, s.Count); if (s.Count <= 0) from[i] = null; } else { int k = Array.IndexOf(to, null); if (k < 0) continue; to[k] = s; from[i] = null; moved += was; continue; } moved += was - s.Count; } Touch(); return moved; }
+        /// <summary>Farm things from an older save lie in the backpack or the stash: they move to their own places, nothing is lost.</summary>
+        int Tidy() { int n = 0; foreach (var (from, a, b) in new[] { (Bag, Farm, FarmStash), (Stash, FarmStash, Farm) }) for (int i = 0; i < from.Length; i++) if (from[i] is { } s && s.Def.Farm) { s.Lock = s.Marked = false; int was = s.Count; s.Count = Put(b, s.Def, Put(a, s.Def, s.Count)); if (s.Count <= 0) from[i] = null; n += was - s.Count; } return n; }
         public bool AddStack(ItemStack s) { if (s.Plain && s.Def.stack > 1) { int left = Add(s.Def.id, s.Count); s.Count = left; return left == 0; } int i = Array.IndexOf(Bag, null); if (i < 0) return false; Bag[i] = s; Touch(); return true; }
-        public int Count(string id) => Bag.Where(s => s != null && s.Def.id == id).Sum(s => s.Count);
-        public bool Pay(string id, int n) { if (Count(id) < n) return false; for (int i = 0; i < Size && n > 0; i++) while (n > 0 && Bag[i]?.Def.id == id) { Take(i); n--; } return true; }
-        public ItemDef Take(int i, int n = 1) { var s = Bag[i]; if (s == null) return null; s.Count -= n; if (s.Count <= 0) Bag[i] = null; Touch(); return s.Def; }
+        /// <summary>How many the hero has. Farm things count in the farmin bag and the farmin stash together.</summary>
+        public int Count(string id) { int n = 0; foreach (var s in Bag) if (s != null && s.Def.id == id) n += s.Count; if (ItemDb.Get(id) is { Farm: true }) { foreach (var s in Farm) if (s != null && s.Def.id == id) n += s.Count; foreach (var s in FarmStash) if (s != null && s.Def.id == id) n += s.Count; } return n; }
+        public bool Pay(string id, int n) { if (Count(id) < n) return false; foreach (var box in new[] { Bag, Farm, FarmStash }) for (int i = 0; i < box.Length && n > 0; i++) if (box[i] is { } s && s.Def.id == id) { int k = Math.Min(n, s.Count); Take(box, i, k); n -= k; } return true; }
+        public ItemDef Take(int i, int n = 1) => Take(Bag, i, n); public ItemDef Take(ItemStack[] box, int i, int n = 1) { var s = box[i]; if (s == null) return null; s.Count -= n; if (s.Count <= 0) box[i] = null; Touch(); return s.Def; }
 
         public static bool Fits(ItemDef d, string slot) => slot.StartsWith("ring") ? d.type == "ring" : slot.StartsWith("skill") ? d.type == "skill" : d.type == slot;
         public string SlotFor(ItemDef d) => d.type == "ring" ? (Worn["ring1"] == null ? "ring1" : Worn["ring2"] == null ? "ring2" : Worn["ring1"].Power <= Worn["ring2"].Power ? "ring1" : "ring2") : d.type == "skill" ? (Worn["skill1"] == null ? "skill1" : Worn["skill2"] == null ? "skill2" : "skill3") : d.Gear ? d.type : null;
@@ -121,7 +132,7 @@ namespace TypeO.Core
         public bool DoForge() { if (!CanForge) return false; Ashes -= ForgeCost; int n = 3; for (int i = 0; i < Size && n > 0; i++) while (n > 0 && Bag[i]?.Def.type == "material") { Take(i); n--; } Forge++; Touch(); return true; }
 
         // ---- salvage: steel gives iron, armour silver, jewels and magic void, fire ember
-        public static bool CanSalvage(ItemDef d) => !d.Quest && d.type != "ore" && d.id != "rusted_sword";
+        public static bool CanSalvage(ItemDef d) => !d.Quest && d.type is not ("ore" or "seed" or "crop") && d.id != "rusted_sword";
         public static Dictionary<string, int> Yield(ItemStack s, float luck)
         {
             var d = s.Def; var y = new Dictionary<string, int>(); void G(string o, int n) { if (n > 0) y[o] = (y.TryGetValue(o, out var v) ? v : 0) + n; } int r = d.rarity, c = s.Count;
@@ -136,8 +147,10 @@ namespace TypeO.Core
         }
         public Dictionary<string, int> Salvage(int i, float luck) { var s = Bag[i]; if (s == null || s.Lock || !CanSalvage(s.Def)) return null; var y = Yield(s, luck); Bag[i] = null; Smith.Worked?.Invoke("salvage"); int ash = Math.Max(1, s.Def.value / 5) * s.Count; foreach (var kv in y) { int left = Add(kv.Key, kv.Value); ash += left * Math.Max(1, ItemDb.Get(kv.Key)?.value / 2 ?? 1); } Ashes += ash;   /* what does not fit is paid in ashes */ y["ashes"] = ash; Touch(); return y; }
         public int SalvageMarked(Func<float> luck) { int n = 0; for (int i = 0; i < Size; i++) if (Bag[i] is { Marked: true } && Salvage(i, luck()) != null) n++; return n; }
-        static readonly string[] Order = { "weapon", "shield", "head", "chest", "hands", "legs", "ring", "amulet", "skill", "scroll", "potion", "ore", "material", "trophy", "quest" };
+        static readonly string[] Order = { "weapon", "shield", "head", "chest", "hands", "legs", "ring", "amulet", "skill", "scroll", "potion", "seed", "crop", "ore", "material", "trophy", "quest" };
         public void Sort() { var all = Bag.Where(s => s != null).OrderBy(s => Array.IndexOf(Order, s.Def.type)).ThenByDescending(s => s.Def.rarity).ThenBy(s => s.Def.name).ToList(); Array.Clear(Bag, 0, Size); for (int i = 0; i < all.Count; i++) Bag[i] = all[i]; Changed?.Invoke(); }
+        /// <summary>The farmin bag or stash in order: seeds, harvest, flour and oil, food. Halves of a pile come together.</summary>
+        public void SortFarm(ItemStack[] box) { var all = box.Where(s => s != null).GroupBy(s => s.Def).OrderBy(g => g.Key.type == "seed" ? 0 : g.Key.id.StartsWith("crop_") ? 1 : g.Key.type == "crop" ? 2 : 3).ThenBy(g => g.Key.rarity).ThenBy(g => g.Key.name).Select(g => (g.Key, g.Sum(s => s.Count))).ToList(); Array.Clear(box, 0, box.Length); foreach (var (d, n) in all) Put(box, d, n); Changed?.Invoke(); }
         public void Swap(ItemStack[] a, int i, ItemStack[] b, int j) { (a[i], b[j]) = (b[j], a[i]); Touch(); }
 
         /// <summary>The three scrolls of home town every hero gets once.</summary>
@@ -149,11 +162,12 @@ namespace TypeO.Core
         }
 
         // ---- save lines
-        public IEnumerable<string> Lines() { yield return $"m|{Ashes}|{Banked}|{Forge}|{(HomeGift ? 1 : 0)}"; for (int i = 0; i < Size; i++) { if (Bag[i] != null) yield return $"b|{i}|{Bag[i].Key}"; if (Stash[i] != null) yield return $"s|{i}|{Stash[i].Key}"; } foreach (var kv in Worn) if (kv.Value != null) yield return $"w|{kv.Key}|{kv.Value.Key}"; }
+        public IEnumerable<string> Lines() { yield return $"m|{Ashes}|{Banked}|{Forge}|{(HomeGift ? 1 : 0)}"; for (int i = 0; i < Size; i++) { if (Bag[i] != null) yield return $"b|{i}|{Bag[i].Key}"; if (Stash[i] != null) yield return $"s|{i}|{Stash[i].Key}"; } for (int i = 0; i < FarmSize; i++) if (Farm[i] != null) yield return $"fb|{i}|{Farm[i].Key}"; for (int i = 0; i < FarmStashSize; i++) if (FarmStash[i] != null) yield return $"fs|{i}|{FarmStash[i].Key}"; foreach (var kv in Worn) if (kv.Value != null) yield return $"w|{kv.Key}|{kv.Value.Key}"; }
         public void Load(IEnumerable<string> lines)
         {
-            Array.Clear(Bag, 0, Size); Array.Clear(Stash, 0, Size); foreach (var k in Slots) Worn[k] = null;
-            foreach (var l in lines) { var p = l.Split('|'); if (p[0] == "m") { Ashes = int.Parse(p[1]); Banked = int.Parse(p[2]); Forge = int.Parse(p[3]); HomeGift = p.Length > 4 && p[4] == "1"; } else if (p[0] == "w") { if (Worn.ContainsKey(p[1])) Worn[p[1]] = ItemStack.Parse(p[2]); } else if (p[0] == "b" || p[0] == "s") { int i = int.Parse(p[1]); if (i >= 0 && i < Size) (p[0] == "b" ? Bag : Stash)[i] = ItemStack.Parse(p[2]); } }
+            Array.Clear(Bag, 0, Size); Array.Clear(Stash, 0, Size); Array.Clear(Farm, 0, FarmSize); Array.Clear(FarmStash, 0, FarmStashSize); foreach (var k in Slots) Worn[k] = null;
+            foreach (var l in lines) { var p = l.Split('|'); if (p[0] == "m") { Ashes = int.Parse(p[1]); Banked = int.Parse(p[2]); Forge = int.Parse(p[3]); HomeGift = p.Length > 4 && p[4] == "1"; } else if (p[0] == "w") { if (Worn.ContainsKey(p[1])) Worn[p[1]] = ItemStack.Parse(p[2]); } else if (p[0] == "b" || p[0] == "s") { int i = int.Parse(p[1]); if (i >= 0 && i < Size) (p[0] == "b" ? Bag : Stash)[i] = ItemStack.Parse(p[2]); } else if (p[0] == "fb" || p[0] == "fs") { var box = p[0] == "fb" ? Farm : FarmStash; int i = int.Parse(p[1]); if (i >= 0 && i < box.Length) box[i] = ItemStack.Parse(p[2]); } }
+            if (Tidy() > 0) Say("Your farm things moved into the farmin bag (I, Farmin)");
             Touch();
         }
     }

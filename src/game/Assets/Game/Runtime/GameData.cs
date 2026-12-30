@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TypeO.Core;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace TypeO
             if (_loaded) return;
             _loaded = true;
             _abilities = new Dictionary<string, AbilityDef>();
-            var it = Resources.Load<TextAsset>("Data/items"); if (it != null) { var f = JsonUtility.FromJson<ItemFile>(it.text); ItemDb.Fill(f.items, f.sets); }
+            var it = Resources.Load<TextAsset>("Data/items"); if (it != null) { var f = JsonUtility.FromJson<ItemFile>(it.text); ItemDb.Fill(f.items.Concat(Farming.Items()), f.sets); }
             var mm = Resources.Load<TextAsset>("Data/merchants"); if (mm != null) Merchants = JsonUtility.FromJson<MerchantFile>(mm.text).merchants;
             try
             {

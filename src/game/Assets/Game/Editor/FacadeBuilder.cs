@@ -6,12 +6,12 @@ using UnityEngine;
 namespace TypeO.EditorTools
 {
     /// <summary>
-    /// The outside of the seven houses: trade signs, awnings, flower boxes, roses, barrels, tubs, roof things (made by tools/blender/facade.py).
+    /// The outside of the houses: trade signs, awnings, flower boxes, roses, barrels, tubs, roof things (made by tools/blender/facade.py).
     /// Dressed are the walls the game camera can see. Wall things belong to their wall and step aside with it; roof things to the roof.
     /// </summary>
     public static partial class CryptBuilder
     {
-        static readonly string[] Trades = { "sign_mug", "sign_spool", "sign_shield", "sign_bread", "sign_bow", "sign_leaf", "sign_pick" };
+        static readonly string[] Trades = { "sign_mug", "sign_spool", "sign_shield", "sign_bread", "sign_bow", "sign_leaf", "sign_pick", "sign_wheat", "sign_anvil" };
         /// <summary>Room for a thing at a house wall: off the roads, the brook, the gates and everything placed before.</summary>
         static bool YardFree(float x, float z, float rad)
         {
@@ -40,7 +40,7 @@ namespace TypeO.EditorTools
             if (index is 0 or 3 or 5) wall(2, Set("pennants", new Vector3(0, HF + 4.95f, dz + 0.34f), 0, 0.8f), Vector3.forward);
 
             // along the walls: goods, tools, a bench
-            string[] goods = index switch { 0 => new[] { "barrel_stack", "house_bench", "firewood_stack" }, 1 => new[] { "house_bench", "washing_tub", "wheelbarrow" }, 2 => new[] { "barrel_stack", "firewood_stack", "house_bench" }, 3 => new[] { "market_crates", "barrel_stack", "house_bench" }, 4 => new[] { "firewood_stack", "barrel_stack", "wheelbarrow" }, 5 => new[] { "wheelbarrow", "market_crates", "house_bench" }, _ => new[] { "barrel_stack", "market_crates", "firewood_stack" } };
+            string[] goods = index switch { 0 => new[] { "barrel_stack", "house_bench", "firewood_stack" }, 1 => new[] { "house_bench", "washing_tub", "wheelbarrow" }, 2 => new[] { "barrel_stack", "firewood_stack", "house_bench" }, 3 => new[] { "market_crates", "barrel_stack", "house_bench" }, 4 => new[] { "firewood_stack", "barrel_stack", "wheelbarrow" }, 5 => new[] { "wheelbarrow", "market_crates", "house_bench" }, 7 => new[] { "wheelbarrow", "house_bench", "market_crates" }, 8 => new[] { "firewood_stack", "barrel_stack", "house_bench" }, _ => new[] { "barrel_stack", "market_crates", "firewood_stack" } };
             int next = 0, put = 0; for (int pass = 0; pass < 2; pass++) foreach (int s in new[] { 0, 2, 3, 1 }) for (int j = 0; j < sides[s].segs; j++)
             {
                 if (next >= goods.Length || Seen(s) != (pass == 0) || s == 0 && j <= 2 && j > 0 || (j + s + index) % 2 != 0) continue; var at = At(s, j, 0.06f, 0.75f); var w = h.TransformPoint(at); if (!YardFree(w.x, w.z, 0.9f)) continue; Body(Set(goods[next], at, sides[s].yaw)); next++; put++;
@@ -50,7 +50,7 @@ namespace TypeO.EditorTools
             // the roof: from the camera's height it is half of the picture
             float top = HF + 9f; var tiles = roof.FirstOrDefault(r => r != null && r.name.StartsWith("Roof_RoundTiles")) ?? roof.FirstOrDefault(); float ridge = tiles != null ? h.InverseTransformPoint(tiles.bounds.max).y : top + 3f;
             void Up(GameObject g) { if (g != null) roof.AddRange(g.GetComponentsInChildren<Renderer>()); }
-            if (index is 0 or 4 or 6) Up(Set("weather_vane", new Vector3(0, ridge - 0.12f, dz - 0.9f), 40f + index * 25f, 1.25f)); if (index is 2 or 5) Up(Set("stork_nest", new Vector3(0, ridge - 0.12f, -dz * 0.35f), 60f, 1.15f)); if (index is 1 or 3) Up(Set("cat_asleep", new Vector3(0, ridge - 0.05f, dz * 0.3f), 30f, 1.5f));
+            if (index is 0 or 4 or 6) Up(Set("weather_vane", new Vector3(0, ridge - 0.12f, dz - 0.9f), 40f + index * 25f, 1.25f)); if (index is 2 or 5 or 7) Up(Set("stork_nest", new Vector3(0, ridge - 0.12f, -dz * 0.35f), 60f, 1.15f)); if (index is 1 or 3) Up(Set("cat_asleep", new Vector3(0, ridge - 0.05f, dz * 0.3f), 30f, 1.5f));
             foreach (int sx in new[] { -1, 1 }) { if (Vector3.Dot(h.TransformDirection(Vector3.right * sx), toCam) < -0.35f) continue; foreach (float z in D > 11 ? new[] { -D * 0.2f, D * 0.2f } : new[] { D * 0.06f }) if (sx < 0 || z > 0) Up(Kit("Roof_Dormer_RoundTile", h, new Vector3(sx * HW * 0.27f, top + (ridge - top) * 0.32f, z), sx * 90)); }
             Debug.Log($"[outside] {HouseNames[index]}: ridge {ridge:0.0}, goods {put}, roses {roses}");
         }

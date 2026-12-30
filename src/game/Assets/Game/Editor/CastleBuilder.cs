@@ -20,7 +20,7 @@ namespace TypeO.EditorTools
         /// <summary>Height of the floor at this distance to the south.</summary>
         static float CLevel(float s) => s < 84f ? 0f : s < 96f ? -(s - 84f) * 0.5f : s < 126f ? -6f : s < 138f ? -6f - (s - 126f) * 0.5f : -12f;
         static float CHalf(float s) => s < 58f ? 13f : s < 84f ? 25f : s < 128f ? 28f : s < 146f ? 24f : Mathf.Sqrt(Mathf.Max(0f, 24f * 24f - (s - 146f) * (s - 146f)));
-        static bool InCastle(float x, float z, float grow) { if (InStation(x, z, grow)) return true; var (u, s) = CP(x, z); return s > 34f - grow && s < 170f + grow && Mathf.Abs(u) < CHalf(s) + grow && (s < 146f || u * u + (s - 146f) * (s - 146f) < (24f + grow) * (24f + grow)); }
+        static bool InCastle(float x, float z, float grow) { if (InStation(x, z, grow) || InFarm(x, z, grow)) return true; var (u, s) = CP(x, z); return s > 34f - grow && s < 170f + grow && Mathf.Abs(u) < CHalf(s) + grow && (s < 146f || u * u + (s - 146f) * (s - 146f) < (24f + grow) * (24f + grow)); }
         /// <summary>The rock the castle stands on: flat under the floors, then broken cliffs.</summary>
         static float Spur(float x, float z, float h)
         {
@@ -62,7 +62,7 @@ namespace TypeO.EditorTools
             Veiled("walk", 1.5f, -19, 57, 0, () => { for (int i = 0; i < 3; i++) Ca("cs_arcade", -22f + i * 4f, 59.2f, 180, 0); Ca("cs_tower", -26.6f, 60.5f, 180, -1f, 0.92f); }); CBox("walk back", -18, 57.4f, 2.5f, 13, 6, 1); CBox("tower", -26.6f, 60.5f, 3, 7.4f, 8, 7.4f); CLight("Walk lamp", -18, 58.2f, 3.4f, warm, 10f, 10f);
             Veiled("chapel", 1.5f, 19, 56, 0, () => Ca("cs_chapel", 19f, 60.2f, 180, 0)); CBox("chapel", 19, 55, 4, 14.4f, 9, 11.6f); CLight("Chapel door", 19, 62.6f, 2f, new Color(1f, 0.72f, 0.4f), 16f, 12f, true); CLight("Rose light", 19, 63f, 9f, new Color(0.7f, 0.6f, 1f), 9f, 11f); foreach (var q in new[] { -1, 1 }) Ca("cs_banner", 19 + q * 2.9f, 59.9f, 180, 4.6f, 0.62f);
             Ca("cs_star", 0, 68, 180, 0.03f, 1.25f, false); Fountain(0, 68, 0);
-            foreach (var q in new[] { -1, 1 }) { for (int i = 0; i < 3; i++) Ca("cs_wall", q * 25.6f, 64.5f + i * 8f, -q * 90, -0.6f); CBox("ward side", q * 25, 72, 3, 1.4f, 7, 26); for (int i = 0; i < 2; i++) { Ca("cs_roses", q * 11.5f, 66.5f + i * 5.5f, 90, 0); CBox("roses", q * 11.5f, 66.5f + i * 5.5f, 0.4f, 2.2f, 1f, 4.2f); } CLamp(q * 9f, 76.5f); CLamp(q * 21f, 66.5f, false); CTree(q * 22.4f, 72.5f, 7.5f); CTree(q * 22.6f, 79.5f, 6.4f); }
+            foreach (var q in new[] { -1, 1 }) { for (int i = 0; i < 3; i++) Ca("cs_wall", q * 25.6f, 64.5f + i * 8f, -q * 90, -0.6f); CBox("ward side", q * 25, 72, 3, 1.4f, 7, 26); for (int i = 0; i < 2; i++) { Ca("cs_roses", q * 11.5f, 66.5f + i * 5.5f, 90, 0); CBox("roses", q * 11.5f, 66.5f + i * 5.5f, 0.4f, 2.2f, 1f, 4.2f); } CLamp(q * 9f, 76.5f); CLamp(q * 21f, q > 0 ? 70.2f : 66.5f, false); CTree(q * 22.4f, 72.5f, 7.5f); CTree(q * 22.6f, 79.5f, 6.4f); }
             for (int i = -2; i <= 2; i++) Ca("cs_rail", i * 4.2f, 83.3f, 180, 0, 1.05f); CBox("balcony", 0, 83.4f, 1, 22.6f, 2.4f, 0.8f); Thing("village_telescope", CW(5, 81.6f, 0).x, CW(5, 81.6f, 0).z, 0.1f);
 
             // ------------------------------------------------ two stairs down on both sides of the keep

@@ -40,7 +40,9 @@
   "House of the old guard": 4,
   "Miner's house": 5,
   "Weaver's house": 6,
-  "The bakery": 7
+  "The bakery": 7,
+  "The farmhouse": 8,
+  "The smithy": 9
  },
  "person": {
   "aldous": 1,
@@ -108,7 +110,11 @@
   "mirte": 63,
   "nesrin": 64,
   "zahir": 65,
-  "zeynab": 66
+  "zeynab": 66,
+  "aurelie": 67,
+  "bertil": 68,
+  "ottilia": 69,
+  "selene": 70
  },
  "portal": {
   "The Gate of Embers": 1,
@@ -702,7 +708,9 @@
  "place": {
   "The station": 1,
   "The caravan court": 2,
-  "The castle": 3
+  "The castle": 3,
+  "The farmland": 4,
+  "The Sky Bridge": 5
  },
  "room J": {
   "The River Gate": 1,

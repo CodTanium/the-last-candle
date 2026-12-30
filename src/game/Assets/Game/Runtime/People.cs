@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+
+namespace TypeO
+{
+    /// <summary>Who the quest people are: shown in the profile window when you talk to them. Written from what their quests and lines already say; docs/QUESTS.md lists them.</summary>
+    public sealed partial class People
+    {
+        public string Name, Trade, Age, Home, Family, Loves, Fears, Story;
+        static People P(string name, string trade, string age, string home, string family, string loves, string fears, string story) => new People { Name = name, Trade = trade, Age = age, Home = home, Family = family, Loves = loves, Fears = fears, Story = story };
+        public static People Get(string id) => _all.TryGetValue(id ?? "", out var p) || _more.TryGetValue(id ?? "", out p) ? p : null;
+        public static IEnumerable<string> Ids { get { foreach (var k in _all.Keys) yield return k; foreach (var k in _more.Keys) yield return k; } }
+
+        static readonly Dictionary<string, People> _all = new Dictionary<string, People>
+        {
+            ["maren"] = P("Elder Maren", "Elder, keeper of the great candle", "71", "By the candle, in the middle of the village", "A sister who left with the caravan", "Quiet mornings", "That the wax never gets shorter", "She has watched the flame every night since she was nine. She knows every name in the village, and every name that went down and did not come back."),
+            ["ysolde"] = P("Ysolde of the Four Doors", "Reader of gates", "38", "A tent between the gates", "None that she speaks of", "The hum of the gates at night", "The door that opens first", "She walked up the mountain because she heard four notes in her sleep. The gates hum the same four. She has not left them since."),
+            ["sela"] = P("Sela the Finder", "Finder of lost things", "29", "A room over the well street", "Her grandmother, who hid five chests and laughed about it", "Old keys", "Being recognised", "Half the village has asked her to find something. The other half has asked her to forget what she found."),
+            ["anwen"] = P("Anwen Greenhand", "Healer and gardener", "44", "The herb garden", "She calls the whole village family", "Rain on young leaves", "People who say they are fine", "She treats fevers with tea and sadness with visits. The visits work better."),
+            ["tove"] = P("Tove the Hunter", "Hunter of the high paths", "33", "The edge of the pasture", "A brother in the valley", "Fresh snow, where nothing can hide its tracks", "Tracks without toes", "She reads the mountain like a letter. A month ago the letter began to say things she does not understand."),
+            ["pim"] = P("Little Pim", "Runs very fast", "8", "Everywhere, until supper", "A mother who calls and calls", "Dragons, in books", "The hole. Only a little", "Pim has won every race to the bridge, because nobody else knew that they were racing."),
+            ["hald"] = P("Hald the Innkeeper", "Keeper of the Warm Kettle", "52", "The Warm Kettle", "Berta in the kitchen, and the memory of his father", "A full table", "An empty chair nobody talks about", "His father kept the inn under the mountain. When the water came, he went back for one last keg. Hald keeps the soup hot, just in case."),
+            ["rurik"] = P("Old Rurik", "Guard of the door, forty years", "68", "A stool by the gate of the halls", "Sixty comrades of the Ninth Lantern", "His stool", "The question why he stayed outside", "The Ninth Lantern went in, and he held the door as he was told. Nobody ever came to tell him that he could stop."),
+            ["ilse"] = P("Captain Ilse Marrow", "Captain of the refuge", "47", "The Last Candle, the refuge below", "Eleven soldiers, once", "A fire that someone else lit", "Running out of wax", "She holds the last lit room in the Drowned Halls. She counts the candles each night, and the living right after."),
+            ["odile"] = P("Odile the Chandler", "Makes candles, sells bread", "41", "The refuge below", "A brother who went to the cistern", "The smell of warm wax", "Water that stands still", "Every candle in the refuge is hers. She made one too many the day her brother left, and she will not burn it."),
+            ["brenn"] = P("Brenn Halloway", "Arms dealer, once a smith", "55", "The refuge below", "Three ex-partners, all owed money", "Hinges that do not squeak", "Good work forgotten", "He forged the hinges of the king's vault. It is the one job he never got paid for, and the one he is proud of."),
+            ["maelis"] = P("Maelis the Bone Reader", "Reads bones, politely", "62", "The refuge below", "Talks to most of them", "Silence", "Bones that answer first", "Bones tell her who they were. Lately they only tell her who is coming."),
+            ["torin"] = P("Torin the Survivor", "Soldier, the last of nine", "36", "By the fire in the refuge", "Eight cups that stay full", "The song they sang in the nave", "Waking up alone", "Nine of them prayed the night before. He does not know why he is the one who came back, so he sets the table for all of them."),
+            ["dunstan"] = P("Dunstan the Digger", "Tunnel digger", "58", "The refuge below", "A shovel called Greta. The gardener does not know", "Clay. It keeps its promises", "Doors locked from the inside", "He digs because walls lie and tunnels do not. He once dug into a gaol by mistake and dug out again much faster."),
+            ["vey"] = P("Mistress Vey", "Sells spells on paper", "Will not say", "The refuge below", "A debt she calls her daughter", "Contracts", "Eggs that are warm", "Every spell is a debt, she says, and she has read all the small print. One line in it worries her."),
+            ["corin"] = P("Corin Mallet", "Smith of the refuge", "39", "The refuge below", "Learned the trade from Dagna Ironwake", "The ring of good steel", "A cold forge", "He came down for one week to mend a gate. That was six years ago. The gate still sticks."),
+            ["dagna"] = P("Dagna Ironwake", "Smith of Candlepeak", "50", "The forge on the west side", "Taught half the smiths on the mountain", "Heat", "Excuses", "Her hammer was her mother's. The handle is new, the head is new, and it is still the same hammer."),
+            ["nim"] = P("Nim the Alchemist", "Alchemist", "35", "The stall with the coloured smoke", "A cat that glows a little", "The red one", "The green one", "Has lost his eyebrows eleven times. Keeps notes, so that nobody has to lose them for the same reason twice."),
+            ["tamsin"] = P("Tamsin the Tailor", "Tailor", "43", "The Weaver's house", "Her son Emrys, who sews what she cuts", "A straight seam", "Moths", "She remembers people by their measurements and has never once said so aloud."),
+            ["sahra"] = P("Sahra the Nomad", "Trader of far things", "31", "Wherever the camel lies down", "A caravan of cousins", "Heavy customers", "Staying", "She carried her whole shop up the mountain. She says that she leaves tomorrow. She has said it for a year."),
+            ["rook"] = P("Rook the Fence", "You never saw him", "40, perhaps", "Not telling", "Many people are looking for him", "No questions", "Good memories", "Things fall off carts near Rook. He is as surprised as you are."),
+            ["quill"] = P("Astronomer Quill", "Counts lights", "66", "The high terrace", "Letters to a colleague who stopped answering", "Clear nights", "The one light too many", "He has counted the lights in the valley every night for twenty years. The number changed last autumn."),
+            ["asta"] = P("Asta the Bell Keeper", "Rings the hours", "34", "Under the bell", "Her late father rang it before her", "Three strokes", "Four strokes", "She has rung four strokes only once. She does not tell that story before supper."),
+            ["lorcan"] = P("Lorcan the Fisher", "Fisher", "45", "The river bank", "Two boats, both named after his wife", "Fog", "Fish that look back", "The fish in this river glow. He throws those back, mostly, and says sorry."),
+            ["vigdis"] = P("Vigdis the Gate Guard", "Guard", "37", "The guard house", "Yrsa, the recruit she is training", "A good story", "A quiet gate", "She takes a story as toll. She knows four hundred, and which of them were lies."),
+            ["perrin"] = P("Perrin the Lute Player", "Musician", "27", "The Warm Kettle, for songs", "Nine songs", "An audience", "The tenth song", "Eight songs about the candle and one about soup. The one about soup is the best."),
+            ["greta"] = P("Greta the Gardener", "Grows pumpkins", "54", "The garden behind the houses", "Forty pumpkins", "Autumn", "Frost in the wrong month", "She talks to her pumpkins and tells people that it helps. It helps her."),
+            ["aldous"] = P("Aldous the Map Maker", "Draws the halls", "60", "The map table", "Five wrong maps", "Straight walls", "Walls that move", "He has drawn the halls five times and was right once. He keeps that one in his coat."),
+            ["dragon"] = P("Vharoth", "Lord of Cinderhold", "Older than the mountain road", "The Court of Vharoth", "The last of his kind here", "To be asked first", "Being forgotten", "Sixty-one came to kill him. He remembers each of their names, and he is the only one who does."),
+            ["messenger"] = P("The 9th Messenger", "Brings a message", "Unknown", "Next to the great candle", "Eight, who came before", "The end of a message", "Being too late", "Eight came before and nobody listened. The ninth is made of stone, so that it can wait longer.")
+        };
+    }
+}

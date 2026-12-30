@@ -12,6 +12,12 @@ void HeroWindow(float3 ws, float2 px)
     float r = length(d - c * t) / _NGHero.w; const float4x4 b = float4x4(0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5) / 16.0; uint2 q = uint2(px) % 4; clip(saturate((r - .55) * 2.4) - b[q.x][q.y] - .02);
 }
 float _NGNight, _NGWet, _NGRain, _NGSnow; static float _ngPuddle = 0, _ngDry = 0; static half3 _ngShine = 0; static half _ngMetal = 0;   // set by Runtime/Ambience.cs; _ngPuddle: 1 where water can stand (Land sets it)
+// the year (Runtime/Year.cs): x leaves turned, y grass dry, z fresh green. Only what is green changes; h = one plant's own number
+float4 _NGYear;
+half3 Season(half3 a, float h, float fall, float dry)
+{
+    half g = saturate((a.g - max(a.r * .92, a.b)) * 9), l = dot(a, half3(.3, .6, .1)); a = lerp(a, l * lerp(half3(1.9, .62, .16), half3(1.75, 1.18, .24), h), g * fall * _NGYear.x * .92); a = lerp(a, l * half3(1.5, 1.18, .52), g * dry * _NGYear.y); return a * lerp(1, half3(.94, 1.16, .84), g * _NGYear.z);
+}
 float2 Ring(float2 p, float s) { float2 i = floor(p), f = frac(p) - .5; float h = nh(i + s), t = frac(_Time.y * 1.4 + h); f += (float2(nh(i + 3 + s), nh(i + 9 + s)) - .5) * .5; float r = length(f); return f / max(r, .01) * sin((r - t * .45) * 42) * smoothstep(.07, 0, abs(r - t * .45)) * (1 - t); }
 // rain darkens and polishes, water stands on paving and earth and shows the rings of the drops; snow lies on everything that looks up
 void Sodden(float3 ws, inout float3 n, inout half3 alb, inout half smooth)

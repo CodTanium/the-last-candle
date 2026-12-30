@@ -58,3 +58,5 @@ models/<id>.py  ->  remodel.py (Blender)  ->  Models/Remodel/<id>/  ->  RemodelB
 - **Bone names** must be the same as in the prefab. The Unity step stops if a bone is more than 2 cm off.
 - **Villagers** that wear the Warden's outfit use `Warden_Classic.prefab`. Do not remove it.
 - **Needs:** Blender 5.3, Unity open with the project (not in Play), Python with Pillow for the picture sheets.
+
+**Clothes of the villagers:** the pieces for the seasons are the picture set `winter`. Look first: `WEAR="Coat Hood" blender -b --factory-startup -P remodel.py -- villager_m --draft`. Then bake only them: `remodel.sh villager_m blender winter`.

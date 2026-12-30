@@ -80,7 +80,7 @@ namespace TypeO.EditorTools
         static int _homeThings;
         static void HomeClutter(int index, int k, Transform h, House.Level lv, float y, float dz)
         {
-            Physics.SyncTransforms(); var keep = new List<Vector2> { new Vector2(-1, dz), new Vector2(-1, dz - 1.4f), new Vector2(3, -2.6f), new Vector2(3, 2.6f), new Vector2(-2.2f, 0.45f), new Vector2(-1.77f, -0.9f) }; foreach (var r in Residents) if (r.house == index && r.floor == k) keep.Add(new Vector2(r.x, r.z));
+            Physics.SyncTransforms(); var keep = new List<Vector2> { new Vector2(-1, dz), new Vector2(-1, dz - 1.4f), new Vector2(3, -2.6f), new Vector2(3, 2.6f), new Vector2(-2.2f, 0.45f), new Vector2(-1.77f, -0.9f) }; if (k == 0) { keep.Add(new Vector2(-1.1f, 1.5f)); keep.Add(new Vector2(0.4f, -0.2f)); } if (k == 1) { keep.Add(new Vector2(1.3f, -dz + 2.9f)); keep.Add(new Vector2(1.2f, dz - 2.6f)); } foreach (var r in Residents) if (r.house == index && r.floor == k) keep.Add(new Vector2(r.x, r.z));
             if (k == 1) { keep.Add(new Vector2(-2.2f, -dz + 3.2f)); keep.Add(new Vector2(-0.7f, -dz + 3.2f)); }
             void N(string id, float wide, float deep, bool solid, float size = 0.9f)
             {
@@ -96,7 +96,6 @@ namespace TypeO.EditorTools
             if (k == 0) { if (index == 0) { N("hall_feast", 2.2f, 0.95f, true, 0.85f); N("hall_crates", 1.6f, 1.1f, true, 0.8f); } if (index == 5) { N("hall_alchemy", 1.6f, 0.7f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.8f); } if (index == 3 || index == 6) N("hall_crates", 1.6f, 1.1f, true, 0.8f); if (index == 1) N("hall_pots", 1f, 1f, true, 0.8f); if (index == 2 || index == 4) N("hall_weapons", 1.6f, 1.2f, false, 0.8f); }
             else if (k == 1) { N("hall_bookcase", 1.45f, 0.45f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.8f); }
             else if (k == 2) { N("hall_bookcase", 1.45f, 0.45f, true); N("hall_book_pile", 0.9f, 0.8f, false, 0.9f); if (index % 2 == 1) N("hall_crates", 1.6f, 1.1f, true, 0.8f); if (index == 5) N("hall_alchemy", 1.6f, 0.7f, true); }
-            else { N("hall_pots", 1.1f, 1f, true); N("hall_crates", 1.6f, 1.1f, true, 0.85f); if (index == 5 || index == 1) N("hall_alchemy", 1.6f, 0.7f, true); else if (index % 2 == 0) N("hall_weapons", 1.6f, 1.2f, false, 0.8f); }
             if (index == 6 && k == 2) Debug.Log($"[village] {_homeThings} more things in the houses");
         }
     }

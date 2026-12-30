@@ -36,7 +36,7 @@ namespace TypeO
             if (Session.Carry != null) { Player.ApplySave(Session.Carry); Session.Carry = null; }
             if (DungeonRun.Current != null) RealmDresser.Dress();
             if (HardRun.On) Player.Teleport(HardRun.Start); Title.Ensure();
-            CameraRig.Create(Player.transform);
+            CameraRig.Create(Player.transform); gameObject.AddComponent<AutoRun>(); if (QuestBook.Log != null && FindFirstObjectByType<DungeonMap>() == null && FindFirstObjectByType<Minimap>() == null) gameObject.AddComponent<DungeonMap>(); gameObject.AddComponent<Ways>(); if (QuestBook.Log != null) Atlas.Ensure();
             MusicDirector.Ensure(); PostFx.Ensure();
             if (FindFirstObjectByType<Hud>() == null) new GameObject("Hud").AddComponent<Hud>();
             Hud.Boss = null;

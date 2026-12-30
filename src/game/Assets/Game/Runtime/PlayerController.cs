@@ -36,7 +36,7 @@ namespace TypeO
         {
             var d = new SaveData { Level = Progress.Level, Xp = Progress.Xp, SkillPoints = Progress.SkillPoints, Gold = 0,
                                    HealthFraction = Mathf.Max(0.1f, Actor.Health.Fraction), Map = map };
-            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); if (Session.Detour > 0) d.Pack.Add("r|" + Session.Detour); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
+            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.AddRange(FarmBook.S.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); if (Session.Detour > 0) d.Pack.Add("r|" + Session.Detour); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
             foreach (var kv in Tree.Ranks) d.Tree[kv.Key] = kv.Value;
             if (QuestBook.Log != null) d.Quests = QuestBook.Log.Snapshot();
             return d;
@@ -46,7 +46,7 @@ namespace TypeO
         {
             Progress.Restore(d.Level, d.Xp, d.SkillPoints);
             if (d.Pack.Count > 0) { Bag.Load(d.Pack); Power.Load(d.Pack); }
-            LootChest.Taken.Clear(); foreach (var l in d.Pack) if (l.StartsWith("c|")) LootChest.Taken.Add(l.Substring(2));
+            LootChest.Taken.Clear(); foreach (var l in d.Pack) if (l.StartsWith("c|")) LootChest.Taken.Add(l.Substring(2)); Year.Load(); FarmBook.S.Load(d.Pack);
             Tree.Ranks.Clear(); foreach (var kv in d.Tree) Tree.Ranks[kv.Key] = kv.Value; Tree.Reapply();
             Actor.Health.Revive(d.HealthFraction);
             if (d.Quests.Count > 0) { if (QuestBook.Log != null) QuestBook.Log.Restore(d.Quests); else QuestBook.Pending = d.Quests; }
@@ -121,16 +121,17 @@ namespace TypeO
         }
 
         // ---------------------------------------------------------------- commands
-        int _press; static bool _keys; LootDrop _pick; Npc _greet; Altar _offer;   // _press: what the held mouse button does (1 monster, 2 strike, 3 nothing more, 4 walk)
+        int _press; static bool _keys; LootDrop _pick; Npc _greet; Altar _offer; Place _place;   // _press: what the held mouse button does (1 monster, 2 strike, 3 nothing more, 4 walk)
         /// <summary>The mouse button went down: a thing on the floor, a person, a monster, a blow into the air or a walk.</summary>
         int Press(Vector3 cursor, bool moving, bool stay)
         {
-            var ray = Input.Ray(_cam); _pick = null; _greet = null; _offer = null;
+            var ray = Input.Ray(_cam); _pick = null; _greet = null; _offer = null; _place = null;
             if (!stay && LootDrop.Under(_cam, Input.Point.ReadValue<Vector2>()) is { } loot) { _pick = loot; if (!moving) SetMoveTarget(loot.Spot); return 3; }
             if (Hud.PanelOpen) return 3;
             if (EnemyUnderCursor(cursor) != null) return 1; if (GreatDragon.Current != null && GreatDragon.Current.Aimed(ray, transform.position)) return 2;   // E talks with the dragon, a click on its face strikes it
             foreach (var s in Altar.All) if (!stay && !s.Full && !s.Portal.Lit && RayGap(ray, s.transform.position, 1.2f) < 0.6f) { _offer = s; if (!moving) SetMoveTarget(s.transform.position + (transform.position - s.transform.position).WithY(0f).normalized * 1.5f); return 3; }
             foreach (var n in Npc.All) if (!stay && !(GreatDragon.Current != null && n == GreatDragon.Current.Voice) && (n.transform.position - transform.position).sqrMagnitude < 400f && RayGap(ray, n.transform.position, 1.9f) < 0.55f) { _greet = n; if (!moving) SetMoveTarget(n.transform.position + (transform.position - n.transform.position).WithY(0f).normalized * 1.7f); return 3; }
+            if (!stay && Place.Under(ray, transform.position) is { } spot) { _place = spot; if (spot.Near) { spot.Clicked(); _place = null; } else if (!moving) SetMoveTarget(spot.Stand(transform.position)); return 3; }
             if (moving || stay || _keys) return 2;
             var to = (cursor - transform.position).WithY(0f); if (to.magnitude < 1.3f) return 2;
             foreach (var a in Actor.All) { if (a == null || !a.Alive || a.Team == Team.Player) continue; var d = (a.transform.position - transform.position).WithY(0f); if (d.magnitude - a.Radius < 4f && Vector3.Angle(d, to) < 100f) return 2; }   // in a fight the button strikes
@@ -142,6 +143,7 @@ namespace TypeO
             if (_pick != null && (_pick.Spot - transform.position).WithY(0f).magnitude < 2.1f) { _pick.Take(); _pick = null; if (_attackTarget == null) _hasTarget = false; }
             if (_offer != null && _offer.Near) { var s = _offer; _offer = null; _hasTarget = false; s.Offer(); } else if (_offer != null && !_hasTarget) _offer = null;
             if (_greet != null && (_greet.transform.position - transform.position).WithY(0f).magnitude < 2.6f) { var n = _greet; _greet = null; _hasTarget = false; if (Npc.Talking == null) n.Talk(); }
+            if (_place != null && _place.Near && (!_hasTarget || _place.Deep(transform.position))) { var s = _place; _place = null; _hasTarget = false; s.Clicked(); } else if (_place != null && !_hasTarget) _place = null;
             if (!_hasTarget && Input.MoveVector.sqrMagnitude > 0.01f) _greet = null; if (Runner.Busy) _greet = null;
         }
         static float RayGap(Ray r, Vector3 foot, float tall) { float best = 99f; for (int i = 0; i < 6; i++) { var p = foot + Vector3.up * tall * i / 5f; best = Mathf.Min(best, Vector3.Cross(r.direction, p - r.origin).magnitude); } return best; }
@@ -167,7 +169,7 @@ namespace TypeO
             else
             {
                 bool moving = Input.MoveVector.sqrMagnitude > 0.01f; if (moving) _keys = true; var kb = UnityEngine.InputSystem.Keyboard.current; bool stay = kb != null && kb.leftCtrlKey.isPressed;
-                if (Input.PrimaryDown) _press = BackpackUi.Covers(Input.Point.ReadValue<Vector2>()) || DaySwitch.Covers(Input.Point.ReadValue<Vector2>()) ? 3 : Press(cursor, moving, stay); else if (!Input.PrimaryHeld) _press = 0;
+                if (Input.PrimaryDown) _press = BackpackUi.Covers(Input.Point.ReadValue<Vector2>()) || DaySwitch.Covers(Input.Point.ReadValue<Vector2>()) || Hud.Covers(Input.Point.ReadValue<Vector2>()) || Tidings.Covers(Input.Point.ReadValue<Vector2>()) || FarmAuto.Covers(Input.Point.ReadValue<Vector2>()) || FarmUi.Open ? 3 : Press(cursor, moving, stay); else if (!Input.PrimaryHeld) _press = 0;
                 if (_press is 1 or 2 or 4 && !Hud.PanelOpen)
                 {
                     var enemy = EnemyUnderCursor(cursor);
@@ -351,6 +353,10 @@ namespace TypeO
             { _corners.AddRange(_path.corners); _corner = _corners.Count > 1 ? 1 : 0; }
             else _corners.Add(p);   // no navmesh (editor test scene): walk straight, CharacterController still collides
         }
+
+        /// <summary>Straight to a point, without the floor plan (the last steps into a gate).</summary>
+        public void WalkStraight(Vector3 p) { _moveTarget = p; _hasTarget = true; _corners.Clear(); _corner = 0; _corners.Add(p); }
+        public void Halt() { _hasTarget = false; _attackTarget = null; _corners.Clear(); }
 
         // ---------------------------------------------------------------- movement
         Vector3 CameraRelative(Vector2 v)

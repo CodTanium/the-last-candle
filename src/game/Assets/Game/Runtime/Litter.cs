@@ -28,7 +28,7 @@ namespace TypeO
 
         void LateUpdate()
         {
-            var cam = Camera.main; var pc = PlayerController.Instance; if (cam == null || pc == null) return; GeometryUtility.CalculateFrustumPlanes(cam, _planes); var p = pc.transform.position; Drawn = 0;
+            var cam = Camera.main; var pc = PlayerController.Instance; if (cam == null || pc == null || global::TypeO.Meadow.Off) return; GeometryUtility.CalculateFrustumPlanes(cam, _planes); var p = pc.transform.position; Drawn = 0;
             foreach (var b in _all)
             {
                 if (b.B.SqrDistance(p) > Reach * Reach || !GeometryUtility.TestPlanesAABB(_planes, b.B)) continue; Drawn += b.Tr.Length;

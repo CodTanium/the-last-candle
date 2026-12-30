@@ -14,7 +14,7 @@ namespace TypeO
         public enum Sky { Clear, Mist, Rain, Storm, Snow }
         public static Ambience Current { get; private set; }
         /// <summary>0..24. Kept while the hero is in the dungeon. A whole day lasts DayMinutes.</summary>
-        public static float Hour = 15.2f; public const float DayMinutes = 12f;
+        public static float Hour = 15.2f; public const float DayMinutes = 10f;
         public static Sky Now { get; private set; } = Sky.Clear;
         /// <summary>Tests and pictures: hour and weather stand still.</summary>
         public static bool Frozen;
@@ -24,7 +24,7 @@ namespace TypeO
         public float Raindrops => _rain; public float Snowfall => _snowing; public float Misty => _mist;
 
         static readonly int NNight = Shader.PropertyToID("_NGNight"), NWet = Shader.PropertyToID("_NGWet"), NRain = Shader.PropertyToID("_NGRain"), NSnow = Shader.PropertyToID("_NGSnow");
-        static float _left = 110f; static bool _first = true;
+        static float _left = 110f;
         struct Mood { public Color Sun, Sky, Side, Ground, Fog, Top, Mid, Rim, Disc, Cloud, Shade; public float Power; }
         Mood _day; Light _sun, _flash; Quaternion _sunAt; Material _sky; float _cover, _dull, _rain, _mist, _snowing, _bolt = 6f, _flashT = 9f, _thunder = -1f, _fogFar, _mirror; Transform _stuff;
         ParticleSystem _flies, _low, _drops; readonly List<(Flame f, float i)> _lamps = new List<(Flame, float)>(); readonly List<(Light l, float i)> _glow = new List<(Light, float)>(); readonly List<(Transform t, float y)> _bob = new List<(Transform, float)>();
@@ -38,15 +38,15 @@ namespace TypeO
         /// <summary>The sky runs forward to this hour within a few seconds.</summary>
         public static void Turn(float hour) => _to = hour;
         public static void Set(float hour, Sky sky, bool freeze) { Hour = hour; _to = -1f; Now = sky; Frozen = freeze; if (Current != null) Current.Jump(); }
-        void Jump() { _rain = Raining; _mist = Now == Sky.Mist ? 1f : 0f; _snowing = Now == Sky.Snow ? 1f : 0f; _dull = Dull; Wet = _rain; Snow = _snowing; }
+        void Jump() { _rain = Raining; _mist = Now == Sky.Mist ? 1f : 0f; _snowing = Now == Sky.Snow ? 1f : 0f; _dull = Dull; Wet = _rain; Snow = _snowing; Year.Look(-1f); }
         /// <summary>How hard it rains, 0..1.</summary>
         public static float Force => Current != null ? Mathf.Max(0.35f, Current._rain) : 1f;
         static float Raining => Now == Sky.Storm ? 1f : Now == Sky.Rain ? 0.65f : 0f; static float Dull => Now == Sky.Storm ? 1f : Now == Sky.Rain ? 0.7f : Now == Sky.Snow ? 0.55f : Now == Sky.Mist ? 0.45f : 0f;
         /// <summary>What Weather has to let fall here.</summary>
         public static Weather.Kind Falls => Now == Sky.Rain || Now == Sky.Storm ? Weather.Kind.Rain : Now == Sky.Snow ? Weather.Kind.Snow : Weather.Kind.Clear;
 
-        void Awake() { Current = this; }
-        void OnDestroy() { if (Current == this) Current = null; foreach (var n in new[] { NNight, NWet, NRain, NSnow }) Shader.SetGlobalFloat(n, 0f); }
+        void Awake() { Current = this; Year.Load(); }
+        void OnDestroy() { if (Current == this) Current = null; foreach (var n in new[] { NNight, NWet, NRain, NSnow }) Shader.SetGlobalFloat(n, 0f); Year.Clear(); }
 
         void Start()
         {
@@ -69,9 +69,9 @@ namespace TypeO
         // ------------------------------------------------------------------ every frame
         void Update()
         {
-            var pc = PlayerController.Instance; if (pc == null || _sky == null) return; float dt = Time.deltaTime, amount = Settings.WeatherAmount;
+            var pc = PlayerController.Instance; if (pc == null || _sky == null) return; float dt = Time.deltaTime, amount = Settings.WeatherAmount, was = Hour;
             if (_to >= 0f) { float left = Mathf.Repeat(_to - Hour, 24f), step = Mathf.Max(3f, left * 1.1f) * dt; if (step >= left) { Hour = _to; _to = -1f; } else Hour = Mathf.Repeat(Hour + step, 24f); }
-            else if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); }
+            else if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); } if (was > 18f && Hour < 6f && !Outland.Jungle && !Outland.Wreck) Year.Pass(); Year.Look(dt);
             _rain = Mathf.MoveTowards(_rain, Raining, dt / 7f); _mist = Mathf.MoveTowards(_mist, Now == Sky.Mist ? 1f : 0f, dt / 9f); _snowing = Mathf.MoveTowards(_snowing, Now == Sky.Snow ? 1f : 0f, dt / 7f); _dull = Mathf.MoveTowards(_dull, Dull, dt / 9f); Wet = Mathf.MoveTowards(Wet, _rain > 0.3f ? 1f : 0f, dt * (_rain > 0.3f ? 0.07f : 0.018f)); Snow = Mathf.MoveTowards(Snow, _snowing > 0.5f ? 1f : 0f, dt * (_snowing > 0.5f ? 0.045f : 0.03f));
 
             // the hour: how much night, how much sunset; the rest is day
@@ -83,7 +83,7 @@ namespace TypeO
             _sky.SetColor("_Top", Gray(M(_day.Top, Dusk.Top, Dark.Top), dull) * dim); _sky.SetColor("_Mid", Gray(M(_day.Mid, Dusk.Mid, Dark.Mid), dull) * dim); _sky.SetColor("_Rim", Color.Lerp(M(_day.Rim, Dusk.Rim, Dark.Rim), fog, dull)); _sky.SetColor("_Sun", M(_day.Disc, Dusk.Disc, Dark.Disc) * (1f - 0.85f * dull)); _sky.SetColor("_Cloud", Gray(M(_day.Cloud, Dusk.Cloud, Dark.Cloud), dull) * (1f - 0.4f * dull) + white); _sky.SetColor("_Shade", Gray(M(_day.Shade, Dusk.Shade, Dark.Shade), dull) * (1f - 0.45f * dull)); _sky.SetFloat("_Cover", Mathf.Lerp(_cover, 0.12f, dull));
 
             // neon also wakes under dark clouds
-            float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Snow * Mathf.Min(1f, amount));
+            float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Mathf.Max(Snow, Year.Snow) * Mathf.Min(1f, amount));
             foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.3f, 1.5f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
             PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(3f, 6f, Night) - 7f * dull, Color.Lerp(new Color(0.985f, 0.995f, 1.01f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
             var p = pc.transform.position; Rate(_flies, p + Vector3.up * 1.4f, 26f * Night * (1f - _rain) * (1f - _snowing)); Rate(_low, p + Vector3.up * 0.5f, amount * (15f * _mist + 3f * Night + 2.5f * _rain)); Rate(_drops, p + Vector3.up * 0.06f, 1300f * _rain * amount);
@@ -92,7 +92,7 @@ namespace TypeO
 
         void Next()
         {
-            var was = Now; if (Outland.Jungle) { Now = Tropic(Hour); _left = Random.Range(30f, 50f); return; } if (_first) { _first = false; Now = Sky.Rain; } else if (was != Sky.Clear && Random.value < 0.7f) Now = Sky.Clear; else { float r = Random.value; Now = r < 0.3f ? Sky.Rain : r < 0.52f ? Sky.Storm : r < 0.78f ? Sky.Mist : Sky.Snow; if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
+            var was = Now; if (Outland.Jungle) { Now = Tropic(Hour); _left = Random.Range(30f, 50f); return; } if (was != Sky.Clear && Random.value < 0.6f) Now = Sky.Clear; else { Now = Year.Next(); if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
         }
 
         /// <summary>The day of a rain forest: mist in the morning, clear at noon, the great rain in the afternoon, a washed evening, mist again at night.</summary>

@@ -1,6 +1,27 @@
 # Changelog
 
 ## Not released yet
+- **The farmland:** a new place on the right side of the village: thirteen beds, a great barn, a kitchen house, a windmill, a moon house, a pasture and people at work. Plough, compost, sow, water, weed, harvest. 14 kinds of seeds up to legendary. How: `docs/FARMING.md`.
+- **Farmin skills:** 24 nodes in three branches (field, kitchen, moon garden), 50 levels, 22 recipes for food, medicine and weapon oils. In the skill window (K).
+- **A farmin bag and a farmin stash:** farm things have their own places in the backpack and in every stash. The stash suggests what you can make of what you have, and what is almost there.
+- **Auto farmin:** choose a seed or a product, and the hero does the whole line by himself. Any key stops it, and "Continue farmin" goes on at the same step.
+- **Rent and trade:** a stand on the square, more beds, a room and farm hands, all paid by the month.
+- **The Sky Bridge and the royal airship:** a long wooden bridge behind the station and a flying boat to the farmland, the castle, Cinderhold and the jungle. How: `docs/BALLOON.md`.
+- **The realm, now (J):** is the train here, is the grim reaper here, what does the farm do. A line of news always stands beside the small map.
+- **The person window is new:** a portrait card, facts to click, golden words that explain themselves, questions as buttons, quest progress. All 70 people have a short profile.
+- **Seven strange cellars** under the seven houses, with pages, signs and a secret for later. How: `docs/CELLARS.md`.
+- **People keep their distance:** villagers walk round each other and round you.
+- **The grim reaper leaves the square from 10:00 to 13:00,** unless it has a quest for you.
+- Fixed: autorun to a marked place ran on to the quest instead of stopping there.
+- **A year in the village:** ten periods of ten minutes, from Thaw to Deep winter. Work, clothes, crops, trees, snow and talk follow. How: `docs/CITIZENS.md`.
+- **Real citizens:** seven families with a trade, a home and children. Two new houses: the farmhouse and the smithy.
+- **Clothes for the weather:** coats, cloaks, hoods, fur, mittens, skirts and straw hats, for quest people too. Rain pulls the hoods up.
+- **The map (M) and the quest log:** this area or a painted world, all quest lines, what to do now and where. How: `docs/MAP-AND-QUESTS.md`.
+- **Always a small map,** now on every map and not only in the halls, with the road to the goal.
+- **Autorun (G):** the hero walks the followed quest, through gates to other maps too. Any key stops it.
+- **Waypoints and checkpoints:** walk over the rings once, then travel from the map.
+- **Who are you talking to:** a big window with portrait, life, quest line and three questions: is it a chain, must I bring something, what do I do now.
+- **A smaller game:** textures as big as a 4K screen can show, lighter stored models, better packing. How: `docs/HOUSE-CLEANING.md`.
 - **Movement from real gait numbers:** the hero runs upright, the chest turns against the hips, the leg in the air swings from the hip, feet stand on steps and slopes, and no wrist or elbow bends further than a real one. Villagers and human-like monsters turn their trunk and place their feet the same way. Numbers and sources: `docs/MOVEMENT.md`.
 - **New waterfalls:** water that speeds up and tears as it falls, foam, rings, spray and a rainbow in the right place. The great fall of the village runs down a real cliff and faces the camera. How: `docs/WATERFALLS.md`.
 - Fixed: small plants floated on the river of the jungle.

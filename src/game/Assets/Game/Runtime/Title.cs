@@ -28,7 +28,7 @@ namespace TypeO
             ("Lancer", "hunting_spear", "skill_spikes", "Spear and grave thorns. Long reach, narrow. Pierces a whole line."),
         };
         public static int Calling; bool _pick, _hard;
-        void Begin(int i) { Calling = i; HardRun.On = _hard; Session.Carry = null; TypeO.Core.Bestiary.Seed = Random.Range(1, 1 << 20); CryptRoom.Depth = 1; LootChest.Taken.Clear(); QuestBook.Pending = null; Close(); SceneManager.LoadScene(!_hard && Application.CanStreamedLevelBeLoaded("Village") ? "Village" : "Dungeon"); }
+        void Begin(int i) { Calling = i; HardRun.On = _hard; Session.Carry = null; TypeO.Core.Bestiary.Seed = Random.Range(1, 1 << 20); CryptRoom.Depth = 1; LootChest.Taken.Clear(); FarmBook.S.Reset(); Guide.Reset(); QuestBook.Pending = null; Close(); SceneManager.LoadScene(!_hard && Application.CanStreamedLevelBeLoaded("Village") ? "Village" : "Dungeon"); }
         void Close() { Open = false; _done = true; Destroy(gameObject); }
         void OnDestroy() => Open = false;
 

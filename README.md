@@ -18,7 +18,11 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 </div>
 
 ## What is in it
-- **Candlepeak**, a mountain village with day, night and weather, five houses you can walk into, from the basement to the third floor, and Highcandle Castle on the hill.
+- **Candlepeak**, a mountain village with day, night, weather and a year of ten periods, seven houses you can walk into, from the basement to the third floor, and Highcandle Castle on the hill.
+- **The farmland:** plough, sow, water, weed and harvest 14 kinds of plants, up to a legendary one. Mill, bake, cook and brew 22 products, rent a stand on the square and sell them. 24 [farmin skills](docs/FARMING.md) open on the way.
+- **Auto farmin:** choose a product, and the hero does the whole line by himself. Stop with any key, go on at the same step.
+- **The royal airship:** a flying boat under a balloon, at the end of a long wooden bridge. It [flies](docs/BALLOON.md) to the farmland, the castle, the fortress and the jungle.
+- **The realm, now (J):** is the train here, is the grim reaper here, what does your farm do.
 - **The night line:** a steam train that comes, waits ten minutes and drives on, and a caravan bazaar with camels that comes and goes.
 - **The Drowned Green**, a jungle behind the green portal, with its own day, night and weather, and a river.
 - **The Iron Wreck**, a rusted submarine in that river: thirteen rooms, its old computers still running, and the Captain Below at the bottom.
@@ -28,7 +32,8 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 - **More than 100 kinds of monsters and 20 bosses**, all with their own bodies. Bosses change shape, call their kin, and some stand up again.
 - **Five starting heroes**, spells, kill chains, 282 items, traders and quests.
 - **Craft and salvage** at the anvil: make, rank up, temper and fuse your gear.
-- **A living village** with people, sheep, goats, cows, pigs, dogs, cats and hens.
+- **A living village:** seven families with a trade, homes, children and clothes for the weather, and sheep, goats, cows, pigs, dogs, cats and hens.
+- **Seven strange [cellars](docs/CELLARS.md)** under the houses, with a secret for later.
 - **A [library](#library) with numbers for everything**, from House 1 to Boss 20.
 - **Hard Run:** endless waves.
 - **Play together** on one network. You see each other; monsters and loot are not shared yet.
@@ -36,6 +41,28 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 
 ## Pictures
 All pictures are taken in the game itself (`AgentScripts/Postcards.cs`).
+
+**New: the farmland.** Thirteen beds, a great barn, a kitchen house and a house of glass for the magic seeds.
+
+<img src="docs/images/farm.jpg" width="100%" alt="The farmland with its beds, the great barn and people at work">
+
+| | |
+|---|---|
+| <img src="docs/images/farm-stash.jpg" alt="The farmin stash suggests what can be made of what lies in it"> | <img src="docs/images/farm-auto.jpg" alt="Auto farmin: the hero works by himself"> |
+| The farmin stash suggests what you can make | Auto farmin: the hero does the work |
+| <img src="docs/images/farm-skills.jpg" alt="The farmin skills in three branches"> | <img src="docs/images/farm-moon.jpg" alt="The moon house at night, a glass house for magic seeds"> |
+| The farmin skills | The moon house |
+
+**New: the Sky Bridge and the royal airship.** Behind the station a long wooden bridge leads out over the valley.
+
+<img src="docs/images/airship.jpg" width="100%" alt="The royal airship at the end of the long wooden bridge">
+
+| | |
+|---|---|
+| <img src="docs/images/person.jpg" alt="The window of a person with portrait, facts and questions"> | <img src="docs/images/realm.jpg" alt="The realm, now: what happens at this moment"> |
+| Who are you talking to? | The realm, now (J) |
+| <img src="docs/images/cellar.jpg" alt="One of the seven strange cellars"> | <img src="docs/images/flight.jpg" alt="The airship over the valley"> |
+| One of the seven cellars | On the way to the farmland |
 
 **Vharoth, the dragon of Cinderhold.** He sleeps rolled up in his cave, with his tail round the gold. Come too close and he wakes.
 
@@ -86,10 +113,10 @@ Everything in the game has a **number**. Say the number and we both know what yo
 | [**Boss 1**](#bosses) | the boss at the end of the stage with the same number | 20 |
 | [**Monster 1**](#monsters) |  | 116 |
 | [**Weapon 1, Shape 1, Shield 1**](#weapons-and-shields) | a weapon you can find, and its 3D shape | 72 weapons, 21 shapes, 7 shields |
-| [**House 1, floor 0**](#houses) | a house you can walk into; floor -1 is the cellar | 5 |
-| [**Place 1**](#places) | the station, the bazaar and the castle | 3 |
+| [**House 1, floor 0**](#houses) | a house you can walk into; floor -1 is the cellar | 7 |
+| [**Place 1**](#places) | the station, the bazaar, the castle, the farmland and the Sky Bridge | 5 |
 | [**Portal 1**](#portals) |  | 4 |
-| [**Person 1**](#people) |  | 66 |
+| [**Person 1**](#people) |  | 70 |
 | [**Quest 1**](#quests) |  | 20 |
 | [**Animal 1**](#animals) |  | 13 |
 | [**Object 1**](#objects) | our own 3D things | 115 |
@@ -619,10 +646,18 @@ Floor -1 is the cellar, floor 0 the ground floor. Say "House 1, floor 2". House 
 
 <img src="docs/images/library/house-6.jpg" width="100%" alt="House 6, Weaver's house">
 
+**House 8: The farmhouse**
+
+<img src="docs/images/library/house-8.jpg" width="100%" alt="House 8, The farmhouse">
+
+**House 9: The smithy**
+
+<img src="docs/images/library/house-9.jpg" width="100%" alt="House 9, The smithy">
+
 ### Places
 Big places of the village that are not one house. Say "Place 3, the garden".
 
-<img src="docs/images/library/places.jpg" width="100%" alt="The station, the bazaar and the castle">
+<img src="docs/images/library/places.jpg" width="100%" alt="The station, the bazaar, the castle, the farmland and the Sky Bridge">
 
 ### Portals
 Around the great candle. Portal 1 and Portal 3 are open from the start. The others open with two candle coins, one on each stone.
@@ -634,7 +669,7 @@ Around the great candle. Portal 1 and Portal 3 are open from the start. The othe
 
 ### People
 <details>
-<summary><b>All 66 people</b></summary>
+<summary><b>All 70 people</b></summary>
 
 <img src="docs/images/library/people.jpg" width="100%" alt="All people">
 
@@ -706,6 +741,10 @@ Around the great candle. Portal 1 and Portal 3 are open from the start. The othe
 | **64** | Nesrin of the Rugs | in the streets | trader |
 | **65** | Zahir the Spice Dealer | in the streets | trader |
 | **66** | Zeynab, Caravan Master | in the streets | trader |
+| **67** | Aurelie the Sky Captain | in the streets | - |
+| **68** | Bertil the Farm Master | in the streets | - |
+| **69** | Ottilia the Cook | in the streets | - |
+| **70** | Selene of the Moon House | in the streets | - |
 
 </details>
 

@@ -6,6 +6,7 @@ from bpy_extras.mesh_utils import mesh_linked_uv_islands
 import warden as W
 OUT = 'quaternius-outfits-fantasy/'; BODY = 'quaternius-universal-base-characters/'
 SHOTS = [('front', 18, .95, 5.6, .25), ('side', -62, .95, 5.6, .25), ('back', 200, .95, 5.6, .25), ('close', 16, 1.42, 2.5, .10)]
+HAND = ('hand_', 'thumb', 'index', 'middle', 'ring', 'pinky')
 ring = lambda a: V((sin(rad(a)), cos(rad(a)), 0))
 
 def kinds(img):
@@ -21,7 +22,7 @@ def materials(woman):
         Leather=Mat('Leather', (.130, .070, .036), (.052, .028, .016), rough=.60, worn=(.24, .145, .085), wear=.7, edge=(.54, .70), grain='leather', bump=.8, mud=.7, setup=paint((.215, .118, .060), (.056, .030, .017), .01, .14)),
         Hide=Mat('Hide', (.160, .084, .043), (.066, .035, .020), 0, .58, (.24, .145, .08), wear=.7, edge=(.53, .66), grain='leather', bump=.7, mud=.5), DarkHide=Mat('DarkHide', (.062, .036, .024), (.025, .015, .011), 0, .58, (.15, .095, .06), wear=.7, edge=(.53, .66), grain='leather', bump=.7, mud=.4),
         Linen=Mat('Linen', (.66, .60, .49), (.42, .37, .28), 0, .90, (.80, .75, .64), wear=.3, edge=(.55, .72), grain='cloth', threads=300, bump=.9, scale=8, mud=.7), Red=Mat('Red', (.30, .050, .036), (.13, .020, .016), 0, .92, (.42, .12, .08), wear=.3, edge=(.55, .72), grain='cloth', threads=260, bump=.9, scale=8), Blue=Mat('Blue', (.075, .125, .20), (.030, .052, .09), 0, .92, (.16, .22, .30), wear=.3, edge=(.55, .72), grain='cloth', threads=260, bump=.9, scale=8),
-        Straw=Mat('Straw', (.58, .42, .17), (.30, .19, .07), 0, .8, (.75, .60, .30), wear=.5, grain='cloth', threads=90, bump=1.0, scale=20), Brass=Mat('Brass', (.50, .33, .13), (.25, .155, .055), 1.0, .42, (.82, .62, .31), grain='metal', scratch=(.8, .62, .34), bump=.35, scale=22), Thread=Mat('Thread', (.30, .22, .13), (.16, .11, .06), 0, .8, bump=.3, scale=60), Rope=Mat('Rope', (.26, .19, .11), (.13, .09, .05), 0, .85, (.42, .33, .20), bump=.6, scale=50), Horn=Mat('Horn', (.42, .33, .22), (.20, .14, .08), 0, .4, (.62, .52, .38), bump=.3, scale=40))
+        Felt=Mat('Felt', (.66, .64, .60), (.40, .38, .34), 0, .95, (.82, .80, .74), wear=.4, edge=(.54, .72), grain='cloth', threads=240, bump=1.0, scale=9, mud=.8), Fur=Mat('Fur', (.34, .24, .16), (.12, .08, .05), 0, .97, (.62, .50, .36), wear=.6, edge=(.52, .66), grain='cloth', threads=70, bump=1.2, scale=26), Knit=Mat('Knit', (.17, .17, .20), (.07, .07, .085), 0, .95, (.34, .33, .36), wear=.3, edge=(.55, .72), grain='cloth', threads=150, bump=1.2, scale=9), Straw=Mat('Straw', (.58, .42, .17), (.30, .19, .07), 0, .8, (.75, .60, .30), wear=.5, grain='cloth', threads=90, bump=1.0, scale=20), Brass=Mat('Brass', (.50, .33, .13), (.25, .155, .055), 1.0, .42, (.82, .62, .31), grain='metal', scratch=(.8, .62, .34), bump=.35, scale=22), Thread=Mat('Thread', (.30, .22, .13), (.16, .11, .06), 0, .8, bump=.3, scale=60), Rope=Mat('Rope', (.26, .19, .11), (.13, .09, .05), 0, .85, (.42, .33, .20), bump=.6, scale=50), Horn=Mat('Horn', (.42, .33, .22), (.20, .14, .08), 0, .4, (.62, .52, .38), bump=.3, scale=40))
     sup = os.path.join(PACK, BODY); g = 'Female' if woman else 'Male'; light = linear(pixels(sup + ('T_Superhero_Female_Light_BaseColor.png' if woman else 'T_Superhero_Male_Ligh.png'))[..., :3]); dark = linear(pixels(old + f'T_Regular_{g}_Dark_BaseColor.png')[..., :3]); ims = dict(light=picture('light', light), dark=picture('dark', dark))
     def skin(im, normal):
         def f(s):
@@ -91,6 +92,49 @@ def headscarf(K, face, m):
     for s in (-1, 1): Plate(K, lambda u, v, s=s: (a + V((s * (.010 + .034 * v) + (u - .5) * .040 * (1 + .4 * v), -.012 - .010 * sin(v * 3), -.085 * v)), a + V((0, .05, -.04))), 8, 10, 'Head', m, 'uUV', m, .0020, lip=.003)
 def satchel(K, S):
     A = V((-.30, 0, .40)).normalized(); U = A.cross(V((0, 1, 0))).normalized(); c0 = V((.030, -.035, 1.290)); f = S.wrap(lambda u, v: (c0 + U * (v - .5) * .034, A * cos(u * T) + V((0, 1, 0)) * sin(u * T)), .010, 90, 4, 8, .5); w = lambda p: S.weights(p); p = Plate(K, lambda u, v: f(u * .9999, v), 90, 3, w, 'DarkHide', 'vV', 'Hide', .0020, lip=0); [p.stitches([(t / 60, e) for t in range(3, 58)]) for e in (.16, .84)]; W.pouch(K, S, 98, 1.01, .072, .030, .064, 'Hide')
+# ------------------------------------------------------------------ for the cold and the rain (Runtime/Folk.cs: which period of the year wears what)
+def shell(objs, i, lift, mat, name, arms=False):
+    """a second, thicker layer over the faces of one stuff: coat sleeves, mittens"""
+    if i is None:      # by bone: every face that hangs on the hand
+        out = []
+        for x in objs:
+            g = {v.index for v in x.vertex_groups if any(k in v.name for k in HAND)}; q = x.copy(); q.data = x.data.copy(); C.collection.objects.link(q); cut(q, lambda f, d: all(sum(w for k, w in v[d].items() if k in g) > .45 for v in f.verts)); out.append(q) if len(q.data.polygons) else bpy.data.objects.remove(q)
+        o = join(out, name)
+    else: o = take(objs, i, name)
+    if arms: g = {v.index for v in o.vertex_groups if any(k in v.name for k in HAND)}; cut(o, lambda f, d: all(sum(w for k, w in v[d].items() if k in g) < .5 for v in f.verts))
+    for v, n in [(v, v.normal.copy()) for v in o.data.vertices]: v.co += n * lift
+    o.data.materials.clear(); o.data.materials.append(mat); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); return o
+def coat_skirt(K, S, z0, z1):
+    fold = lambda u, v: (.012 * sin(u * 41 + 1.1 * sin(v * 3)) + .005 * sin(u * 83)) * sm(.05, .8, v); f = S.wrap(lambda u, v: (V((0, -.035, lerp(z0, z1, v))), ring(lerp(9, 351, u))), lambda u, v: .020 + .040 * v, 72, 20, 9, .5); w = skirt_w(z0, z1 + .10); p = Plate(K, f, 96, 22, w, 'Felt', 'uUV', 'Fur', .0050, fold, .006)
+    for e in (.02, .98): p.stitches([(e, .05 + .9 * t / 20) for t in range(21)], 'Thread', .0011, .010)
+    cord(K, S, z0 + .004, 'DarkHide', .022, .013); d = ring(0); c = V((0, -.03, z0 + .004)); K.box(c + d * ((S.reach(c, d, .5) or .15) + .034), (.040, .010, .034), 'Brass', 'pelvis')
+def skirt(K, S, z0, z1):
+    fold = lambda u, v: (.013 * sin(u * T * 13 + sin(v * 3)) + .005 * sin(u * T * 23)) * sm(.05, .8, v); f0 = S.wrap(lambda u, v: (V((0, -.035, lerp(z0, z1, v))), ring(180 + 360 * u)), lambda u, v: .012 + .050 * v, 72, 24, 9, .5); f = lambda u, v: f0(min(u, .99999), v); p = Plate(K, f, 100, 26, skirt_w(z0, z1 + .12), 'Felt', 'uV', 'Felt', .0040, fold, .004)
+    for e in (.93, .90): p.line([(i / 140, e) for i in range(141)], .0020, 'Linen', .001, False)
+def cloak(K, S, zn):
+    fold = lambda u, v: (.016 * sin(u * 27) + .007 * sin(u * 51 + 2 * v)) * sm(.10, .9, v); f = S.wrap(lambda u, v: (V((0, -.035, lerp(zn - .030, .47, v))), ring(180 + (u - .5) * lerp(96, 152, sm(0, .22, v)))), lambda u, v: .018 + .014 * sm(0, .2, v) + .058 * v, 40, 34, 12, .5); g = skirt_w(.90, .45, .55)
+    def w(p):
+        t = sm(1.18, .98, p.z); a = {'spine_03': 1 - t}; b = g(p)
+        for k in b: a[k] = a.get(k, 0) + b[k] * t
+        return a
+    p = Plate(K, f, 60, 40, w, 'Felt', 'uUvV', 'Felt', .0050, fold, .005); p.line([(i / 80, .955) for i in range(81)], .0024, 'Linen', .001, False)
+    for s in (0, 1): a = p.at(.03 + .94 * s, .02); K.ball(a, (.016, .016, .010), 'Brass', 'spine_03', 14, 7); q = V((0, -.035 + (S.reach(V((0, -.035, zn - .055)), V((0, 1, 0)), .4) or .1) + .030, zn - .055)); m = V((a.x * .95, (a.y + q.y) / 2 + .035, zn - .030)); K.tube([a, m, q], .0065, 'DarkHide', 'spine_03', 6, .5)
+def hood(K, face, S, zn):
+    top = head_of(face); c = top + V((0, -.006, -.105)); H = Skin([face]); low = lambda a: lerp(140, 44, sm(112, 26, abs(a))); ray = lambda u, v: (lambda a, t: (c, V((sin(rad(a)) * sin(t), cos(rad(a)) * sin(t), cos(t)))))(360 * u - 180, rad(low(360 * u - 180)) * max(v, .001))
+    f0 = H.wrap(ray, lambda u, v: .024 + .006 * sin(u * 40) * v + .020 * sm(.25, 0, abs(u - .5) * 0 + min(u, 1 - u)) * sm(.15, .6, v), 60, 26, 10, .3); f = lambda u, v: f0(min(u, .99999), v)
+    p = Plate(K, f, 66, 26, 'Head', 'Felt', 'V', 'Felt', .0070, lambda u, v: .0022 * sin(v * 30 + 3 * cos(u * T)), .006); w = {'neck_01': .4, 'spine_03': .6}
+    for z, r, l in ((zn + .006, .030, .012), (zn - .024, .034, .020)):
+        pts = []
+        for i in range(48): d = ring(i * 7.5); k = V((0, -.03, z + .014 * cos(rad(i * 7.5 + 180)))); x = min(S.reach(k, d, .3) or .07, .115); pts.append(k + d * (x + l) + V((0, 0, .005 * sin(i * 1.7))))
+        for _ in range(3): pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % 48]) / 4 for i in range(48)]
+        K.tube(pts, [r * (1 + .08 * sin(i * 2.1)) for i in range(48)], 'Felt', w, 10, .75, close=True, up=lambda p: V((p.x, p.y + .03, 0)))
+def fur_collar(K, S, zn):
+    pts = []
+    for i in range(48): d = ring(i * 7.5); k = V((0, -.03, zn - .030 + .016 * cos(rad(i * 7.5 + 180)))); x = min(S.reach(k, d, .3) or .08, .135); pts.append(k + d * (x + .020))
+    for _ in range(4): pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % 48]) / 4 for i in range(48)]
+    w = {'spine_03': .85, 'neck_01': .15}; K.tube(pts, [.036 * (1 + .10 * sin(i * 2.7)) for i in range(48)], 'Fur', w, 10, .8, close=True, up=lambda p: V((p.x, p.y + .03, 0)))
+    for i in range(150):
+        a = pts[i % 48].lerp(pts[(i + 1) % 48], (i * .37) % 1); o = V((a.x, a.y + .03, 0)).normalized(); e = rad(-60 + (i * 47) % 150); n = o * cos(e) + V((0, 0, 1)) * sin(e); s = a + n * .028; K.tube([s, s + n * .014 + V((0, 0, -.006)), s + n * .022 + V((0, 0, -.018))], [.0075, .0050, .0010], 'Fur', w, 5)
 def patch(K, S, c, d, s, m, turn_=0.2):
     d = V(d).normalized(); x = d.orthogonal().normalized() if abs(d.z) > .9 else d.cross(V((0, 0, 1))).normalized(); y = x.cross(d); x, y = x * cos(turn_) + y * sin(turn_), y * cos(turn_) - x * sin(turn_); f = S.wrap(lambda u, v: (V(c) + x * (u - .5) * s + y * (v - .5) * s, d), .0025, 10, 10, 3, .2); p = Plate(K, f, 10, 10, lambda q: S.weights(q), m, 'uUvV', m, .0016, lip=.002); L = [i / 9 for i in range(10)]
     [p.stitches([(t, e) if h else (e, t) for t in L], 'Thread', .0012, .011) for h in (0, 1) for e in (.08, .92)]
@@ -111,14 +155,25 @@ def build_folk(draft, woman):
     def wear(n, f): q = Kit(); f(q); X.append(light_(q.build('Folk Extra ' + n, mats), 1 if n in ('Hat', 'Scarf') else .5))
     if woman: wear('Apron', lambda q: apron(q, S, 'Linen', 'Linen', 1.045, .50, 58, False)); wear('Shawl', lambda q: shawl(q, S, 'Red', zn)); wear('Headscarf', lambda q: headscarf(q, face, 'Blue'))
     else: wear('Apron', lambda q: apron(q, S, 'Hide', 'DarkHide', 1.045, .56, 56, True)); wear('Scarf', lambda q: scarf(q, neck, 'Red', zn)); wear('Hat', lambda q: hat(q, face))
+    if woman: wear2 = [('Hat', lambda q: hat(q, face))]
+    else: wear2 = []
+    cold = []
+    def warm(n, f, more=None, k_=.6):
+        q = Kit(); f(q) if f else None; o = q.build('Folk Extra ' + n, mats) if f else None; o = join([x for x in (o, more) if x], 'Folk Extra ' + n); cold.append(light_(o, k_))
+    if woman: warm('Skirt', lambda q: skirt(q, S, zw + .012, .40), None, .6)
+    for n, f in wear2: warm(n, f, None, .8)
+    warm('Coat', lambda q: coat_skirt(q, S, zw + .010, .60), join([x for x in (shell(P, 0, .0105, mats['Felt'], 'Coat body'), None if woman else shell(P, 3, .0070, mats['Felt'], 'Coat sleeves', True)) if x], 'Coat body'), .7); warm('Cloak', lambda q: cloak(q, S, zn), None, .6); warm('Hood', lambda q: hood(q, face, neck, zn), None, .6); warm('Fur', lambda q: fur_collar(q, neck, zn), None, .8); warm('Mittens', None, shell(P, None, .0050, mats['Knit'], 'Mittens body'), .5)
     wear('Satchel', lambda q: satchel(q, S)); im, light, dark = tones; hands = take(P, 3, 'Hands'); repaint(im, np.clip(dark / median_at(dark, hands) * median_at(light, face), 0, 1)) if hands else None; skin = join([face] + ([hands] if hands else []), 'Folk Skin'); dye = take(P, 0, 'Dye Cloth'); wool = take(P, 1, 'Wool Cloth'); lea = take(P, 2, 'Folk Leather'); [bpy.data.objects.remove(o) for o in P]
     for o in [q for q in (skin, dye, wool, lea) if q]: l = o.data.uv_layers.new(name='Bake'); o.data.uv_layers.active = l; pack_uv(o, .003, o is skin)
     allw = [q for q in (lea, base, *X) if q]
     for o in (base, *X): o.data.uv_layers.new(name='Bake')      # one picture for everything that keeps its own colour
     for o in allw: o.data.uv_layers.active = o.data.uv_layers['Bake']
     pack_uv(allw, .0010)
+    if woman: e = V((-.43, -.07, 1.455)); cut(base, lambda f, d: (f.calc_center_median() - e).length > .085)      # the elbow patch missed their thinner sleeve: only its thread hung in the air. Cut after packing, so the stored pictures still fit
+    for o in cold: l = o.data.uv_layers.new(name='Bake'); o.data.uv_layers.active = l
+    pack_uv(cold, .0014)
     for o in extra: 
         for i, m in enumerate(o.data.materials): n = bpy.data.materials.new('x'); n.use_nodes = True; b = next(x for x in n.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.10, .06, .035, 1); o.data.materials[i] = n
         if 'eye' in o.name.lower() and 'brow' not in o.name.lower(): t = o.data.materials[0].node_tree; x = t.nodes.new('ShaderNodeTexImage'); x.image = bpy.data.images.load(os.path.join(PACK, BODY, 'T_Eye_Brown.png')); t.links.new(x.outputs[0], next(q for q in t.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
-    return rig, [(skin, 'skin', 1024, ['Folk Head'], False), (dye, 'dye', 2048, names, False), (wool, 'wool', 1024, [], False)][:3 if wool else 2] + [(o, 'gear', 2048, [], False) for o in allw], extra
+    return rig, [(skin, 'skin', 1024, ['Folk Head'], False), (dye, 'dye', 2048, names, False), (wool, 'wool', 1024, [], False)][:3 if wool else 2] + [(o, 'gear', 2048, [], False) for o in allw] + [(o, 'winter', 1024, [], True) for o in cold], extra
 def pose(rig): W.pose(rig)

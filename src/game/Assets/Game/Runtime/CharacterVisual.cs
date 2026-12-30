@@ -269,6 +269,8 @@ namespace TypeO
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask |= 2u; var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) { if (ms[i] != null && ms[i].name.StartsWith("Glow")) { go.AddComponent<BladePulse>().Set(r, i, ms[i].GetColor("_EmissionColor")); continue; } var b = new MaterialPropertyBlock(); b.SetColor("_EmissionColor", glow * (rarity == 2 || rarity == 3 ? 0.06f * rarity : 0f)); r.SetPropertyBlock(b, i); } }
             if (rarity >= 3 && Trail != null) { var l = Trail.gameObject.AddComponent<Light>(); l.type = LightType.Point; l.color = glow; l.range = 2.5f; l.intensity = 0.6f * rarity; }
         }
+        /// <summary>Weapon and shield are put away while the hands are needed for work.</summary>
+        public void Bare(bool bare) { if (Animator == null || !Animator.isHuman) return; var hand = Animator.GetBoneTransform(HumanBodyBones.RightHand); if (Trail != null && hand != null) { var w = Trail.transform; while (w.parent != hand && w.parent != null) w = w.parent; if (w.parent == hand) w.gameObject.SetActive(!bare); } if (_shield != null) _shield.SetActive(!bare); FreeHand(bare ? 9999f : 0f); }
         public void Potion() { FreeHand(1.2f); Trig(PotionId); }
         /// <summary>The left hand lets go of a long weapon for a moment.</summary>
         void FreeHand(float t) { if (HandGrip.For(Animator) is { } h) h.Free = t; }

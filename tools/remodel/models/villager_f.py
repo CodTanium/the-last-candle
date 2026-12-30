@@ -2,5 +2,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _folk import *
 PREFAB = 'villager_f'; OWN_ARMOUR = False; CLASSIC = False; JPG = True
-BAKE = ['skin,wool', 'dye', 'gear']
+BAKE = ['skin,wool', 'dye', 'gear', 'winter']
 def build(draft): return build_folk(draft, True)

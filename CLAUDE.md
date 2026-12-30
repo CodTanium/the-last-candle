@@ -44,6 +44,15 @@
 | Small things on the ground, speed | `Editor/LitterBuilder.cs`, `Runtime/Litter.cs`; `AgentScripts/Cost.cs` measures what costs time, `MeshLod.Go` after new models. Depth priming is on: an own opaque shader needs the passes `DepthOnly` and `DepthNormals`, or its things vanish |
 | Version | `VERSION`, `bundleVersion` in the player settings, `CHANGELOG.md`; steps in `docs/TOOLS-AND-PLUGINS.md`, part 6 |
 | Gait, joints, waterfalls | `Runtime/BodyRules.cs` + `BodyGait.cs` ([docs/MOVEMENT.md](docs/MOVEMENT.md), test `MoveTest`); `Editor/FallBuilder.cs` ([docs/WATERFALLS.md](docs/WATERFALLS.md)) |
+| Map, quests, autorun, waypoints, profiles | `Runtime/Guide.cs`, `AutoRun.cs`, `DungeonMap.cs`, `Atlas.cs`, `Ways.cs`, `Profile.cs`, `People.cs` ([docs/MAP-AND-QUESTS.md](docs/MAP-AND-QUESTS.md), test `GuideTest`) |
+| Farmland, farmin skills, stand and rent | `Core/Farming.cs` (all data), `Runtime/FarmBook.cs`, `FarmBed.cs`, `FarmStation.cs`, `FarmUi.cs`, `Editor/FarmBuilder.cs` ([docs/FARMING.md](docs/FARMING.md), test `FarmTest`) |
+| Farmin bag and stash, suggestions, auto farmin | `Core/Items.cs` (`Farm`, `FarmStash`), `Core/FarmPlan.cs` (the thinking), `Runtime/FarmAuto.cs` (the doing), `Runtime/FarmBagUi.cs` (test `AutoFarmTest`) |
+| Airship, sky bridge | `Runtime/Flight.cs`, `FlightStop.cs`, `AirShip.cs`, `Editor/BalloonBuilder.cs` ([docs/BALLOON.md](docs/BALLOON.md), test `FlightTest`) |
+| Realm window (J), person window, golden words | `Runtime/Tidings.cs`, `Profile.cs`, `Lore.cs`, `People.cs`, `PeopleMore.cs` (test `ProfileTest`) |
+| Strange things in the cellars | `Editor/CellarBuilder.cs`, `Runtime/Oddity.cs` ([docs/CELLARS.md](docs/CELLARS.md), test `CellarTest`) |
+| People who do not walk into each other | `Runtime/Villager.cs`, `Npc.cs`; test `CrowdTest` |
+| Citizens, families, the year, clothes | `Runtime/Year.cs`, `Citizens.cs`, `Wardrobe.cs`, `Villager.cs`; test `AgentScripts/YearTest.cs` ([docs/CITIZENS.md](docs/CITIZENS.md)) |
+| Size of the game | `AgentScripts/TexFit.cs`, `MeshSmall.cs` ([docs/HOUSE-CLEANING.md](docs/HOUSE-CLEANING.md)) |
 | How the hero runs | `AgentScripts/HeroRun.cs` bakes `Animation/HeroRun.anim`; only the hero uses `Generated/Anim/Hero.controller`. Look with `GaitShot`, `RunFilm` |
 | Weapon reach | `CharacterVisual.WeaponLength` is the one source for picture and range; test `ReachTest` |
 | README pictures | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |

@@ -12,7 +12,8 @@ namespace TypeO.EditorTools
     public static partial class CryptBuilder
     {
         const float HS = 1.2f, HW = 8f, HF = 0.3f, StA = -1.8f, StB = 1.8f, StX = 2.3f; static bool _dry;
-        static readonly string[] HouseNames = { "The Warm Kettle", "Weaver's house", "House of the old guard", "The bakery", "Hunter's house", "Healer's house", "Miner's house" };
+        static readonly string[] HouseNames = { "The Warm Kettle", "Weaver's house", "House of the old guard", "The bakery", "Hunter's house", "Healer's house", "Miner's house", "The farmhouse", "The smithy" };
+        static int KidsIn(int house) => Citizens.All.Count(c => c.Child && c.House == HouseNames[house]);
         /// <summary>The old guard and the bakery gave their place to the castle (CastleBuilder.cs); their people live there now.</summary>
         static bool Gone(int house) => house == 2 || house == 3;
         /// <summary>Inside a house, or closer to it than grow (metres).</summary>
@@ -94,7 +95,7 @@ namespace TypeO.EditorTools
                     Box(i, new Vector3(StX - 0.05f, y + 1.2f, 0), new Vector3(0.1f, 2.4f, StB - StA), Vector3.up); Box(i, new Vector3(sx0, y + 1.2f, StA - 0.05f), new Vector3(sw, 2.4f, 0.1f), Vector3.up);
                 }
                 if (up) Put(st, "stairs " + k, planks, lv.In.transform); Put(ra, "rail " + k, beam, lv.In.transform);
-                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); HomeClutter(index, k, h, lv, y, dz); walls[i].AddRange(_hung);
+                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); HomeClutter(index, k, h, lv, y, dz); if (k < 0) Cellar(index, h, lv, y, dz); walls[i].AddRange(_hung);
             }
             // roof, chimney, smoke
             float top = HF + 9f; foreach (var g in new[] { Kit($"Roof_RoundTiles_{HW:0}x{D}", h, new Vector3(0, top, 0), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, dz), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, -dz), 180), Kit(seed % 2 == 0 ? "Prop_Chimney" : "Prop_Chimney2", h, new Vector3(W * .5f - 1.1f, top - .3f, -D * .25f), 0) }) if (g != null) roof.AddRange(g.GetComponentsInChildren<Renderer>()); else Debug.LogWarning("[village] roof piece missing " + D);
@@ -130,11 +131,11 @@ namespace TypeO.EditorTools
             var warm = new Color(1f, 0.68f, 0.36f); var cloth = Color.HSVToRGB((index * 0.17f) % 1f, 0.45f, 1f); float back = -dz + 0.55f, left = -3.45f;
             if (k == 0)
             {
-                switch (index) { case 0: P("Barrel_Apples", 1.9f, dz - 1.9f, 0, 0.95f); break; case 1: P("Bag", -2.6f, dz - 0.7f, 0, 0.6f, true, 0, cloth); break; case 2: P("Shield_Wooden", 1.2f, back, 0, 0.8f, false); P("Dummy", -2.8f, dz - 0.8f, 160, 1.7f); break; case 3: P("Bag", 2.2f, dz - 1.4f, 20, 0.6f); break; case 4: P("Workbench", -2.7f, dz - 0.6f, 180, 1f); break; case 5: P("Shelf_Arch", -2.7f, dz - 0.5f, 180, 1.8f); break; default: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("Crate_Metal", 2.3f, dz - 1.5f, 0, 0.6f); break; }
+                switch (index) { case 0: P("Barrel_Apples", 1.9f, dz - 1.9f, 0, 0.95f); break; case 1: P("Bag", -2.6f, dz - 0.7f, 0, 0.6f, true, 0, cloth); break; case 2: P("Shield_Wooden", 1.2f, back, 0, 0.8f, false); P("Dummy", -2.8f, dz - 0.8f, 160, 1.7f); break; case 3: P("Bag", 2.2f, dz - 1.4f, 20, 0.6f); break; case 4: P("Workbench", -2.7f, dz - 0.6f, 180, 1f); break; case 5: P("Shelf_Arch", -2.7f, dz - 0.5f, 180, 1.8f); break; case 7: P("FarmCrate_Carrot", -2.7f, dz - 0.7f, 180, 0.5f); P("Bag", 2.2f, dz - 1.4f, 20, 0.7f); P("FarmCrate_Apple", -3.3f, dz - 1.7f, 90, 0.5f); break; case 8: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("WeaponStand", 0.7f, dz - 0.7f, 180, 1.2f); break; default: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("Crate_Metal", 2.3f, dz - 1.5f, 0, 0.6f); break; }
             }
             else if (k == 1)
             {
-                P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f);
+                if (KidsIn(index) > 1) P("Peg_Rack", 0.9f, dz - 0.25f, 180, 0.35f, false, 1.4f); P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f);
             }
             else if (k == 2)
             {
@@ -143,9 +144,7 @@ namespace TypeO.EditorTools
             }
             else
             {
-                P("Barrel", -0.8f, back + 0.1f, 0, 1f); P("Barrel", 0.1f, back + 0.2f, 40, 1f); P("Crate_Wooden", left + 0.15f, -1.4f, 10, 0.8f); P("Crate_Wooden", left + 0.1f, -0.4f, -8, 0.8f); P("Crate_Wooden", left + 0.1f, -0.9f, 4, 0.7f, false, 0.82f); P("Shelf_Arch", left, 1.6f, 90, 1.7f); P("Bag", -2.9f, dz - 0.7f, V(0, 90), 0.6f); P("Bag", -2.1f, dz - 0.6f, V(0, 90), 0.6f); P("Chain_Coil", 1.4f, back + 0.7f, 0, 0.2f, false); P("Lantern_Wall", -0.4f, dz - 0.3f, 180, 0.5f, false, 1.6f);
-                if (index % 2 == 0) P("SmallBottles_1", -3.4f, 1.6f, 0, 0.25f, false, 1.75f); if (index % 2 == 0 || index == 3) { var w = h.TransformPoint(new Vector3(1.2f, y, dz - 0.9f)); Chest(w, yaw0 + 180, index == 6); var c = _lv.transform.GetChild(_lv.transform.childCount - 1); c.GetComponent<LootChest>().Key = "home_" + index; c.SetParent(lv.In.transform, true); }
-                L(-1.2f, back + 0.8f, 2f, warm, 5f, 8f); L(-0.6f, dz - 1.0f, 1.9f, warm, 4f, 7f); L(3.1f, -3.2f, 2f, new Color(1f, 0.55f, 0.28f), 3f, 6f);
+                // the cellar: CellarBuilder.cs, called after the walls
             }
             _dry = false; foreach (var r in Residents) if (r.house == index && r.floor == k) { var n = Who(r.id, r.name, r.look, 0, 0, yaw0 + r.yaw, r.idle, role: r.id == "ottilie" ? "healer" : r.house == 2 ? "guard" : "folk"); n.transform.position = h.TransformPoint(new Vector3(r.x, y, r.z)); n.transform.SetParent(lv.Folk.transform, true); }
         }

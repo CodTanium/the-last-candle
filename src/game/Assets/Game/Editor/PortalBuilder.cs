@@ -13,13 +13,22 @@ namespace TypeO.EditorTools
     /// </summary>
     public static partial class CryptBuilder
     {
-        static readonly string[] PieceRooms = { "Remodel/Pieces", "Castle", "Railway", "Jungle", "Submarine", "Ruins", "Portals", "Fortress", "Home", "Reaper" };
+        static readonly string[] PieceRooms = { "Remodel/Pieces", "Castle", "Railway", "Jungle", "Submarine", "Ruins", "Portals", "Fortress", "Home", "Reaper", "Farm", "Balloon" };
         /// <summary>Finds a piece in the folders of the own Blender models.</summary>
         static string Piece(string id) => PieceRooms.Select(f => $"Assets/Game/Models/{f}/{id}.fbx").FirstOrDefault(File.Exists) ?? Ruins + id + ".fbx";
 
         // dark tint, light tint, photo, photos per metre, moss, smooth, metal, glow, leaf
         static readonly Dictionary<string, (float[] a, float[] b, string photo, float scale, float moss, float smooth, float metal, float glow, bool leaf)> Looks = new Dictionary<string, (float[], float[], string, float, float, float, float, float, bool)>
         {
+            // the farmland and the airship (tools/blender/farm.py, balloon.py)
+            ["Soil"] = (F(.27f, .165f, .09f), F(.50f, .33f, .19f), null, 1f, 0, .05f, 0, 0f, false), ["Wheat"] = (F(.66f, .47f, .15f), F(.95f, .76f, .34f), null, 1f, 0, .15f, 0, 0f, true), ["Orange"] = (F(.72f, .25f, .04f), F(.95f, .45f, .10f), null, 1f, 0, .4f, 0, 0f, false),
+            ["Green"] = (F(.10f, .27f, .05f), F(.32f, .52f, .14f), null, 1f, 0, .25f, 0, 0f, true), ["Pale"] = (F(.42f, .58f, .26f), F(.72f, .82f, .5f), null, 1f, 0, .3f, 0, 0f, true), ["Berry"] = (F(.55f, .02f, .04f), F(.92f, .12f, .10f), null, 1f, 0, .6f, 0, 0f, false),
+            ["Grape"] = (F(.13f, .04f, .25f), F(.38f, .16f, .52f), null, 1f, 0, .6f, 0, 0f, false), ["Petal"] = (F(.95f, .6f, .05f), F(1f, .82f, .2f), null, 1f, 0, .2f, 0, 0f, true), ["MoonGlow"] = (F(.35f, .7f, 1f), F(.75f, .95f, 1f), null, 1f, 0, 0f, 0, 1.6f, false),
+            ["EmberGlow"] = (F(1f, .25f, .04f), F(1f, .55f, .15f), null, 1f, 0, 0f, 0, 1.6f, false), ["StarGlow"] = (F(1f, .75f, .25f), F(1f, .95f, .6f), null, 1f, 0, 0f, 0, 1.8f, false), ["Frost"] = (F(.5f, .75f, .9f), F(.85f, .97f, 1f), null, 1f, 0, .7f, 0, .15f, false),
+            ["RoofRed"] = (F(.42f, .12f, .06f), F(.66f, .24f, .12f), "Rock030", .8f, 0, .3f, 0, 0f, false), ["Plaster"] = (F(.78f, .70f, .56f), F(.98f, .92f, .78f), null, 1f, 0, .05f, 0, 0f, false), ["GlassMoon"] = (F(.34f, .48f, .60f), F(.66f, .82f, .92f), null, 1f, 0, .85f, 0, .16f, false),
+            ["Dough"] = (F(.62f, .36f, .14f), F(.92f, .66f, .34f), null, 1f, 0, .15f, 0, 0f, false), ["Broth"] = (F(.50f, .16f, .04f), F(.80f, .36f, .10f), null, 1f, 0, .7f, 0, 0f, false), ["Ice"] = (F(.55f, .80f, .95f), F(.92f, .99f, 1f), null, 1f, 0, .8f, 0, .1f, false),
+            ["Wine"] = (F(.20f, .02f, .08f), F(.45f, .06f, .16f), null, 1f, 0, .8f, 0, 0f, false), ["Milk"] = (F(.55f, .70f, .95f), F(.85f, .93f, 1f), null, 1f, 0, .7f, 0, .3f, false), ["Pale2"] = (F(.45f, .60f, .20f), F(.70f, .80f, .38f), null, 1f, 0, .8f, 0, 0f, false),
+            ["SkyBlue"] = (F(.05f, .20f, .46f), F(.16f, .42f, .74f), null, 1f, 0, .35f, 0, 0f, false), ["Cream"] = (F(.80f, .72f, .55f), F(1f, .96f, .84f), null, 1f, 0, .3f, 0, 0f, false), ["Swan"] = (F(.82f, .82f, .80f), F(1f, 1f, .98f), null, 1f, 0, .45f, 0, 0f, false),
             ["Ivy"] = (F(.05f, .13f, .035f), F(.2f, .33f, .08f), null, 1, 0, .35f, 0, 0, true), ["Moss"] = (F(.1f, .14f, .025f), F(.27f, .32f, .06f), null, 1, 0, .05f, 0, 0, true), ["Wax"] = (F(.62f, .52f, .36f), F(.86f, .77f, .58f), null, 1, 0, .55f, 0, 0, false),
             ["Gold"] = (F(.78f, .5f, .14f), F(1, .74f, .28f), null, 1, 0, .62f, .85f, 0, false), ["Marble"] = (F(.95f, 1.06f, 1.02f), F(1.5f, 1.56f, 1.45f), "Rock030", .3f, .45f, .45f, 0, 0, false), ["Coral"] = (F(.62f, .1f, .1f), F(.95f, .36f, .25f), null, 1, 0, .25f, 0, 0, false), ["CoralB"] = (F(.3f, .12f, .42f), F(.6f, .34f, .66f), null, 1, 0, .25f, 0, 0, false),
             ["Shell"] = (F(.62f, .3f, .28f), F(.98f, .87f, .76f), null, 1, 0, .6f, 0, 0, false), ["Bronze"] = (F(.2f, .33f, .26f), F(.62f, .4f, .18f), null, 1, 0, .5f, .6f, 0, false), ["Kelp"] = (F(.1f, .2f, .05f), F(.3f, .36f, .08f), null, 1, 0, .5f, 0, 0, true), ["Sand"] = (F(.78f, .56f, .34f), F(.95f, .73f, .47f), null, 1, 0, .08f, 0, 0, false),
@@ -53,7 +62,7 @@ namespace TypeO.EditorTools
             ["ClothA"] = ("cloth", 3f, .7f, 0), ["ClothB"] = ("cloth", 3f, .7f, 0), ["ClothC"] = ("cloth", 3f, .7f, 0), ["ClothD"] = ("cloth", 3f, .7f, 0), ["Linen"] = ("linen", 2.6f, .7f, 0), ["BannerBlue"] = ("velvet", 1.4f, .5f, 0), ["Banner"] = ("velvet", 1.4f, .5f, 0), ["BannerGold"] = ("cloth", 4f, .8f, 0), ["Teal"] = ("cloth", 3f, .6f, 0), ["Saffron"] = ("cloth", 3f, .6f, 0), ["Plum"] = ("velvet", 1.4f, .5f, 0), ["Shroud"] = ("linen", .8f, .7f, 0), ["Rope"] = ("straw", 3f, .8f, 0), ["Straw"] = ("straw", 2f, .6f, 0),
             ["Iron"] = ("iron", 1.6f, .7f, .7f), ["Steel"] = ("hammered", 2.2f, .35f, .8f), ["Silver"] = ("hammered", 2.4f, .35f, .6f), ["Gold"] = ("hammered", 2.6f, .4f, .6f), ["Copper"] = ("hammered", 2.2f, .5f, .6f), ["Bronze"] = ("iron", 1.4f, .6f, .7f), ["Mirror"] = ("polished", 1.5f, .1f, 0),
             ["Leather"] = ("leather", 2.6f, .6f, .6f), ["Clay"] = ("clay", 1.6f, .45f, .6f), ["Bone"] = ("bone", 1.8f, .6f, .4f), ["Wax"] = ("wax", 1.6f, .35f, 0), ["SealWax"] = ("wax", 2f, .3f, .3f), ["Paper"] = ("paper", 2f, .4f, .3f), ["Bread"] = ("crust", 3f, .6f, 0), ["Cheese"] = ("cheese", 4f, .6f, 0), ["Apple"] = ("fruit", 5f, .3f, 0),
-            ["Coral"] = ("coral", 1.6f, .7f, .5f), ["CoralB"] = ("coral", 1.6f, .7f, .5f), ["Shell"] = ("shell", 1.6f, .5f, .4f), ["Turquoise"] = ("clay", 1.2f, .3f, .4f), ["Sand"] = ("sand", .7f, .5f, 0), ["Leaf"] = ("leaf", 1.2f, .5f, 0), ["Ivy"] = ("leaf", 2f, .5f, 0), ["Kelp"] = ("leaf", 1.4f, .5f, 0), ["Moss"] = ("moss", 1.6f, .8f, 0),
+            ["Coral"] = ("coral", 1.6f, .7f, .5f), ["CoralB"] = ("coral", 1.6f, .7f, .5f), ["Shell"] = ("shell", 1.6f, .5f, .4f), ["Turquoise"] = ("clay", 1.2f, .3f, .4f), ["Sand"] = ("sand", .7f, .5f, 0), ["Soil"] = ("sand", .9f, 1.1f, 0), ["Leaf"] = ("leaf", 1.2f, .5f, 0), ["Ivy"] = ("leaf", 2f, .5f, 0), ["Kelp"] = ("leaf", 1.4f, .5f, 0), ["Moss"] = ("moss", 1.6f, .8f, 0),
         };
         /// <summary>Puts the close-up picture on a surface, or light worn edges on the ones with a photo.</summary>
         static void Closer(string n, Material m)

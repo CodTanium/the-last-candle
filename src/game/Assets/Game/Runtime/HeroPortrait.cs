@@ -49,6 +49,7 @@ namespace TypeO
             // in front of the hero, slightly above, looking at the chest
             var fwd = hero.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
             var target = hero.position + Vector3.up * (face ? 1.58f * hero.lossyScale.y : 1.0f); if (face) { var an = hero.GetComponentInChildren<Animator>(); var b = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null; if (b != null) target.y = b.position.y + 0.09f * b.lossyScale.y; }   // children are smaller if (face) fwd = Quaternion.Euler(0f, 16f, 0f) * fwd;
+            if (face) target.y -= 0.13f * hero.lossyScale.y;   // head in the upper half of the frame
             transform.position = target + fwd * (face ? 1.5f : 3.7f) + Vector3.up * (face ? 0.05f : 0.25f);
             transform.rotation = Quaternion.LookRotation(target - transform.position);
             _cam.farClipPlane = 6f; _light.range = 8f; _light.intensity = 5f; if (_big != null) { transform.position = hero.TransformPoint(_big.FaceFrom); target = hero.TransformPoint(_big.FaceAt); transform.rotation = Quaternion.LookRotation(target - transform.position); float far = (target - transform.position).magnitude; _cam.farClipPlane = far * 2f; _light.range = far * 2f; _light.intensity = 2.2f * far * far * 0.4f; }

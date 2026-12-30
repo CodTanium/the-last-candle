@@ -29,7 +29,9 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Talk, use          E                         B
   Backpack           I                         View
   Skills             K                         Menu, Skills
-  Map                M                         Press right stick
+  Map and quests     M                         Press right stick
+  Autorun            G                         (any key stops it)
+  News of the realm  J
   Scroll of Passage  T                         Press left stick
   Scroll of Home     H
   Day / night        N  (in the village)
@@ -45,6 +47,17 @@ THE FOUR PORTALS
   to wake it. The dragon gives you two coins when you talk to it, and Odile the
   Chandler sells them.
   Do not hit the dragon.
+
+THE FARMLAND
+  Walk over the rock bridge on the right side of the village. Buy seeds at the chest in the
+  great barn, click a bed and choose "Auto farmin": the hero does all the work.
+  Any key stops it. "Continue farmin" on the left side goes on at the same step.
+  Farm things have their own bag (I, Farmin) and their own page in every stash.
+  The stash shows what you can make now. Sell what is left on a stand on the square.
+
+THE AIRSHIP
+  Behind the station a long wooden bridge leads to the royal airship. It flies to every
+  landing place you have walked to once.
 
 ITEMS
   Click a thing on the ground to pick it up. Esc -> Auto loot picks things up for you.

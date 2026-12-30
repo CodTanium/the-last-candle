@@ -1,0 +1,8 @@
+using System.Collections.Generic; using UnityEditor; using UnityEngine; using TypeO;
+/// <summary>Autorun up the stair to the sky bridge and to the landing, with the place every second. (t.sh StairTest 30)</summary>
+public static class StairTest { static string _log=""; static IEnumerator<float> _run; static float _t;
+  public static string Go(){ if(PlayerController.Instance==null||Time.timeSinceLevelLoad<3f) return "wait"; _log=""; Session.NoFiles=true; _run=Run(); EditorApplication.update+=Tick; SessionState.SetString("stair","running"); return "stair on"; }
+  static void Tick(){ if(Time.realtimeSinceStartup<_t) return; bool more=false; try{ more=Application.isPlaying&&_run.MoveNext(); }catch(System.Exception e){ _log+="EX "+e.Message+e.StackTrace; } SessionState.SetString("stair",(more?"running ":"done ")+_log); if(!more){ EditorApplication.update-=Tick; return; } _t=Time.realtimeSinceStartup+_run.Current; }
+  public static string Read()=>SessionState.GetString("stair","");
+  static IEnumerator<float> Run(){ var pc=PlayerController.Instance; pc.Actor.Health.InvulnerableTime=999; Vector3 W(float x,float z,float y)=>new Vector3((x+z)*.70711f,y,(z-x)*.70711f); string P(){ var p=pc.transform.position; return $"{(p.x-p.z)*.70711f:0.0},{(p.x+p.z)*.70711f:0.0} up {p.y:0.00}"; }
+    pc.Teleport(W(50,41.8f,0)); CameraRig.Snap(); yield return .5f; _log+="start "+P()+"\n"; Guide.SetPin(W(50,112,5.2f),"Bridge"); yield return .4f; AutoRun.Go(); for(int i=0;i<18;i++){ yield return 1f; _log+=$"{i+1}s {P()} on {AutoRun.On} far {Guide.Far:0} {AutoRun.Why}\n"; if(!AutoRun.On) break; } ScreenCapture.CaptureScreenshot("Temp/shots/stair.png"); yield return .3f; } }

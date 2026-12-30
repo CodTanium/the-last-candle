@@ -18,7 +18,7 @@ namespace TypeO
             var kb = Keyboard.current; if (Title.Open) return;
             if (Pad.Pause) { if (BackpackUi.Open) BackpackUi.Hide(); Toggle(); return; }
             if (_open && Pad.Back) { if (_sizes) { _sizes = false; Pad.Page(); } else if (_settings || _friends) { _settings = _friends = false; Pad.Page(); } else Toggle(); return; }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && !Title.Open) { if (BackpackUi.Open) BackpackUi.Hide(); else if (Hud.CloseSkills()) { } else if (Npc.Talking != null) Npc.Close(); else if (_sizes) _sizes = false; else if (_settings || _friends) _settings = _friends = false; else Toggle(); }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && !Title.Open) { if (BackpackUi.Open) BackpackUi.Hide(); else if (Atlas.Open) Atlas.Hide(); else if (Hud.CloseSkills()) { } else if (Npc.Talking != null) Npc.Close(); else if (_sizes) _sizes = false; else if (_settings || _friends) _settings = _friends = false; else Toggle(); }
         }
 
         /// <summary>Open or close from code (tests).</summary>

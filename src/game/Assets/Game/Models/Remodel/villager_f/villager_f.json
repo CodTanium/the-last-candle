@@ -64,6 +64,48 @@
    "set": "gear",
    "doubleSided": false,
    "replaces": []
+  },
+  {
+   "name": "Folk Extra Skirt",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Hat",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Coat",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Cloak",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Hood",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Fur",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
+  },
+  {
+   "name": "Folk Extra Mittens",
+   "set": "winter",
+   "doubleSided": true,
+   "replaces": []
   }
  ]
 }

@@ -274,11 +274,14 @@ def bake(o, name, size, folder):
     for key, n in (('color', 8), ('metal', 4), ('rough', 4), ('ao', 24)): [m.show(key) for m in mats]; run('EMIT', key, n)
     [m.show(None) for m in mats]; run('NORMAL', 'normal', 8); one = np.ones((size, size, 1), np.float32); L = lambda k: got[k][..., :1]
     save_png(os.path.join(folder, name + '_Color.png'), np.concatenate((srgb(got['color'][..., :3]), one), 2)); save_png(os.path.join(folder, name + '_Normal.png'), np.concatenate((got['normal'][..., :3], one), 2)); save_png(os.path.join(folder, name + '_Mask.png'), np.concatenate((L('metal'), L('ao'), one * 0, 1 - L('rough')), 2))
+def kept(folder, st, k):
+    """the raw bake, or the picture the game keeps when the raw one is cleaned away"""
+    raw = os.path.join(folder, f'{st}_{k}.png'); game = os.path.join(GAME, 'Assets', 'Game', 'Models', 'Remodel', os.path.basename(folder), f'{st}_{k}'); return next((f for f in (raw, game + '.jpg', game + '.png') if os.path.exists(f)), raw)
 def baked_look(o, st, folder):
     """wear the baked pictures (what the game will show) and drop every other layout"""
     a = o.data.uv_layers.active.name; [o.data.uv_layers.remove(l) for l in [x for x in o.data.uv_layers if x.name != a]]; o.data.uv_layers[0].name = 'UVMap'
     m = bpy.data.materials.new('Remodel_' + st); m.use_nodes = True; t = m.node_tree; bs = next(x for x in t.nodes if x.type == 'BSDF_PRINCIPLED'); I = {}
-    for k in ('Color', 'Normal', 'Mask'): I[k] = t.nodes.new('ShaderNodeTexImage'); I[k].image = bpy.data.images.load(os.path.join(folder, f'{st}_{k}.png')); I[k].image.alpha_mode = 'CHANNEL_PACKED'; I[k].image.colorspace_settings.name = 'sRGB' if k == 'Color' else 'Non-Color'
+    for k in ('Color', 'Normal', 'Mask'): I[k] = t.nodes.new('ShaderNodeTexImage'); I[k].image = bpy.data.images.load(kept(folder, st, k)); I[k].image.alpha_mode = 'CHANNEL_PACKED'; I[k].image.colorspace_settings.name = 'sRGB' if k == 'Color' else 'Non-Color'
     n = t.nodes.new('ShaderNodeNormalMap'); q = t.nodes.new('ShaderNodeSeparateColor'); i = t.nodes.new('ShaderNodeInvert'); L = t.links.new
     L(I['Color'].outputs[0], bs.inputs['Base Color']); L(I['Normal'].outputs[0], n.inputs[1]); L(n.outputs[0], bs.inputs['Normal']); L(I['Mask'].outputs[0], q.inputs[0]); L(q.outputs[0], bs.inputs['Metallic']); L(I['Mask'].outputs[1], i.inputs[1]); L(i.outputs[0], bs.inputs['Roughness'])
     o.data.materials.clear(); o.data.materials.append(m); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); [o.data.attributes.remove(x) for x in [y for y in o.data.attributes if y.name == 'wear']]
@@ -317,5 +320,8 @@ def main():
     if '--export' in args or not (draft or '--pictures' in args):
         export(os.path.join(out, name + '.fbx'), rig, [p[0] for p in parts]); json.dump({'id': name, 'prefab': r.PREFAB, 'ownArmour': r.OWN_ARMOUR, 'noClassic': not getattr(r, 'CLASSIC', True), 'meshes': [{'name': o.name, 'set': st, 'doubleSided': ds, 'replaces': rp} for o, st, _, rp, ds in parts]}, open(os.path.join(out, name + '.json'), 'w'), indent=1); say('exported')
         if '--export' in args: return
+    if 'WEAR' in os.environ:      # WEAR="Coat Hood": only these loose clothes on the picture
+        for o in [p[0] for p in parts]: o.hide_render = o.name.startswith('Folk Extra') and o.name.split()[-1] not in os.environ['WEAR'].split()
+        pics = os.path.join(pics, '_'.join(os.environ['WEAR'].split()))
     r.pose(rig); shoot(pics, r.SHOTS, (600, 800) if draft else (1000, 1320), 20 if draft else 40); say('pictures done')
 if __name__ == '__main__': main()
