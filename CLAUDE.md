@@ -38,11 +38,14 @@
 | Village air | `Runtime/Ambience.cs`; hold it still for pictures with `Ambience.Set(hour, weather, true)` |
 | Fog and layered weather | `Runtime/Atmosphere.cs` (one profile per place in `Here()`), `Resources/Shaders/Atmosphere.shader`; test `FogTest` |
 | Outside of the houses | `tools/blender/facade.py` makes the pieces, `Editor/FacadeBuilder.cs` places them; look with `ng.sh run Street Street.Go`, lamps with `Lamps.Go` |
-| Dragon and cave | head `tools/blender/dragon.py`, body `dragon_body.py`, hall `dragon_cave` in `fortress.py`; `Editor/FortressBuilder.cs`, `Runtime/GreatDragon.cs` (`ng.sh fortress`) |
+| Dragon and cave | head `tools/blender/vharoth.py`, body `vharoth_body.py` (tools they use: `dragon.py`, `dragon_body.py`; guide [docs/DRAGON.md](docs/DRAGON.md)), hall `dragon_cave` in `fortress.py`; `Editor/FortressBuilder.cs`, `Runtime/GreatDragon.cs` (`ng.sh fortress`) |
 | Castle, station and train, bazaar | `Editor/CastleBuilder.cs`, `StationBuilder.cs`; `Runtime/Train.cs`, `Caravan.cs`; tests `CastleTest`, `StationTest` |
 | Jungle and submarine | `Editor/JungleBuilder.cs`, `WreckBuilder.cs`, `Runtime/Outland.cs`; make again with `ng.sh jungle` / `wreck` |
 | Small things on the ground, speed | `Editor/LitterBuilder.cs`, `Runtime/Litter.cs`; `AgentScripts/Cost.cs` measures what costs time, `MeshLod.Go` after new models. Depth priming is on: an own opaque shader needs the passes `DepthOnly` and `DepthNormals`, or its things vanish |
 | Version | `VERSION`, `bundleVersion` in the player settings, `CHANGELOG.md`; steps in `docs/TOOLS-AND-PLUGINS.md`, part 6 |
+| Short stops in fights | `Runtime/Ready.cs`, `StreamingAssets/ready.graphicsstate` ([docs/SPEED.md](docs/SPEED.md), test `FightReal`, `-fighttest`) |
+| Far picture behind the station | `Editor/FarBuilder.cs` (`FarOnly` = only this), `Shaders/Far.shader`, `FarAir.shader`; look with `FarView` |
+| Chat, playing online | `Runtime/Talk.cs`, `Online.cs`, `homepage/`; test `bash tools/test-online.sh`. New keys go through `Pad.Keys`: it is null while somebody writes |
 | Gait, joints, waterfalls | `Runtime/BodyRules.cs` + `BodyGait.cs` ([docs/MOVEMENT.md](docs/MOVEMENT.md), test `MoveTest`); `Editor/FallBuilder.cs` ([docs/WATERFALLS.md](docs/WATERFALLS.md)) |
 | Map, quests, autorun, waypoints, profiles | `Runtime/Guide.cs`, `AutoRun.cs`, `DungeonMap.cs`, `Atlas.cs`, `Ways.cs`, `Profile.cs`, `People.cs` ([docs/MAP-AND-QUESTS.md](docs/MAP-AND-QUESTS.md), test `GuideTest`) |
 | Farmland, farmin skills, stand and rent | `Core/Farming.cs` (all data), `Runtime/FarmBook.cs`, `FarmBed.cs`, `FarmStation.cs`, `FarmUi.cs`, `Editor/FarmBuilder.cs` ([docs/FARMING.md](docs/FARMING.md), test `FarmTest`) |

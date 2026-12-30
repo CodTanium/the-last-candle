@@ -9,21 +9,25 @@
 //   step   { place, x, y, z, yaw, ... }  12/s   steps   { list }   everybody in the same place, 12/s
 //   save   { text }                             saved   { }        or   error { message }
 //   leave  { }                                  welcome { name, heroes }
+//   talk   { text }                             talk    { list, gone }   the chat, together with the website
 import { WebSocketServer } from 'ws';
-import { nameError } from './lib/names.js';
-import { BadSave, CALLINGS, isLook, readSave, strange } from './lib/save.js';
+import { makeHero } from './lib/heroes.js';
+import { BadSave, readSave, strange } from './lib/save.js';
+import { createTalk } from './lib/talk.js';
 import { userOfToken } from './lib/token.js';
 
-const MAX_LINES = 300, MAX_PER_ADDRESS = 12, MAX_HEROES = 8, MAX_SEEN = 40, MAX_MESSAGE = 500_000;
+const MAX_LINES = 300, MAX_PER_ADDRESS = 12, MAX_SEEN = 40, MAX_MESSAGE = 500_000;
 const WEAPONS = ['', 'sword', 'axe', 'club', 'dagger', 'spear'];
 const num = (v, max) => (typeof v === 'number' && Math.abs(v) <= max ? Math.round(v * 100) / 100 : null);
 
-export function createHub(server, db, { items = new Set(), address = (req) => req.socket.remoteAddress, tick = 83 } = {}) {
+export function createHub(server, db, { items = new Set(), address = (req) => req.socket.remoteAddress, tick = 83, ear = 1000 } = {}) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MESSAGE, perMessageDeflate: false, verifyClient: ({ req, origin }, done) => {
     if (origin) return done(false, 403); // a browser always sends Origin, the game never does: no web page may use this line
     const from = address(req), same = [...lines].filter((l) => l.from === from).length;
     done(lines.size < MAX_LINES && same < MAX_PER_ADDRESS, 503);
   } });
+  const talk = createTalk(db), told = ({ id, name, place, text }) => ({ Id: id, Name: name, Web: place === 'web', Text: text });
+  let heard = null, hearing = false; // chat lines that the players have already
   const lines = new Set(); // all open lines
   const playing = new Map(); // hero id -> line. One hero plays in one place only.
 
@@ -67,11 +71,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
       await welcome(l);
     },
     async create(l, m) {
-      const bad = nameError(m.name);
-      if (bad) refuse(bad);
-      if (!CALLINGS.includes(m.calling) || !isLook(m.look)) refuse('This hero is not possible.');
-      if ((await db.heroes.ofUser(l.user.id)).length >= MAX_HEROES) refuse(`${MAX_HEROES} heroes are enough.`);
-      await db.heroes.create({ userId: l.user.id, name: m.name, calling: m.calling, look: m.look }); // a taken name throws Taken
+      await makeHero(db, l.user.id, m);
       await welcome(l);
     },
     async drop(l, m) {
@@ -92,6 +92,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
       if (!fresh || playing.has(id)) return say(l, { t: 'error', message: 'Try again in a moment.' }); // gone, or another line was faster
       l.hero = fresh; l.saveAt = Date.now(); playing.set(id, l);
       say(l, { t: 'play', hero: { id, name, calling, look, level }, save: await db.heroes.saveText(id) });
+      say(l, { t: 'talk', list: (await db.chat.latest(20)).map(told), gone: [] });
     },
     async save(l, m) {
       const hero = l.hero; // the line can close while the database works
@@ -103,6 +104,11 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
       await db.heroes.save(hero.id, s, m.text, flag, seconds);
       l.saveAt = now; Object.assign(hero, { level: s.level, xp: s.xp, ashes: s.ashes, banked: s.banked, look: s.look });
       say(l, { t: 'saved' });
+    },
+    async talk(l, m) {
+      if (!l.hero) return;
+      await talk.speak(l.user.id, l.hero.name, 'game', m.text);
+      await listen();
     },
     async leave(l) { stop(l); await welcome(l); },
   };
@@ -128,6 +134,19 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
     }
   }, tick);
 
+  // The chat: once a second, only while somebody plays. New lines go out, removed lines are taken back.
+  async function listen() {
+    if (hearing || playing.size === 0) return;
+    hearing = true;
+    try {
+      const now = await db.chat.latest(40), ids = new Set(now.map((l) => l.id)), from = now.length < 40 ? 0 : now[0].id; // older ones only left the window
+      const list = now.filter((l) => !heard?.has(l.id)).map(told), gone = heard ? [...heard].filter((id) => !ids.has(id) && id >= from) : [];
+      heard = ids;
+      if (list.length || gone.length) for (const l of playing.values()) say(l, { t: 'talk', list, gone });
+    } catch (err) { console.error('chat:', err.message); } finally { hearing = false; }
+  }
+  const ears = setInterval(listen, ear);
+
   // Every 30 s: is the line still there? And is the account still allowed to be here?
   const care = setInterval(async () => {
     for (const l of lines) {
@@ -142,7 +161,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
   return {
     playing: () => playing.size,
     async close() {
-      clearInterval(beat); clearInterval(care);
+      clearInterval(beat); clearInterval(care); clearInterval(ears);
       const works = [...lines].map((l) => { l.ws.close(1012, 'the server restarts'); return l.work; });
       await Promise.allSettled(works);
       wss.close();

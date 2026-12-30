@@ -29,6 +29,9 @@ namespace TypeO
             }
         }
 
+        /// <summary>Reads the sounds of an event before they are needed (Ready.cs).</summary>
+        public static void Load(string evt) { if (Clips.ContainsKey(evt)) return; var c = Resources.LoadAll<AudioClip>("Audio/" + evt); Clips[evt] = c; foreach (var x in c) x.LoadAudioData(); }
+
         public static void Play(string evt, Vector3 pos, float volume = 1f, float pitch = 1f)
         {
             if (!Clips.TryGetValue(evt, out var clips)) { clips = Resources.LoadAll<AudioClip>("Audio/" + evt); Clips[evt] = clips; }

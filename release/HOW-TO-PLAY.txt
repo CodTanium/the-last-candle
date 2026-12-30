@@ -32,6 +32,7 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Map and quests     M                         Press right stick
   Autorun            G                         (any key stops it)
   News of the realm  J
+  Chat (online)      Enter                     (keyboard only)
   Scroll of Passage  T                         Press left stick
   Scroll of Home     H
   Day / night        N  (in the village)
@@ -41,6 +42,11 @@ CONTROLS             Keyboard + mouse          Xbox controller
 PICTURE
   Esc -> Settings -> Screen. Picture: Fast, High or Ultra. Sharpness: a slider.
   Does the game run slowly? Choose Fast.
+
+PLAY ONLINE
+  You need a server (homepage/README.md on GitHub). Write its address in a file
+  server.txt beside TheLastCandle.exe, one line: https://your-address.example
+  Without that file the game looks for the server on your own PC.
 
 THE FOUR PORTALS
   They stand round the great candle. Two are open from the start:

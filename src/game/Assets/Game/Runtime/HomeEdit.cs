@@ -43,7 +43,7 @@ namespace TypeO
 
         void Update()
         {
-            var kb = Keyboard.current; var ms = Mouse.current; var pc = PlayerController.Instance; if (kb == null || pc == null || Title.Open || PauseMenu.Open) return; var here = RentFloor.Now;
+            var kb = Pad.Keys; var ms = Mouse.current; var pc = PlayerController.Instance; if (kb == null || pc == null || Title.Open || PauseMenu.Open) return; var here = RentFloor.Now;
             if (kb.bKey.wasPressedThisFrame && !Pad.Typing && Npc.Talking == null && Remnant.Open == null) { if (On) { End(); return; } if (here != null && !Hud.PanelOpen) { if (here.Lease == null || here.Lease.Shut) FarmUi.Show("lets"); else Begin(here); return; } }
             if (!On) return; if (here != _f || _f.Lease == null || Hud.PanelOpen) { End(); return; } if (kb.gKey.wasPressedThisFrame) Grid = !Grid; if (kb.fKey.wasPressedThisFrame) Free = !Free; if (kb.pageUpKey.wasPressedThisFrame) Lift = Mathf.Min(2.2f, Lift + 0.1f); if (kb.pageDownKey.wasPressedThisFrame) Lift = Mathf.Max(-0.8f, Lift - 0.1f);
             if (kb.rKey.wasPressedThisFrame) Yaw += kb.shiftKey.isPressed ? -15f : 15f; if (ms == null || Camera.main == null) return; var m = ms.position.ReadValue(); bool over = Over(m); float wheel = ms.scroll.ReadValue().y; if (Holding != "" && !over && Mathf.Abs(wheel) > 0.1f) Yaw += wheel > 0 ? 15f : -15f;

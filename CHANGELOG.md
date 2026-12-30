@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (2026-12-30): a new dragon, sharp monsters and a chat
+- **Vharoth is new:** a long black head with a crown of horns, thousands of scales in many sizes, ember light under his chest, two great paws on the sill and folded wings. How: `docs/DRAGON.md`.
+- **Sharp monsters:** the motion blur is gone. It smeared whole packs.
+- **Fewer short stops in big fights:** shaders, models and sounds are made ready while the map loads. How: `docs/SPEED.md`.
+- Fixed: after some time the legs and the body of the running hero were out of step.
+- **A far picture behind the station:** a dead royal city, a monastery on a cliff with waterfalls, a long bridge and a burning mountain. The camera looks up to it at the platform.
+- **Chat:** press Enter while you play online. The game and the website share one room.
+- **The website can do more:** news, make a hero, bring your offline hero online, chat, and an admin who can silence an account or remove a line.
+- **Ready for a real server:** one file to upload (`homepage/pack.mjs`), backup and restore (`homepage/backup.mjs`), and the game reads the address of the server from `server.txt`. Steps: `homepage/README.md`.
+- Fixed: the .exe of 2.0.0 could not open the Colosseum and the arena behind the train. Both maps were missing in it.
+
 ## 2.0.0 (2026-12-30): finer light, the farmland, the colosseum and a website
 - **A sharper picture:** full screen in the size of your screen, smooth edges, a sharpness slider and three picture levels (Fast, High, Ultra). How: `docs/PICTURE.md`.
 - **Models with more detail:** 281 monsters, objects and weapons got a paint pass with folds, worn edges and dust. New firs, birds, crystals, farm beds, and finer stone and earth.

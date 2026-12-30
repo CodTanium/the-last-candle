@@ -37,7 +37,7 @@ namespace TypeO
             var pc = PlayerController.Instance; if (pc == null) return;
             var d = pc.transform.position - transform.position; if (Mathf.Abs(d.y) > (Own ? 9f : 1.8f)) { if (Talking == this) Talking = null; return; } d.y = 0f;   // not through a ceiling
             if (!Own && d.magnitude < 6f && d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 4f);
-            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var kb = Pad.Keys;
             if (d.magnitude < Reach && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use) && !Hud.PanelOpen && !PauseMenu.Open) { if (Talking == this) { if (!Pad.Active) { if (Chat.Waiting) Chat.Next(); else Close(); } } else if (Talking == null) Talk(); }
             if (Talking == this && Pad.Back && !PauseMenu.Open) Close();
             if (Talking == this && d.magnitude > Reach + 2f) Close();

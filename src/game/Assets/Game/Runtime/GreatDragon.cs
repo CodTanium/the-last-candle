@@ -9,7 +9,7 @@ namespace TypeO
     {
         public static GreatDragon Current { get; private set; } void OnEnable() => Current = this; void OnDisable() { if (Current == this) Current = null; }
         /// <summary>The fire it breathes when somebody hits it.</summary>
-        public DragonFire Fire { get; private set; } BoxCollider _face; const float Chin = 2.6f;   // the snout stands out this far before its body box
+        public DragonFire Fire { get; private set; } BoxCollider _face; const float Chin = 2.6f, Rise = 11f;   // the snout stands out this far before its body box
         /// <summary>A blow or a spell of the hero: does it touch the face? Then the dragon answers with fire.</summary>
         public bool Struck(Vector3 from, Vector3 dir, float range, float arc)
         {
@@ -22,7 +22,8 @@ namespace TypeO
             if (_face == null) return false; var t = _face.transform; var box = new Bounds(_face.center + Vector3.forward * Chin / 2, _face.size + new Vector3(1f, 2f, Chin)); if (Mathf.Sqrt(box.SqrDistance(t.InverseTransformPoint(hero + Vector3.up))) * t.lossyScale.x > 2.4f) return false;
             return box.IntersectRay(new Ray(t.InverseTransformPoint(ray.origin), t.InverseTransformDirection(ray.direction)));
         }
-        public Npc Voice; public Light Throat, EyeLight; Transform _lungs, _neck, _head, _jaw, _tongue; readonly List<Transform> _eyes = new List<Transform>(), _up = new List<Transform>(), _low = new List<Transform>(), _nose = new List<Transform>(); readonly Dictionary<Transform, Quaternion> _rest = new Dictionary<Transform, Quaternion>(); float _awake, _yaw, _pitch, _open, _blink = 2f, _puff, _roar = -1f; ParticleSystem _smoke, _embers; bool _met; int _said; float _talkTill;
+        /// <summary>The glow of his own chest on chin, paws and floor.</summary>
+        public Light Under; public Npc Voice; public Light Throat, EyeLight; Transform _lungs, _neck, _head, _jaw, _tongue; readonly List<Transform> _eyes = new List<Transform>(), _up = new List<Transform>(), _low = new List<Transform>(), _nose = new List<Transform>(); readonly Dictionary<Transform, Quaternion> _rest = new Dictionary<Transform, Quaternion>(); float _awake, _yaw, _pitch, _open, _blink = 2f, _puff, _roar = -1f; ParticleSystem _smoke, _embers; bool _met; int _said; float _talkTill;
         void Start()
         {
             foreach (var t in GetComponentsInChildren<Transform>()) { _rest[t] = t.localRotation; string n = t.name.ToLower(); if (t.GetComponent<Renderer>() != null) continue; if (n == "lungs") _lungs = t; else if (n == "neck") _neck = t; else if (n == "head") _head = t; else if (n == "jaw") _jaw = t; else if (n.StartsWith("tongue") && _tongue == null) _tongue = t; else if (n.StartsWith("lid") && n.Contains("low")) _low.Add(t); else if (n.StartsWith("lid")) _up.Add(t); else if (n.StartsWith("eye")) _eyes.Add(t); else if (n.StartsWith("nos")) _nose.Add(t); }
@@ -43,13 +44,13 @@ namespace TypeO
             if (_roar >= 0f) { _roar += dt; if (_roar < 1.6f) CameraRig.Shake(0.12f); else _roar = -1f; }
             float breath = Mathf.Sin(t * 0.85f), side = Vector3.Dot(to, transform.right), front = Mathf.Max(3f, Vector3.Dot(to, transform.forward)); _yaw = Mathf.Lerp(_yaw, near ? Mathf.Clamp(Mathf.Atan2(side, front) * Mathf.Rad2Deg * 0.35f, -9f, 9f) : 0f, dt * 1.2f); _pitch = Mathf.Lerp(_pitch, talk ? 1.5f * Mathf.Sin(t * 1.3f) : 0f, dt * 2f);
             if (_lungs != null) _lungs.localScale = new Vector3(1f + breath * 0.006f, 1f + breath * 0.014f, 1f + breath * 0.004f);
-            Turn(_neck, Quaternion.AngleAxis(_yaw * 0.4f, Vector3.up) * Quaternion.AngleAxis(breath * 0.7f, transform.right)); Turn(_head, Quaternion.AngleAxis(_yaw * 0.6f, Vector3.up) * Quaternion.AngleAxis(-breath * 0.5f + _pitch - _open * 0.8f, transform.right));
+            Turn(_neck, Quaternion.AngleAxis(_yaw * 0.4f, Vector3.up) * Quaternion.AngleAxis(breath * 0.7f, transform.right)); Turn(_head, Quaternion.AngleAxis(_yaw * 0.6f, Vector3.up) * Quaternion.AngleAxis(-breath * 0.5f + _pitch - _open * 0.8f + Mathf.Lerp(5f, -Rise, Mathf.SmoothStep(0f, 1f, _awake)), transform.right));
             if (Chat.Lines != _said) { _said = Chat.Lines; if (talk) { _talkTill = t + 2.4f; Sfx.Play("boss_phase", transform.position, 0.28f, 0.5f + Random.value * 0.08f); } } bool mouth = talk && (t < _talkTill); float want = Fire.On ? Fire.Open : _roar >= 0f ? 17f * Mathf.Sin(Mathf.Clamp01(_roar / 1.6f) * Mathf.PI) : mouth ? 3f + 6f * Mathf.Abs(Mathf.Sin(t * 5.2f) * Mathf.Sin(t * 3.1f + 1f)) : 0.6f + 0.6f * breath; _open = Mathf.Lerp(_open, want, dt * 9f); Turn(_jaw, Quaternion.AngleAxis(_open, transform.right)); if (_tongue != null) Turn(_tongue, Quaternion.AngleAxis(-_open * 0.35f + Mathf.Sin(t * 1.7f), transform.right));
-            if (Fire.On) { var m = _tongue != null ? _tongue.position : _jaw != null ? _jaw.position : _head.position; Fire.Step(m + transform.forward * 1.6f, dt); }
+            if (Fire.On) { var m = _tongue != null ? _tongue.position : _jaw != null ? _jaw.position : _head.position; Fire.Step(m + transform.forward * 1.8f, dt); }
             _blink -= dt; if (_blink < -0.22f) _blink = Random.Range(2.5f, 6f); float lid = Mathf.Max(_blink < 0f ? Mathf.Sin(-_blink / 0.22f * Mathf.PI) : 0f, 1f - _awake); foreach (var l in _up) Turn(l, Quaternion.AngleAxis(lid * 40f, Hinge(l))); foreach (var l in _low) Turn(l, Quaternion.AngleAxis(-lid * 17f, Hinge(l)));
             if (_awake > 0.2f) foreach (var e in _eyes) { var dir = pc.transform.position + Vector3.up * 1.5f - e.position; float y = Mathf.Clamp(Vector3.SignedAngle(transform.forward, Vector3.ProjectOnPlane(dir, Vector3.up), Vector3.up), -22f, 22f), x = Mathf.Clamp(Mathf.Atan2(-dir.y, dir.WithY(0).magnitude) * Mathf.Rad2Deg, -14f, 20f); Turn(e, Quaternion.AngleAxis(y * 0.6f, Vector3.up) * Quaternion.AngleAxis(x * 0.5f, transform.right)); }
             _puff -= dt; if (breath < -0.2f && breath > -0.98f && _puff < 0f && d < 45f) { _puff = 0.09f; foreach (var n in _nose) { var at = n.position; var v = transform.forward * 2.6f + transform.right * (Vector3.Dot(at - transform.position, transform.right) > 0 ? 0.9f : -0.9f) + Vector3.up * 0.3f; _smoke.Emit(new ParticleSystem.EmitParams { position = at + transform.forward * 0.2f, velocity = v }, 1); if (Random.value < 0.5f) _embers.Emit(new ParticleSystem.EmitParams { position = at, velocity = v * 1.2f + Random.insideUnitSphere * 0.5f }, 1); } }
-            if (Throat != null) Throat.intensity = 6f + _open * (Fire.On ? 6f : 2.2f) + 2f * Mathf.Sin(t * 7f) * Mathf.Sin(t * 4.3f); if (EyeLight != null) EyeLight.intensity = 3f * _awake;
+            if (Under != null) Under.intensity = Mathf.Lerp(60f, 190f, _awake) * (1f + 0.12f * Mathf.Sin(t * 5.3f) * Mathf.Sin(t * 2.9f)) * (1f + 0.25f * Mathf.Max(0f, breath)) + _open * 4f; if (Throat != null) Throat.intensity = 6f + _open * (Fire.On ? 6f : 2.2f) + 2f * Mathf.Sin(t * 7f) * Mathf.Sin(t * 4.3f); if (EyeLight != null) EyeLight.intensity = 3f * _awake;
         }
     }
 }

@@ -1,5 +1,4 @@
 // Runtime/Lens.cs.  Pass 0, 1: ambient occlusion by horizon angles (GTAO: Jimenez, Activision, SIGGRAPH 2016), at half size and then smoothed along the depth.
-// Pass 2: motion blur only for what moves on the screen by itself (swords, monsters, a roll): the ground stays sharp while the camera follows the hero.
 Shader "TypeO/Lens"
 {
     SubShader
@@ -55,28 +54,6 @@ Shader "TypeO/Lens"
                 float2 uv = i.texcoord, ts = _BlitTexture_TexelSize.xy, b = (floor(uv / ts - .5) + .5) * ts; float z = Eye(uv), sum = 0, ws = 0;
                 for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) { float2 q = b + float2(x, y) * ts; float w = 1 / (.015 + abs(Eye(q) - z) / max(z, 1) * 12); sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, q, 0).r * w; ws += w; }
                 return sum / ws;
-            }
-            ENDHLSL
-        }
-        Pass
-        {
-            Name "Motion"
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
-            TEXTURE2D_X(_LensMotion); float4x4 _LensWas, _LensNow; float4 _LensBlur;   // x shutter, y longest smear (part of the height), z 1 = show the mask
-            float2 Seen(float4x4 m, float3 p) { float4 c = mul(m, float4(p, 1)); return c.xy / c.w * .5 + .5; }
-            // xy = way over the screen since the last picture, z = 1 when the thing itself moves and not only the camera
-            float3 Way(float2 uv) { float2 v = SAMPLE_TEXTURE2D_X_LOD(_LensMotion, sampler_PointClamp, uv, 0).xy; float3 p = At(uv); float2 c = Seen(_LensNow, p) - Seen(_LensWas, p); float2 d = (v - c) * _ScreenParams.xy; return float3(v, step(1.2, dot(d, d))); }
-            half4 Frag(Varyings i) : SV_Target
-            {
-                float2 uv = i.texcoord; half4 src = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0); float2 st = _LensBlur.y * .45 * float2(_ScreenParams.y / _ScreenParams.x, 1); float jit = InterleavedGradientNoise(i.positionCS.xy, 0);
-                float3 own = Way(uv); float2 best = own.xy * own.z; float bl = dot(best, best);
-                for (int k = 0; k < 8; k++) { float a = (k + jit) * .7854; float3 w = Way(uv + float2(cos(a), sin(a)) * st * (k & 1 ? 1 : .5)); float l = dot(w.xy, w.xy) * w.z; if (l > bl) { bl = l; best = w.xy; } }
-                float2 v = best * _LensBlur.x; float len = length(v * float2(_ScreenParams.x / _ScreenParams.y, 1)); if (len * _ScreenParams.y < 1.5) return src; v *= min(1, _LensBlur.y / len); if (_LensBlur.z > .5) return half4(own.z, len * 30, 0, 1);
-                float z = Eye(uv); half3 sum = src.rgb; float ws = 1; const int T = 11;
-                for (int t = 0; t < T; t++) { float f = (t + jit) / T - .5; float2 q = uv + v * f; if (any(q != saturate(q))) continue; float3 w = Way(q); float zz = Eye(q); float k2 = own.z > .5 ? 1 : w.z * step(zz, z + .3); sum += lerp(src.rgb, SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, q, 0).rgb, k2); ws += 1; }
-                return half4(sum / ws, src.a);
             }
             ENDHLSL
         }

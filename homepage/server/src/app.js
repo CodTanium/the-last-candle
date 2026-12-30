@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import config from './config.js';
 import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
+import chatRoutes from './routes/chat.js';
 import gameRoutes from './routes/game.js';
 import heroRoutes from './routes/heroes.js';
 import { findUser } from './middleware/auth.js';
@@ -26,6 +27,7 @@ export async function createApp(db) {
   if (!config.test) app.use(log);
   app.get('/api/health', async (_req, res) => { await db.ping(); res.json({ ok: true, database: db.type }); });
   app.use('/api', apiLimit());
+  app.use('/api/heroes/:heroId/bring', express.json({ limit: '600kb' })); // a whole save file (routes/heroes.js)
   app.use(express.json({ limit: '20kb' })); // ch. 12.3: JSON text -> req.body
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -46,6 +48,7 @@ export async function createApp(db) {
   app.use('/api', findUser(db));
   app.use('/api/auth', authRoutes(db, names));
   app.use('/api/heroes', heroRoutes(db));
+  app.use('/api/chat', chatRoutes(db));
   app.use('/api/admin', adminRoutes(db));
   app.use('/api', notFound);
 

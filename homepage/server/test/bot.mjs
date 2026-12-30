@@ -24,5 +24,6 @@ if (what === 'walk') {
     const beat = setInterval(() => { if (!on || ws.readyState !== 1) return; const a = (Date.now() - t0) / 1500; ws.send(JSON.stringify({ t: 'step', place: 'Village', weapon: 'axe', x: -9 + 2.5 * Math.cos(a), y: 0, z: -9 + 2.5 * Math.sin(a), yaw: (-a * 180) / Math.PI % 360, life: 1, blows: Math.floor(a) })); }, 83);
     ws.on('close', () => { clearInterval(beat); setTimeout(line, 1500); });
   };
+  const v = await visitor(); await v('POST', '/api/auth/login', { login: names[1], password }); await v('POST', '/api/chat', { text: `Good evening from the website, ${new Date().toLocaleTimeString('en-GB')}` });
   line(); setTimeout(() => process.exit(), 1000 * Number(process.argv[3] ?? 200));
 }

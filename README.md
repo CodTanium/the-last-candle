@@ -10,7 +10,7 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 
 ![licence](https://img.shields.io/badge/licence-MIT-22d3ee?style=for-the-badge)
 ![engine](https://img.shields.io/badge/Unity-6000.3.29f1-0b1020?style=for-the-badge&logo=unity)
-![version](https://img.shields.io/badge/version-2.0.0-a855f7?style=for-the-badge)
+![version](https://img.shields.io/badge/version-2.1.0-a855f7?style=for-the-badge)
 ![status](https://img.shields.io/badge/status-pre--alpha-f59e0b?style=for-the-badge)
 
 <img src="docs/images/village.jpg" width="100%" alt="The village of Candlepeak by night, around the great candle">
@@ -67,7 +67,7 @@ All pictures are taken in the game itself (`AgentScripts/Postcards.cs`).
 | <img src="docs/images/cellar.jpg" alt="One of the seven strange cellars"> | <img src="docs/images/flight.jpg" alt="The airship over the valley"> |
 | One of the seven cellars | On the way to the farmland |
 
-**Vharoth, the dragon of Cinderhold.** He sleeps rolled up in his cave, with his tail round the gold. Come too close and he wakes.
+**Vharoth, the dragon of Cinderhold.** He lies in the mouth of his cave with both paws on the sill, and the fire shows between his scales. Come too close and he wakes. How he was made: [docs/DRAGON.md](docs/DRAGON.md).
 
 <img src="docs/images/dragon-awake.jpg" width="100%" alt="The dragon Vharoth looks at the hero from his cave">
 
@@ -950,7 +950,7 @@ All tools, plugins and commands: [docs/TOOLS-AND-PLUGINS.md](docs/TOOLS-AND-PLUG
 | `src/game/AgentScripts` | Tests and helpers (`ng.sh`) |
 | `tools/blender` | The scripts that make the monsters and objects |
 | `website` | The wiki: open `website/index.html` |
-| `homepage` | Accounts, heroes online, hall of heroes and the game server: [how to start it](homepage/README.md) |
+| `homepage` | Accounts, heroes online, chat, news, hall of heroes and the game server: [how to start it and put it online](homepage/README.md) |
 | `docs` | Tools, plan and next steps |
 
 ## Licence

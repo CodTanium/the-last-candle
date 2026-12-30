@@ -65,7 +65,7 @@ namespace TypeO
 
         void Update()
         {
-            var kb = Keyboard.current;
+            var kb = Pad.Keys;
             bool rise = (kb != null && kb.rKey.wasPressedThisFrame) || Pad.Rise;
             if (rise && Player != null && !Player.Actor.Alive && HardRun.On) { Title.Back(); return; }
             if (rise && Player != null && !Player.Actor.Alive) { Player.Actor.Health.Revive(1f); int lost = Player.Progress.Level >= 5 ? Player.Bag.Ashes / 10 : 0; Player.Bag.Ashes -= lost; if (Village.Current == null && (Hud.Boss == null || !Hud.Boss.Actor.Alive)) Player.Teleport(Fortress.Current != null || Outland.Current != null ? FindFirstObjectByType<PlayerStart>().transform.position : Passage.Refuge); Hud.Toast(lost > 0 ? $"You rise again. {lost} ashes are gone." : "You rise again."); }

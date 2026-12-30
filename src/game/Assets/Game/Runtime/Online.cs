@@ -37,8 +37,10 @@ namespace TypeO
         public static float SavedAt { get; private set; } = -1f; public static int Saves { get; private set; }
         public static event Action<HeroRow, SaveData> Go;
 
-        public const string Home = "http://localhost:8090"; const float Every = 60f;
-        static string _server; public static string Server { get => _server ??= PlayerPrefs.GetString("online_server", Home); set => _server = value; }
+        const string Here = "http://localhost:8090"; const float Every = 60f;
+        /// <summary>The address of the game server: one line in the file server.txt beside TheLastCandle.exe. Without the file it is this PC. So a new address needs no new game.</summary>
+        public static string Home { get { try { var f = System.IO.Path.Combine(Application.dataPath, "..", "server.txt"); if (!Application.isEditor && System.IO.File.Exists(f)) { var t = System.IO.File.ReadAllText(f).Trim(); if (t.Length is > 0 and < 200) return t; } } catch (Exception) { } return Here; } }
+        static string _server; public static string Server { get { if (_server == null) { _server = PlayerPrefs.GetString("online_server", Home); if (_server == Here) _server = Home; } return _server; } set => _server = value; }
         public static string Name { get => PlayerPrefs.GetString("online_name", ""); private set => PlayerPrefs.SetString("online_name", value); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { I = null; Hero = null; Heroes.Clear(); Word = ""; Bad = false; SavedAt = -1f; Saves = 0; Go = null; _server = null; }
 
@@ -64,7 +66,7 @@ namespace TypeO
         public static void Enter(string name, string password)
         {
             if (Busy) return; Leave(); if (!Safe(Server, out var uri, out var why)) { Tell(why, true); return; } if (name.Trim() == "" || password == "") { Tell("Write your name and your password.", true); return; }
-            if (I == null) { var g = new GameObject("Online"); DontDestroyOnLoad(g); I = g.AddComponent<Online>(); } PlayerPrefs.SetString("online_server", Server.Trim()); Name = name.Trim(); Application.runInBackground = true; I._base = uri; I._busy = true; Tell("Knocking at " + uri.Host + " ..."); _ = I.LogIn(name.Trim(), password);
+            if (I == null) { var g = new GameObject("Online"); DontDestroyOnLoad(g); I = g.AddComponent<Online>(); g.AddComponent<Talk>(); } PlayerPrefs.SetString("online_server", Server.Trim()); Name = name.Trim(); Application.runInBackground = true; I._base = uri; I._busy = true; Tell("Knocking at " + uri.Host + " ..."); _ = I.LogIn(name.Trim(), password);
         }
         async Task LogIn(string name, string password)
         {
@@ -112,6 +114,7 @@ namespace TypeO
 
         void Hear(string text)
         {
+            if (text.StartsWith("{\"t\":\"talk\"")) { if (Hero != null) Talk.Hear(text); return; }
             In m; try { m = JsonUtility.FromJson<In>(text); } catch (Exception) { return; }
             switch (m.t)
             {
@@ -121,7 +124,7 @@ namespace TypeO
                 case "play":
                     if (_again && Hero != null && m.hero.id == Hero.id) { _again = false; Hud.Toast("Online again."); if (_late != null) Store(_late); break; }   // the line was gone for a moment: the game here is newer than the server
                     _busy = false; SaveData d = null; if (!string.IsNullOrEmpty(m.save)) { d = SaveData.Parse(m.save, out var why); if (d == null) { Tell("This hero cannot be read (" + why + "). Is your game the newest version?", true); Post(new Say { t = "leave" }); break; } }
-                    Hero = m.hero; _late = null; _waiting = false; SavedAt = -1f; _nextSave = Time.unscaledTime + Every; Together.Stop(); Tell(""); Go?.Invoke(m.hero, d); break;
+                    Hero = m.hero; Talk.Clear(); _late = null; _waiting = false; SavedAt = -1f; _nextSave = Time.unscaledTime + Every; Together.Stop(); Tell(""); Go?.Invoke(m.hero, d); break;
                 case "saved": Saves++; SavedAt = Time.unscaledTime; _late = null; break;
                 case "error": _busy = false; _waiting = false; Tell(m.message, true); if (Hero != null) Hud.Toast(m.message); break;
                 case "steps":
@@ -145,16 +148,19 @@ namespace TypeO
         public static void Drop(HeroRow h, string name) { if (!In_) return; I._busy = true; I.Post(new Say { t = "drop", id = h.id, name = name }); }
         public static void Play(HeroRow h) { if (!In_ || Busy) return; I._busy = true; Tell("Waking " + h.name + " ..."); I.Post(new Say { t = "play", id = h.id }); }
 
+        /// <summary>One line for the chat. The server answers with the line itself or says why not.</summary>
+        public static void Speak(string line) { if (Playing && In_) I.Post(new Say { t = "talk", text = line }); else Hud.Toast("The line to the server is gone. Nobody hears you."); }
+
         // ---------------------------------------------------------------- saves
         /// <summary>The save goes to the server. When the line is gone it waits here and goes out later.</summary>
         public static bool Store(SaveData d) { if (I == null || Hero == null) return false; I.Store(d.Serialize()); return I.Line; }
         void Store(string text) { _late = text; _nextSave = Time.unscaledTime + Every; if (!Line || !_welcome || _again) return; _waiting = true; Post(new Say { t = "save", text = text }); }
 
         /// <summary>Back to the list of heroes; the line stays open.</summary>
-        public static void Rest() { if (I == null || Hero == null) return; Hero = null; I._late = null; I._again = false; Together.Only(null); if (I.Line) I.Post(new Say { t = "leave" }); else Leave(); }
+        public static void Rest() { if (I == null || Hero == null) return; Hero = null; Talk.Clear(); I._late = null; I._again = false; Together.Only(null); if (I.Line) I.Post(new Say { t = "leave" }); else Leave(); }
         public static void Leave()
         {
-            Hero = null; Heroes.Clear(); Tell(""); Together.Only(null); if (I == null) return; var ws = I._ws; I._ws = null; I._token = ""; I._welcome = I._busy = I._again = false; I._late = null; I._stop?.Cancel(); if (ws != null) try { ws.Dispose(); } catch (Exception) { }
+            Hero = null; Talk.Clear(); Heroes.Clear(); Tell(""); Together.Only(null); if (I == null) return; var ws = I._ws; I._ws = null; I._token = ""; I._welcome = I._busy = I._again = false; I._late = null; I._stop?.Cancel(); if (ws != null) try { ws.Dispose(); } catch (Exception) { }
         }
         /// <summary>The game closes: the last save, and at most two seconds to get it there.</summary>
         void OnApplicationQuit() { var pc = PlayerController.Instance; if (Hero != null && Line && pc != null && !Title.Open) { Store(pc.ToSave(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)); for (int i = 0; i < 40 && _waiting; i++) Thread.Sleep(50); } Leave(); }

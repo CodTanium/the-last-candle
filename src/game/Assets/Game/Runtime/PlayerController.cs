@@ -173,7 +173,7 @@ namespace TypeO
             else if (Input.SimPrimary) { if (Input.MoveVector.sqrMagnitude < 0.01f) { _attackTarget = NearPoint(cursor); _hasTarget = false; } }
             else
             {
-                bool moving = Input.MoveVector.sqrMagnitude > 0.01f; if (moving) _keys = true; var kb = UnityEngine.InputSystem.Keyboard.current; bool stay = kb != null && kb.leftCtrlKey.isPressed;
+                bool moving = Input.MoveVector.sqrMagnitude > 0.01f; if (moving) _keys = true; var kb = Pad.Keys; bool stay = kb != null && kb.leftCtrlKey.isPressed;
                 if (Input.PrimaryDown) _press = BackpackUi.Covers(Input.Point.ReadValue<Vector2>()) || DaySwitch.Covers(Input.Point.ReadValue<Vector2>()) || Hud.Covers(Input.Point.ReadValue<Vector2>()) || Tidings.Covers(Input.Point.ReadValue<Vector2>()) || FarmAuto.Covers(Input.Point.ReadValue<Vector2>()) || FarmUi.Open ? 3 : Press(cursor, moving, stay); else if (!Input.PrimaryHeld) _press = 0;
                 if (_press is 1 or 2 or 4 && !Hud.PanelOpen)
                 {

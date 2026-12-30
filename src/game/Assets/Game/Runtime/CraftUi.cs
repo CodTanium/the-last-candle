@@ -40,7 +40,7 @@ namespace TypeO
         /// <summary>Space ticks the thing under the pointer, L locks it.</summary>
         void ChooseKeys(PlayerController pc)
         {
-            var kb = UnityEngine.InputSystem.Keyboard.current; if (!Open || kb == null || _overArr != pc.Bag.Bag || _overAt < 0 || _overAt >= Backpack.Size || !(pc.Bag.Bag[_overAt] is { } s)) return;
+            var kb = Pad.Keys; if (!Open || kb == null || _overArr != pc.Bag.Bag || _overAt < 0 || _overAt >= Backpack.Size || !(pc.Bag.Bag[_overAt] is { } s)) return;
             if (kb.spaceKey.wasPressedThisFrame) { _select = true; Tick(pc.Bag.Bag, _overAt, false); } if (kb.lKey.wasPressedThisFrame) { s.Lock = !s.Lock; s.Marked = false; Say(s.Lock ? s.Name + " is locked: it cannot be sold or salvaged" : s.Name + " is unlocked"); Sfx.Play("ui", Vector3.zero, 0.8f, s.Lock ? 0.6f : 1.2f); }
         }
         static Texture2D _lockPic; static Texture2D LockPic { get { if (_lockPic != null) return _lockPic; _lockPic = new Texture2D(24, 24, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave }; for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) { float u = Mathf.Abs(x - 11.5f); bool body = y >= 2 && y < 13 && u < 8.5f; float d = new Vector2(u, y - 13f).magnitude; bool ring = y >= 12 && d < 7f && d > 4f; bool hole = y > 5 && y < 10 && u < 1.6f; _lockPic.SetPixel(x, y, hole ? new Color(0.1f, 0.08f, 0.05f, 1) : body || ring ? Color.white : Color.clear); } _lockPic.Apply(); return _lockPic; } }

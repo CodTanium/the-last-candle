@@ -9,7 +9,7 @@ namespace TypeO
         public static GUIStyle Title, Head, Text, Dim, Right, Mid, Knob; static Font _plain;
         /// <summary>Easy to read letters for everything longer than a title.</summary>
         public static Font Plain => _plain != null ? _plain : _plain = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        static void Styles()
+        internal static void Styles()
         {
             if (Title != null) return; var pirata = Resources.Load<Font>("UI/Fonts/PirataOne-Regular"); GUIStyle S(Font f, int n, TextAnchor a, Color c, bool wrap = false, FontStyle b = FontStyle.Normal) => new GUIStyle(GUI.skin.label) { font = f, fontSize = n, alignment = a, fontStyle = b, wordWrap = wrap, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, 0, 0), normal = { textColor = c } };
             Title = S(pirata, 42, TextAnchor.MiddleCenter, Gold); Head = S(pirata, 29, TextAnchor.MiddleLeft, Gold); Text = S(Plain, 17, TextAnchor.UpperLeft, Bone, true); Dim = S(Plain, 15, TextAnchor.UpperLeft, Soft, true); Right = S(Plain, 16, TextAnchor.MiddleRight, Bone, false, FontStyle.Bold); Mid = S(Plain, 15, TextAnchor.MiddleCenter, Soft); Knob = S(UiArt.Font, 17, TextAnchor.MiddleCenter, Bone);

@@ -51,7 +51,7 @@ namespace TypeO
         Vector3 At(float u) { int n = _way.Count - 1; float x = Mathf.Clamp01(u) * n; int i = Mathf.Min((int)x, n - 1); float k = x - i; Vector3 P(int j) => _way[Mathf.Clamp(j, 0, n)]; var p0 = P(i - 1); var p1 = P(i); var p2 = P(i + 1); var p3 = P(i + 2); return 0.5f * (2f * p1 + (p2 - p0) * k + (2f * p0 - 5f * p1 + 4f * p2 - p3) * k * k + (3f * p1 - p0 - 3f * p2 + p3) * k * k * k); }
         void LateUpdate()
         {
-            if (_ship == null || _pc == null) { Destroy(gameObject); return; } float dt = Time.deltaTime; _t += dt; var kb = UnityEngine.InputSystem.Keyboard.current; bool skip = kb != null && kb.spaceKey.wasPressedThisFrame || Pad.Use || SkipTo > 0f;
+            if (_ship == null || _pc == null) { Destroy(gameObject); return; } float dt = Time.deltaTime; _t += dt; var kb = Pad.Keys; bool skip = kb != null && kb.spaceKey.wasPressedThisFrame || Pad.Use || SkipTo > 0f;
             if (_phase == 0) { float k = Mathf.SmoothStep(0, 1, _t / 4.5f); _ship.transform.position = _a.Berth.position + Vector3.up * 34f * (1f - k); _ship.Beat = 1f - k * 0.7f; _ship.Heat = k > 0.6f ? 0.7f : 0f; if (_t >= 4.5f || skip) { _t = 0f; _phase = 1; } return; }
             if (_phase == 1)   // step aboard
             {

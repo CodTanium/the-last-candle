@@ -39,7 +39,7 @@ namespace TypeO.EditorTools
 
         static void NorthSide()
         {
-            _castling = true; var warm = new Color(1f, 0.70f, 0.38f); var blue = new Color(0.45f, 0.7f, 1f);
+            FarAway(); _castling = true; var warm = new Color(1f, 0.70f, 0.38f); var blue = new Color(0.45f, 0.7f, 1f);
             // ------------------------------------------------ floors and walls nobody sees
             FBox("Station floor", 18, 43.1f, -0.5f, 56, 1, 26.2f); FBox("Station floor", 38, 27, -0.5f, 16, 1, 22); for (int i = 0; i < 6; i++) FBox("Court floor", Court2.x, Court2.y, -0.5f, CourtR * 2, 1, 8.2f, i * 30f);
             FBox("Station edge", 18, 56.5f, 1.5f, 56, 5, 0.6f); FBox("Station edge", -10.2f, 48, 1.5f, 0.6f, 5, 18); FBox("Station edge", 46.3f, 49.6f, 1.5f, 0.6f, 5, 14); FBox("Court edge", 39.6f, 15.7f, 1.5f, 8, 5, 0.6f);

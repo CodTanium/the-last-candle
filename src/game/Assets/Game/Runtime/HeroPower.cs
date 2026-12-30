@@ -169,7 +169,7 @@ namespace TypeO
                 else foreach (var t in Actor.Query(transform.position, transform.forward, 1.5f, 360f, Team.Player)) if (_cut.Add(t)) { t.TakeHit(_dashHit, A, transform.position - transform.forward); Strike.Slash(transform, transform.forward, 2.2f, 120f, _cut.Count % 2 == 0 ? Strike.Cut.Left : Strike.Cut.Right, Glow(_dash.elem), 0.8f); }
             }
             if (_pc.Dodging && (_ghostT -= dt) <= 0f) { _ghostT = 0.045f; Strike.Ghost(_pc.Visual?.gameObject, _dash != null ? Glow(_dash.elem) * 0.9f : new Color(0.25f, 0.4f, 0.6f), 0.28f); }
-            if (!A.Alive || PauseMenu.Open) { _guard = false; return; } var kb = Keyboard.current; if (SimCast > 0) { Cast(SimCast - 1, SimAim ?? transform.position + transform.forward * 4f); SimCast = 0; }
+            if (!A.Alive || PauseMenu.Open) { _guard = false; return; } var kb = Pad.Keys; if (SimCast > 0) { Cast(SimCast - 1, SimAim ?? transform.position + transform.forward * 4f); SimCast = 0; }
             if (!Hud.PanelOpen) { int sp = Pad.Spell; if (sp > 0) { _wish = sp; _wishAt = Time.time + 0.3f; } if (_wish > 0 && (Cast(_wish - 1, _pc.Cursor()) || Time.time > _wishAt || Mana < (Bag.Skill(_wish - 1)?.mana ?? 0f))) _wish = 0; if (Pad.Parry) Raise(); if (Pad.Red) Quick(false); if (Pad.Blue) Quick(true); if (Pad.Passage) UsePassage(); }
             if (Pad.Active) { if (!Pad.Guard && !SimGuard && _parryT <= 0f) _guard = false; return; } if (kb == null) return;
             if (!Hud.PanelOpen || BackpackUi.Open)

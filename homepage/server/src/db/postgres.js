@@ -9,7 +9,7 @@ import { Taken } from './index.js';
 pg.types.setTypeParser(20, Number); // count(*) arrives as text without this
 
 // Database names (snake_case) -> names in JavaScript (camelCase)
-const user = (r) => r && { id: r.id, name: r.name, email: r.email, passwordHash: r.password_hash, role: r.role, banned: r.banned, loginVersion: r.login_version, createdAt: r.created_at, seenAt: r.seen_at, heroes: r.heroes };
+const user = (r) => r && { id: r.id, name: r.name, email: r.email, passwordHash: r.password_hash, role: r.role, banned: r.banned, muted: r.muted, loginVersion: r.login_version, createdAt: r.created_at, seenAt: r.seen_at, heroes: r.heroes };
 const hero = (r) => r && { id: r.id, userId: r.user_id, name: r.name, calling: r.calling, look: r.look, level: r.level, xp: r.xp, skillPoints: r.skill_points, ashes: r.ashes, banked: r.banked, map: r.map, depth: r.depth, health: r.health, farmLevel: r.farm_level, played: r.played, flag: r.flag, createdAt: r.created_at, savedAt: r.saved_at, owner: r.owner };
 const HERO = 'c.id, c.user_id, c.name, c.calling, c.look, c.level, c.xp, c.skill_points, c.ashes, c.banked, c.map, c.depth, c.health, c.farm_level, c.played, c.flag, c.created_at, c.saved_at';
 
@@ -38,6 +38,7 @@ export async function open() {
     setPassword: (id, hash) => q('update users set password_hash = $2, login_version = login_version + 1 where id = $1', [id, hash]),
     setRole: (id, role) => q('update users set role = $2, login_version = login_version + 1 where id = $1', [id, role]),
     setBanned: (id, banned) => q('update users set banned = $2, login_version = login_version + 1 where id = $1', [id, banned]),
+    setMuted: (id, muted) => q('update users set muted = $2 where id = $1', [id, muted]),
     remove: (id) => q('delete from users where id = $1', [id]), // "on delete cascade" takes the characters with it
     admins: async () => (await one("select count(*) as n from users where role = 'admin'")).n,
   };
@@ -102,13 +103,22 @@ export async function open() {
     clean: () => q('delete from game_tokens where expires_at < now()'),
   };
 
+  const LINE = 'select t.id, t.at, t.user_id as "userId", t.name, t.place, t.text, u.name as account from chat t join users u on u.id = t.user_id';
+  const chat = {
+    add: (userId, name, place, text) => one('insert into chat (user_id, name, place, text) values ($1, $2, $3, $4) returning id', [userId, name, place, text]),
+    latest: async (limit) => (await many(`${LINE} order by t.id desc limit $1`, [limit])).reverse(), // the oldest first
+    byId: (id) => one(`${LINE} where t.id = $1`, [id]),
+    remove: (id) => q('delete from chat where id = $1', [id]),
+    clean: (days) => q("delete from chat where at < now() - $1 * interval '1 day'", [days]),
+  };
+
   const log = {
     add: (admin, action, target) => q('insert into admin_log (admin, action, target) values ($1, $2, $3)', [admin, action, target]),
     list: (limit) => many('select at, admin, action, target from admin_log order by id desc limit $1', [limit]),
   };
 
   return {
-    type: 'postgres', users, heroes, tokens, log,
+    type: 'postgres', users, heroes, tokens, chat, log,
     ping: () => q('select 1'),
     numbers: () => one(`select (select count(*) from users) as users, (select count(*) from characters) as heroes, (select count(*) from users where seen_at > now() - interval '1 day') as today, (select count(*) from characters where flag <> '') as flagged, (select coalesce(sum(played), 0) from characters) as played`),
     async sessionStore(session) {

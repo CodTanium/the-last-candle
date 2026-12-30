@@ -41,7 +41,7 @@ namespace TypeO
 
         void Update()
         {
-            var pc = PlayerController.Instance; if (pc == null || Title.Open) { Open = false; return; } var kb = UnityEngine.InputSystem.Keyboard.current; if (kb == null || PauseMenu.Open || Npc.Talking != null || Remnant.Open != null || Flight.On) return; if (!Pad.Typing && kb.jKey.wasPressedThisFrame) { if (Open) Hide(); else if (!Hud.PanelOpen) Show(); }
+            var pc = PlayerController.Instance; if (pc == null || Title.Open) { Open = false; return; } var kb = Pad.Keys; if (kb == null || PauseMenu.Open || Npc.Talking != null || Remnant.Open != null || Flight.On) return; if (!Pad.Typing && kb.jKey.wasPressedThisFrame) { if (Open) Hide(); else if (!Hud.PanelOpen) Show(); }
         }
 
         static Texture2D Draw(System.Func<float, float, Color> f) { const int N = 96; var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) t.SetPixel(x, y, f((x + 0.5f) / N * 2 - 1, (y + 0.5f) / N * 2 - 1)); t.Apply(); return t; }

@@ -3,11 +3,14 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-route
 import { useUser } from './lib/user.jsx';
 import Account from './pages/Account.jsx';
 import Admin from './pages/Admin.jsx';
+import Chat from './pages/Chat.jsx';
 import Enter from './pages/Enter.jsx';
 import Hero from './pages/Hero.jsx';
 import Heroes from './pages/Heroes.jsx';
 import Home from './pages/Home.jsx';
 import Ladder from './pages/Ladder.jsx';
+import NewHero from './pages/NewHero.jsx';
+import News from './pages/News.jsx';
 
 function Guard({ role, children }) {
   const { user } = useUser(), here = useLocation();
@@ -27,6 +30,8 @@ export default function App() {
           <Link className="brand" to="/">The Last Candle</Link>
           <nav aria-label="Main">
             {user && <NavLink to="/heroes">My heroes</NavLink>}
+            <NavLink to="/chat">Chat</NavLink>
+            <NavLink to="/news">News</NavLink>
             <NavLink to="/ladder">Hall of heroes</NavLink>
             <a href="/wiki/">Wiki</a>
             {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
@@ -44,6 +49,9 @@ export default function App() {
           <Route path="/register" element={<Enter key="register" way="register" />} />
           <Route path="/ladder" element={<Ladder />} />
           <Route path="/heroes" element={<Guard><Heroes /></Guard>} />
+          <Route path="/heroes/new" element={<Guard><NewHero /></Guard>} />
+          <Route path="/chat" element={<Guard><Chat /></Guard>} />
+          <Route path="/news" element={<News />} />
           <Route path="/heroes/:id" element={<Guard><Hero /></Guard>} />
           <Route path="/account" element={<Guard><Account /></Guard>} />
           <Route path="/admin" element={<Guard role="admin"><Admin /></Guard>} />

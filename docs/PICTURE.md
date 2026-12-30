@@ -53,12 +53,16 @@ Each part follows a known method from other games. All of it runs without extra 
 | Roughness maps | Worn stone shines, dust does not | 41 maps made from our own photos: heights from the light, roughness from the heights | `tools/textures/rough.py`, `Editor/Craft.cs` | All |
 | Procedural noise | No pattern repeats on grass, earth and rock | Noise that bends noise, and two cuts of one photo mixed by a large soft noise | `Shaders/Scenery.hlsl` | All |
 | Light in the air | Beams at the candle, lamps, windows and under leaves | 32 steps through the air, with shadows | `Shaders/Atmosphere.shader` | High, Ultra |
-| Motion blur | Fast blades and jumping monsters are soft. The ground stays sharp when you run | Only things that move over the screen by themselves | `Shaders/Lens.shader` | High, Ultra |
 
-**Motion blur** has its own slider (Esc > Settings > Screen). At 0 it is off.
+**Motion blur is gone (2026-12-30).** Unity reported far too long ways for running monsters, so whole packs were smeared: their sharpness fell from 30 to 21 in `BlurShot`. Now it is 30.
 
 **The game holds its own speed.** When a picture takes longer than 12.5 ms on the graphics card, it is drawn a little smaller, and larger again when there is room.
 
 **Verify:** `t.sh CraftShots 50 Village` makes the same view with each part off and on, with the time.
 
 Sources: [Unity on GTAO](https://discussions.unity.com/t/preview-of-urp-ground-truth-ambient-occlusion-gtao/1724061/1) · [Frostbite, light through things](https://www.ea.com/frostbite/news/approximating-translucency-for-a-fast-cheap-and-convincing-subsurface-scattering-look) · [GPU Gems 16](https://developer.nvidia.com/gpugems/gpugems/part-iii-materials/chapter-16-real-time-approximations-subsurface-scattering) · [Diablo IV graphics](https://news.blizzard.com/en-us/article/23964183/iv) · [Specular antialiasing](https://www.jcgt.org/published/0010/02/02/paper-lowres.pdf)
+
+## The far background at the station (2.1.0)
+Mountains, a castle in the fog, waterfalls and a tower on the hill, seen from the platform:
+
+<img src="images/far.jpg" width="100%" alt="The station square with mountains, a castle in the fog and a waterfall far behind it">

@@ -13,6 +13,7 @@ create table if not exists users (
   created_at    timestamptz not null default now(),
   seen_at       timestamptz
 );
+alter table users add column if not exists muted boolean not null default false; -- may not write in the chat
 
 create table if not exists characters (
   id           uuid primary key,
@@ -85,6 +86,17 @@ create table if not exists game_tokens (
   user_id    uuid not null references users(id) on delete cascade,
   expires_at timestamptz not null
 );
+
+create table if not exists chat (
+  id      bigint generated always as identity primary key,
+  at      timestamptz not null default now(),
+  user_id uuid not null references users(id) on delete cascade,
+  name    text not null,                         -- the account (website) or the hero (game)
+  place   text not null check (place in ('web', 'game')),
+  text    text not null
+);
+create index if not exists chat_user on chat(user_id);
+create index if not exists chat_at on chat(at);
 
 create table if not exists admin_log (
   id     bigint generated always as identity primary key,

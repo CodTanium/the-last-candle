@@ -21,7 +21,7 @@ namespace TypeO
         {
             Place best = null; float at = 1e9f; foreach (var a in All) { if (!a.Active || (a.transform.position - hero).sqrMagnitude > 900f) continue; var r = new Ray(a.transform.InverseTransformPoint(ray.origin), a.transform.InverseTransformDirection(ray.direction)); if (new Bounds(Vector3.up * a.Box.y / 2f, a.Box).IntersectRay(r, out float d) && d < at) { at = d; best = a; } } return best;
         }
-        protected virtual void Update() { if (!Near || Hud.PanelOpen || PauseMenu.Open || Title.Open || Npc.Talking != null || Remnant.Open != null || FarmWork.On || Flight.On || Nearest != this) return; var kb = UnityEngine.InputSystem.Keyboard.current; if ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use) Use(); }
+        protected virtual void Update() { if (!Near || Hud.PanelOpen || PauseMenu.Open || Title.Open || Npc.Talking != null || Remnant.Open != null || FarmWork.On || Flight.On || Nearest != this) return; var kb = Pad.Keys; if ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use) Use(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { All.Clear(); _near = null; _frame = -1; }
     }
 }

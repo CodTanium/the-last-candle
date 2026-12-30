@@ -19,7 +19,7 @@ namespace TypeO
         }
         void Update()
         {
-            var kb = UnityEngine.InputSystem.Keyboard.current; bool use = (kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use; if (Open == this) { if (use && Time.unscaledTime - _at > 0.2f || Pad.Back || !Near) Close(); return; }
+            var kb = Pad.Keys; bool use = (kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use; if (Open == this) { if (use && Time.unscaledTime - _at > 0.2f || Pad.Back || !Near) Close(); return; }
             if (use && Open == null && Near && !Hud.PanelOpen && !PauseMenu.Open && Npc.Talking == null) Show();
         }
         public void Show() { Open = this; _at = Time.unscaledTime; Sfx.Play("ui", transform.position); if (!Read) { LootChest.Taken.Add("read_" + Key); if (!Quiet) QuestBook.Event(ObjectiveKind.Reach, "remnant"); PlayerController.Instance?.Progress.AddXp(15); QuestBook.CountChests(); } var e = _glint.emission; e.rateOverTime = 2f; }

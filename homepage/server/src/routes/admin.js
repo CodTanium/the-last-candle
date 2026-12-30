@@ -5,7 +5,7 @@ import { HttpError } from '../middleware/errors.js';
 import { isId, text } from '../lib/names.js';
 
 const PAGE = 50;
-const shown = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, banned: u.banned, heroes: u.heroes, createdAt: u.createdAt, seenAt: u.seenAt });
+const shown = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, banned: u.banned, muted: Boolean(u.muted), heroes: u.heroes, createdAt: u.createdAt, seenAt: u.seenAt });
 
 export default function adminRoutes(db) {
   const router = Router();
@@ -25,9 +25,11 @@ export default function adminRoutes(db) {
   const notMe = (req, _res, next) => { if (req.target.id === req.user.id) throw new HttpError(409, 'Not on yourself: you could lock the door from outside.'); next(); };
 
   router.patch('/users/:userId', notMe, async (req, res) => {
-    const { role, banned } = req.body ?? {};
+    const { role, banned, muted } = req.body ?? {};
     if (role !== undefined && !['player', 'admin'].includes(role)) throw new HttpError(400, 'role is "player" or "admin".');
     if (banned !== undefined && typeof banned !== 'boolean') throw new HttpError(400, 'banned is true or false.');
+    if (muted !== undefined && typeof muted !== 'boolean') throw new HttpError(400, 'muted is true or false.');
+    if (muted !== undefined && muted !== Boolean(req.target.muted)) { await db.users.setMuted(req.target.id, muted); await db.log.add(req.user.name, muted ? 'silence' : 'voice back', req.target.name); }
     if (role !== undefined && role !== req.target.role) { await db.users.setRole(req.target.id, role); await db.log.add(req.user.name, `role ${role}`, req.target.name); }
     if (banned !== undefined && banned !== req.target.banned) { await db.users.setBanned(req.target.id, banned); await db.tokens.removeOf(req.target.id); await db.log.add(req.user.name, banned ? 'ban' : 'unban', req.target.name); }
     res.json({ user: shown(await db.users.byId(req.target.id)) });

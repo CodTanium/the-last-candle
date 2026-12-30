@@ -32,7 +32,7 @@ namespace TypeO
         {
             Orb.Tick(PlayerController.Instance);
             if (Pad.Back && !PauseMenu.Open) { if (BackpackUi.Open) BackpackUi.Hide(); else if (!FarmUi.Hide() && !Tidings.Hide()) _tree = false; }
-            var kb = UnityEngine.InputSystem.Keyboard.current; if (kb == null) return;
+            var kb = Pad.Keys; if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) { _help = !_help; _helpPinned = _help; }
             if (kb.kKey.wasPressedThisFrame && !Atlas.Open && !FarmUi.Open && !Tidings.Open) _tree = !_tree;
         }
@@ -234,7 +234,7 @@ namespace TypeO
             if (_help && Time.timeSinceLevelLoad > 15f && !_helpPinned) _help = false;   // help fades away after 15 s (F1 brings it back)
             UiSize.End(tk); UiSize.Push(UiSize.Part.Messages, 10, 10); if (_help && !cover && !PauseMenu.Sizing && (CryptRoom.Depth == 1 || _helpPinned))
                 GUI.Box(new Rect(10, 10, 620, 218),
-                    Pad.Active ? Pad.HelpText : "How to play (F1 hides)\nLMB: move / attack (hold = combo)\nWASD / stick: move   Space: dodge\nRMB: Sunder   1: Leap   2: Iron Shout   Q E R: spells\nShift: parry (hold = shield)   F: flask   3 / 4: potions\nI: backpack   K: skills   M: map and quests   G: autorun\nJ: news of the realm   T: passage   F6 / F9: save / load\nFlash on a monster: parry now!   Red ground: get out!");
+                    Pad.Active ? Pad.HelpText : "How to play (F1 hides)\nLMB: move / attack (hold = combo)\nWASD / stick: move   Space: dodge\nRMB: Sunder   1: Leap   2: Iron Shout   Q E R: spells\nShift: parry (hold = shield)   F: flask   3 / 4: potions\nI: backpack   K: skills   M: map and quests   G: autorun\nJ: news of the realm   T: passage   F6 / F9: save / load   Enter: chat (online)\nFlash on a monster: parry now!   Red ground: get out!");
             GUI.matrix = Matrix4x4.identity;
             if (!cover) { FloatingText.Draw(); Juice.Draw(); }
         }

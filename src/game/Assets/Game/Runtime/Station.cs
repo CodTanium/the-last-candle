@@ -8,6 +8,6 @@ namespace TypeO
     {
         public string Kind = "stash"; public static readonly List<Station> All = new List<Station>(); void OnEnable() => All.Add(this); void OnDisable() => All.Remove(this);
         public string Prompt => Kind == "stash" ? "open the stash" : "enchant and forge"; public bool Near { get { var pc = PlayerController.Instance; return pc != null && (pc.transform.position - transform.position).WithY(0).sqrMagnitude < 5.5f; } }
-        void Update() { var kb = UnityEngine.InputSystem.Keyboard.current; if (Near && !Hud.PanelOpen && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use)) BackpackUi.Show(Kind == "stash" ? BackpackUi.Mode.Stash : BackpackUi.Mode.Enchant); }
+        void Update() { var kb = Pad.Keys; if (Near && !Hud.PanelOpen && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use)) BackpackUi.Show(Kind == "stash" ? BackpackUi.Mode.Stash : BackpackUi.Mode.Enchant); }
     }
 }

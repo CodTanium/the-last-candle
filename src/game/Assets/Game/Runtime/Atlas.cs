@@ -17,7 +17,7 @@ namespace TypeO
         public static void Hide() => Open = false; void OnDestroy() { if (_i == this) { _i = null; Open = false; } }
         void Update()
         {
-            var kb = UnityEngine.InputSystem.Keyboard.current; bool key = kb != null && !Pad.Typing && kb.mKey.wasPressedThisFrame || Pad.Map; if (Open && (key || Pad.Back || BackpackUi.Open || Npc.Talking != null)) { Hide(); return; } if (key && !Hud.PanelOpen && !PauseMenu.Open && !Title.Open && Npc.Talking == null && Remnant.Open == null && QuestBook.Log != null && FindFirstObjectByType<Minimap>() == null) Show();
+            var kb = Pad.Keys; bool key = kb != null && !Pad.Typing && kb.mKey.wasPressedThisFrame || Pad.Map; if (Open && (key || Pad.Back || BackpackUi.Open || Npc.Talking != null)) { Hide(); return; } if (key && !Hud.PanelOpen && !PauseMenu.Open && !Title.Open && Npc.Talking == null && Remnant.Open == null && QuestBook.Log != null && FindFirstObjectByType<Minimap>() == null) Show();
         }
 
         // ---------------------------------------------------------------- the quest lines

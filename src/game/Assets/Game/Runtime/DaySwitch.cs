@@ -9,7 +9,7 @@ namespace TypeO
         public static bool Covers(Vector2 mouse) => _on.width > 0f && _on.Contains(new Vector2(mouse.x, Screen.height - mouse.y));
         void OnDisable() => _on = default;
         public static void Flip() { if (Ambience.Current == null || House.Now != null && House.Floor < 0) return; bool toNight = !Ambience.IsNight; Ambience.Turn(toNight ? 21.5f : 8.5f); Sfx.Play("ui", Camera.main.transform.position); Hud.Toast(toNight ? "Night falls. The villagers will go to bed soon" : "Morning comes, and with it the next part of the year"); }
-        void Update() { var kb = UnityEngine.InputSystem.Keyboard.current; if (kb != null && kb.nKey.wasPressedThisFrame && !Hud.PanelOpen && !PauseMenu.Open && !Title.Open && Npc.Talking == null) Flip(); }
+        void Update() { var kb = Pad.Keys; if (kb != null && kb.nKey.wasPressedThisFrame && !Hud.PanelOpen && !PauseMenu.Open && !Title.Open && Npc.Talking == null) Flip(); }
         static Texture2D Draw(System.Func<float, float, Color> f) { const int N = 96; var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) t.SetPixel(x, y, f((x + 0.5f) / N * 2 - 1, (y + 0.5f) / N * 2 - 1)); t.Apply(); return t; }
         static float Soft(float d) => Mathf.Clamp01(-d * 40f);
         void OnGUI()

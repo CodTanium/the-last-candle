@@ -29,7 +29,7 @@ await db.wipe();
 const app = await createApp(db);
 app.set('trust proxy', 1); // as behind nginx, so a test can come from another address (X-Forwarded-For)
 const server = createServer(app), game = createServer();
-const hub = createHub(game, db, { items: new Set(['falchion', 'potion_red']), tick: 20 });
+const hub = createHub(game, db, { items: new Set(['falchion', 'potion_red']), tick: 20, ear: 40 });
 await Promise.all([new Promise((ok) => server.listen(0, '127.0.0.1', ok)), new Promise((ok) => game.listen(0, '127.0.0.1', ok))]);
 export const base = `http://127.0.0.1:${server.address().port}`;
 export const wsUrl = `ws://127.0.0.1:${game.address().port}/ws`;

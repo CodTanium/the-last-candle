@@ -200,8 +200,21 @@ namespace TypeO
         void Legs(float v)
         {
             if (_legs == -2) _legs = Animator.GetLayerIndex("Legs"); if (_legs < 1) return; bool on = v > 0.6f && !Whole(Animator.GetCurrentAnimatorStateInfo(0)) && !(Animator.IsInTransition(0) && Whole(Animator.GetNextAnimatorStateInfo(0)));
-            LegWeight = Mathf.MoveTowards(LegWeight, on ? 1f : 0f, Time.deltaTime * 9f); Animator.SetLayerWeight(_legs, LegWeight);
+            LegWeight = Mathf.MoveTowards(LegWeight, on ? 1f : 0f, Time.deltaTime * 9f); Animator.SetLayerWeight(_legs, LegWeight); Together();
         }
+        /// <summary>False: the old way, for the test before / after.</summary>
+        public static bool InStep = true; bool _ran = true; static readonly int LocoId = Animator.StringToHash("Locomotion");
+        /// <summary>After a blow the trunk and the arms start their run clip again from its beginning, but the legs never stopped. So the trunk comes in at the place of the stride where the legs are; or left arm and left leg would swing together until the next blow.</summary>
+        void Together()
+        {
+            bool turning = Animator.IsInTransition(0), runs = (turning ? Animator.GetNextAnimatorStateInfo(0) : Animator.GetCurrentAnimatorStateInfo(0)).shortNameHash == LocoId; if (runs && !_ran && InStep)
+            {
+                float at = Mathf.Repeat(Animator.GetCurrentAnimatorStateInfo(_legs).normalizedTime, 1f); if (turning) { float len = Mathf.Max(0.1f, Animator.GetCurrentAnimatorStateInfo(0).length); Animator.CrossFade(LocoId, Mathf.Clamp(0.16f / len, 0.02f, 1f), 0, at); } else Animator.Play(LocoId, 0, at);
+            }
+            _ran = runs;
+        }
+        /// <summary>How far arms and legs are out of step: 0 = together, 0.5 = the wrong arm swings with the leg.</summary>
+        public float OutOfStep { get { if (_legs < 1) return 0f; float d = Mathf.Repeat(Animator.GetCurrentAnimatorStateInfo(0).normalizedTime - Animator.GetCurrentAnimatorStateInfo(_legs).normalizedTime, 1f); return Mathf.Min(d, 1f - d); } }
         int _legs = -2; public float LegWeight { get; private set; }
         static readonly int[] _whole = { Animator.StringToHash("Dodge"), Animator.StringToHash("Leap"), Animator.StringToHash("Death"), Animator.StringToHash("Hit") };
         static bool Whole(AnimatorStateInfo s) => System.Array.IndexOf(_whole, s.shortNameHash) >= 0;

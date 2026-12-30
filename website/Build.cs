@@ -34,6 +34,19 @@ string[] roles = ["Melee", "Ranged", "Brute", "Swarm", "Boss"];
 var search = new List<(string name, string kind, string link, string img)>(); var pages = new List<string>(); var missing = new List<string>();
 void Find(string name, string kind, string link, string img) => search.Add((name, kind, link, "img/" + img));
 
+// ---------------------------------------------------------------- news.json: CHANGELOG.md for the page "What is new" of the website (homepage/client/src/pages/News.jsx)
+if (File.Exists($"{W}/../CHANGELOG.md"))
+{
+    var news = new JsonArray(); JsonObject? now = null;
+    foreach (var l in File.ReadAllLines($"{W}/../CHANGELOG.md").Select(l => l.TrimEnd()))
+    {
+        if (Regex.Match(l, @"^## (\S+) \(([^)]*)\):? ?(.*)$") is { Success: true } m) news.Add(now = new JsonObject { ["version"] = m.Groups[1].Value, ["date"] = m.Groups[2].Value, ["title"] = m.Groups[3].Value, ["text"] = new JsonArray(), ["points"] = new JsonArray() });
+        else if (l.StartsWith("## ")) now = null;
+        else if (now != null && l != "" && !l.StartsWith('#')) (l.StartsWith("- ") ? now["points"] : now["text"])!.AsArray().Add((JsonNode)(l.StartsWith("- ") ? l[2..] : l));
+    }
+    using (var f = File.Create($"{W}/data/news.json")) using (var pen = new System.Text.Json.Utf8JsonWriter(f, new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Indented = true, NewLine = "\n" })) news.WriteTo(pen); Console.WriteLine($"news.json: {news.Count} versions");
+}
+
 // ---------------------------------------------------------------- frame of every page
 (string link, string name)[] nav = [("world/index.html", "World"), ("people/index.html", "People"), ("monsters/index.html", "Monsters"), ("items/index.html", "Items"), ("skills.html", "Skills"), ("quests/index.html", "Quests"), ("drops.html", "Drops"), ("heroes.html", "Your hero"), ("more.html", "Things to do"), ("gallery.html", "Gallery"), ("play.html", "How to play")];
 void Page(string file, string title, string info, string body, string? hero = null, params (string link, string name)[] crumbs)

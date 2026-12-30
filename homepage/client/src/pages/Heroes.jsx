@@ -9,7 +9,8 @@ export default function Heroes() {
   return (
     <>
       <h1>My heroes</h1>
-      {data.heroes.length === 0 && <div className="panel"><p>You have no hero yet. Start the game, choose <b>Play online</b>, log in and make one. Then look here again.</p></div>}
+      {data.heroes.length === 0 && <div className="panel"><p>You have no hero yet. Make one here, then start the game, choose <b>Play online</b> and log in.</p></div>}
+      {data.heroes.length < 8 && <p><Link className="button" to="/heroes/new">New hero</Link></p>}
       <div className="cards heroes">
         {data.heroes.map((h) => (
           <Link className="card" key={h.id} to={`/heroes/${h.id}`}>

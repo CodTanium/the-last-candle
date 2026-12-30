@@ -14,10 +14,11 @@ export async function open() {
   const client = new MongoClient(config.mongoUrl, { maxPoolSize: 10, serverSelectionTimeoutMS: 4000 });
   try { await client.connect(); } catch (err) { await client.close(); throw err; }
   const db = client.db();
-  const U = db.collection('users'), H = db.collection('characters'), T = db.collection('game_tokens'), L = db.collection('admin_log');
+  const U = db.collection('users'), H = db.collection('characters'), T = db.collection('game_tokens'), C = db.collection('chat'), N = db.collection('counters'), L = db.collection('admin_log');
   await Promise.all([
     U.createIndex({ nameKey: 1 }, { unique: true }), U.createIndex({ email: 1 }, { unique: true }),
     H.createIndex({ nameKey: 1 }, { unique: true }), H.createIndex({ userId: 1 }), H.createIndex({ level: -1, xp: -1 }),
+    C.createIndex({ at: 1 }), C.createIndex({ userId: 1 }),
     T.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }), // MongoDB throws old tokens away by itself
   ]);
   const unique = async (work) => {
@@ -34,7 +35,7 @@ export async function open() {
 
   const users = {
     create: ({ name, email, passwordHash }) => unique(async () => {
-      const u = { _id: randomUUID(), name, nameKey: name.toLowerCase(), email, passwordHash, role: 'player', banned: false, loginVersion: 1, createdAt: new Date(), seenAt: null };
+      const u = { _id: randomUUID(), name, nameKey: name.toLowerCase(), email, passwordHash, role: 'player', banned: false, muted: false, loginVersion: 1, createdAt: new Date(), seenAt: null };
       await U.insertOne(u);
       return out(u);
     }),
@@ -49,8 +50,9 @@ export async function open() {
     seen: (id) => U.updateOne({ _id: id }, { $set: { seenAt: new Date() } }),
     setPassword: (id, passwordHash) => U.updateOne({ _id: id }, { $set: { passwordHash }, ...newLogins }),
     setRole: (id, role) => U.updateOne({ _id: id }, { $set: { role }, ...newLogins }),
+    setMuted: (id, muted) => U.updateOne({ _id: id }, { $set: { muted } }),
     setBanned: (id, banned) => U.updateOne({ _id: id }, { $set: { banned }, ...newLogins }),
-    async remove(id) { await H.deleteMany({ userId: id }); await T.deleteMany({ userId: id }); await U.deleteOne({ _id: id }); }, // no cascade here: we do it ourselves
+    async remove(id) { await H.deleteMany({ userId: id }); await T.deleteMany({ userId: id }); await C.deleteMany({ userId: id }); await U.deleteOne({ _id: id }); }, // no cascade here: we do it ourselves
     admins: () => U.countDocuments({ role: 'admin' }),
   };
 
@@ -85,13 +87,29 @@ export async function open() {
     removeOf: (userId) => T.deleteMany({ userId }),
     clean: async () => {},
   };
+  const lines = async (find, limit) => {
+    const list = await C.find(find).sort({ _id: -1 }).limit(limit).toArray();
+    const names = new Map((await U.find({ _id: { $in: list.map((l) => l.userId) } }, { projection: { name: 1 } }).toArray()).map((u) => [u._id, u.name]));
+    return list.reverse().map(({ _id, ...l }) => ({ id: _id, ...l, account: names.get(l.userId) }));
+  };
+  const chat = {
+    async add(userId, name, place, text) { // MongoDB has no counting ids: one small document counts for us
+      const { n } = await N.findOneAndUpdate({ _id: 'chat' }, { $inc: { n: 1 } }, { upsert: true, returnDocument: 'after' });
+      await C.insertOne({ _id: n, at: new Date(), userId, name, place, text });
+      return { id: n };
+    },
+    latest: (limit) => lines({}, limit),
+    byId: async (id) => (await lines({ _id: id }, 1))[0],
+    remove: (id) => C.deleteOne({ _id: id }),
+    clean: (days) => C.deleteMany({ at: { $lt: new Date(Date.now() - days * 864e5) } }),
+  };
   const log = {
     add: (admin, action, target) => L.insertOne({ at: new Date(), admin, action, target }),
     list: (limit) => L.find({}, { projection: { _id: 0 } }).sort({ at: -1 }).limit(limit).toArray(),
   };
 
   return {
-    type: 'mongo', users, heroes, tokens, log,
+    type: 'mongo', users, heroes, tokens, chat, log,
     ping: () => db.command({ ping: 1 }),
     async numbers() {
       const [u, h, today, flagged, played] = await Promise.all([U.countDocuments(), H.countDocuments(), U.countDocuments({ seenAt: { $gt: new Date(Date.now() - 864e5) } }), H.countDocuments({ flag: { $ne: '' } }), H.aggregate([{ $group: { _id: null, n: { $sum: '$played' } } }]).toArray()]);
@@ -101,7 +119,7 @@ export async function open() {
       const m = await import('connect-mongo');
       return (m.MongoStore ?? m.default).create({ client, collectionName: 'web_sessions' });
     },
-    wipe: () => Promise.all([U, H, T, L].map((c) => c.deleteMany({}))), // only the tests use this
+    wipe: () => Promise.all([U, H, T, C, L].map((c) => c.deleteMany({}))), // only the tests use this
     close: () => client.close(),
   };
 }

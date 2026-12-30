@@ -23,14 +23,14 @@ namespace TypeO
         /// <summary>Anything at all pressed in this frame (not the mouse moving).</summary>
         public static bool Pressed()
         {
-            if (SimKey) { SimKey = false; return true; } var k = Keyboard.current; if (k != null && k.anyKey.wasPressedThisFrame) return true;
+            if (SimKey) { SimKey = false; return true; } var k = Pad.Keys; if (k != null && k.anyKey.wasPressedThisFrame) return true;
             var m = Mouse.current; if (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame || m.middleButton.wasPressedThisFrame || m.forwardButton.wasPressedThisFrame || m.backButton.wasPressedThisFrame)) return true;
             var g = Gamepad.current; if (g == null) return false; if (g.leftStick.ReadValue().sqrMagnitude > 0.2f) return true; foreach (var c in g.allControls) if (c is UnityEngine.InputSystem.Controls.ButtonControl b && !b.synthetic && b.wasPressedThisFrame) return true; return false;
         }
 
         void Update()
         {
-            var pc = PlayerController.Instance; if (pc == null) return; bool window = Hud.PanelOpen || PauseMenu.Open || Npc.Talking != null || Title.Open || Remnant.Open != null; var kb = Keyboard.current;
+            var pc = PlayerController.Instance; if (pc == null) return; bool window = Hud.PanelOpen || PauseMenu.Open || Npc.Talking != null || Title.Open || Remnant.Open != null; var kb = Pad.Keys;
             if (!On) { if (!window && kb != null && kb.gKey.wasPressedThisFrame) Go(); _health = pc.Actor.Health.Health; return; }
             if (Time.unscaledTime - _since > 0.15f && Pressed()) { Stop("Autorun stopped"); return; } if (window) return; if (_pin && Guide.Pin == null) { Stop("You are there"); return; }   // the mark is reached: do not run on to the quest
             if (!pc.Actor.Alive) { Stop(""); return; } if (pc.Actor.Health.Health < _health - 0.5f) { Stop("You are hit! Autorun stopped"); return; } _health = pc.Actor.Health.Health;

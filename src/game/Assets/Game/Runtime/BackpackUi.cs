@@ -30,7 +30,7 @@ namespace TypeO
         void Update()
         {
             if (PlayerController.Instance == null) return; if (Pad.Bag) { if (Open) Hide(); else Show(Mode.Bag); }
-            var kb = UnityEngine.InputSystem.Keyboard.current; if (kb == null) return;
+            var kb = Pad.Keys; if (kb == null) return;
             ChooseKeys(PlayerController.Instance); if (!Pad.Typing && (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame)) { if (Open) Hide(); else Show(Mode.Bag); }
         }
 

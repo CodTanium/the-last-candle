@@ -3,13 +3,13 @@
 **Works now:** the village with castle, night train and caravan, the fortress Cinderhold with its dragon, the jungle The Drowned Green with the submarine The Iron Wreck, five worlds, more than 100 monsters, 20 bosses, quests, craft and salvage, Hard Run, and seeing each other on one network.
 
 ## Where we stopped (2026-12-30)
-- Version **2.0.0** is the newest one, made from the branch `pre-alpha`, with a Windows zip.
+- Version **2.1.0** is on the branch `pre-alpha`. The newest zip to download is 2.0.0; its Colosseum and arena do not open, 2.1.0 fixes that.
 - Checked: the .exe opens the maps in its self-test without errors at 82 to 116 pictures a second. 19 of 20 bosses passed `BossTest`; the last one looks like a false alarm of the test, which counts every monster on the map.
-- **Still open:** short stops in big fights (the longest measured was 190 ms), a hen can stand in low stones, the light buckler gives way a little, and the difficulty is not balanced yet.
+- **Still open:** a camel of the caravan stops 0.7 m beside its place, a hen can stand in low stones, the light buckler gives way a little, and the difficulty is not balanced yet.
 
 ## Now: the order of 2026-12-29
 1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Done for the hero, waits for the owner to look.** Also done: new waterfalls ([how](WATERFALLS.md)).
-2. Lighter effects for normal blows and spells in big packs. **Done for normal blows; the slowest moments with spells are still open.**
+2. Lighter effects for normal blows and spells in big packs. **Done** ([SPEED](SPEED.md)).
 3. Backpack: the whole hero in view, clearer icons, what each item gives.
 4. Legendary sets from long questlines.
 5. More spells, and combinations of blows and spells.
