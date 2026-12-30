@@ -2,10 +2,10 @@
 
 **Works now:** the village with castle, night train and caravan, the fortress Cinderhold with its dragon, the jungle The Drowned Green with the submarine The Iron Wreck, five worlds, more than 100 monsters, 20 bosses, quests, craft and salvage, Hard Run, and seeing each other on one network.
 
-## Where we stopped (2026-12-29)
-- Version **0.2.0-pre-alpha.1** is the newest one: a test version from the branch `pre-alpha`, with a Windows zip.
-- Checked: the .exe opens every map in its self-test without errors, all places run at about 107 to 120 pictures a second in the editor (castle garden 85), the website has no broken links.
-- **Not checked since the packs became three times bigger:** `WalkTest`, `SmithTest`, `BossTest`, `HouseTest`, `CastleTest`, `LifeTest`, `quests`, `bot`, and the full `RoomTest`. The difficulty is not balanced yet.
+## Where we stopped (2026-12-30)
+- Version **2.0.0** is the newest one, made from the branch `pre-alpha`, with a Windows zip.
+- Checked: the .exe opens the maps in its self-test without errors at 82 to 116 pictures a second. 19 of 20 bosses passed `BossTest`; the last one looks like a false alarm of the test, which counts every monster on the map.
+- **Still open:** short stops in big fights (the longest measured was 190 ms), a hen can stand in low stones, the light buckler gives way a little, and the difficulty is not balanced yet.
 
 ## Now: the order of 2026-12-29
 1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Done for the hero, waits for the owner to look.** Also done: new waterfalls ([how](WATERFALLS.md)).

@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 2.0.0 (2026-12-30): finer light, the farmland, the colosseum and a website
 - **A sharper picture:** full screen in the size of your screen, smooth edges, a sharpness slider and three picture levels (Fast, High, Ultra). How: `docs/PICTURE.md`.
 - **Models with more detail:** 281 monsters, objects and weapons got a paint pass with folds, worn edges and dust. New firs, birds, crystals, farm beds, and finer stone and earth.
 - **Finer light:** darkness in folds and corners, bridges and lamps mirrored in water and puddles, light through skin, 41 roughness maps, beams in the air, and a light motion blur of fast things only. How: `docs/PICTURE.md`.
@@ -12,6 +12,13 @@
 - Fixed: the extra portal north of the great candle is gone. Its reward is still there.
 - **Website and server:** a limit on wrong passwords per name, a queue for many logins at once, and safe cookies behind an https address. How to run it: `homepage/README.md`.
 - **Music with names:** all 50 new tracks stand in `CREDITS.md`, and `tools/get-music.py` downloads them again.
+- **The Colosseum:** a stair in the middle of the square goes down to an arena in the desert at night, with full seats and Caesar with his guards. 20 waves, and a chest with a part of a great set after every fifth wave.
+- **The arena behind the train:** Ovid at the station sends you to a platform with another weather and other monsters every time. Tolla buys, sells and mends after each wave.
+- **The auction house:** Lysander sells for others and for you: starting bid, buyout, time, deposit and a share for the house. Prices follow what is really paid.
+- **Complete gear sets** for the five classes, and a new hero begins with class, body, outfit, hair and name.
+- **The ground remembers a fight:** heavy blows break stone, sand, earth and ice, and it stays broken. From level 50 a circle of light wakes under the great blows. How: `docs/GROUND-EFFECTS.md`.
+- **Accounts and playing online:** heroes on a server, other players in the same places. You run the server yourself for now (`homepage/README.md`); monsters, quests and treasure are not shared.
+- **A longer jungle river** with The Mayur, the royal submarine of Maharaja Vyaghraj.
 - **The farmland:** a new place on the right side of the village: thirteen beds, a great barn, a kitchen house, a windmill, a moon house, a pasture and people at work. Plough, compost, sow, water, weed, harvest. 14 kinds of seeds up to legendary. How: `docs/FARMING.md`.
 - **Farmin skills:** 24 nodes in three branches (field, kitchen, moon garden), 50 levels, 22 recipes for food, medicine and weapon oils. In the skill window (K).
 - **A farmin bag and a farmin stash:** farm things have their own places in the backpack and in every stash. The stash suggests what you can make of what you have, and what is almost there.
