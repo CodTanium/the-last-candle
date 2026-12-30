@@ -1,3 +1,8 @@
 # gitleaks: secret scan (run by .github/workflows/gitleaks.yml)
 [extend]
 useDefault = true
+
+# "Key: castle_-21_143" in a scene is the name of a treasure chest (place + two coordinates), not a secret
+[allowlist]
+description = "names of chests in the built scenes"
+regexes = ['''^[a-z]+_-?[0-9]{1,4}_-?[0-9]{1,4}$''']
