@@ -22,8 +22,8 @@ namespace TypeO
         /// <summary>From here on everything is drawn bigger or smaller around the point (x, y). Give the result back to End.</summary>
         public static Matrix4x4 Push(Part p, float x, float y, float limit = Max) { var keep = GUI.matrix; float k = Mathf.Min(Get(p), limit); if (!Mathf.Approximately(k, 1f)) GUI.matrix = keep * Matrix4x4.TRS(new Vector3(x * (1f - k), y * (1f - k), 0f), Quaternion.identity, new Vector3(k, k, 1f)); return keep; }
         public static void End(Matrix4x4 keep) => GUI.matrix = keep;
-        /// <summary>The size the skill bar really gets: never wider than the screen.</summary>
-        public static float BarK(float W) => Mathf.Min(Get(Part.Bar), (W - 20f) / 570f);
+        /// <summary>The size the skill bar really gets: the bar with a globe on each side is never wider than the screen.</summary>
+        public static float BarK(float W) => Mathf.Min(Get(Part.Bar), Mathf.Max(0.4f, (W - 20f - 2f * 178f * Get(Part.Globes)) / 570f));
         /// <summary>How much higher (or lower) than normal the skill bar with its spells reaches: lines above it move along.</summary>
         public static float BarRise(float W) { float k = BarK(W); return 112f * k + 74f * k * Get(Part.Spells) - 186f; }
         public static float GlobeRise => 213f * (Get(Part.Globes) - 1f);

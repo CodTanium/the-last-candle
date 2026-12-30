@@ -1,7 +1,7 @@
 # How people move
 
 **What:** the numbers behind walking and running, and how the game uses them.
-**Where:** numbers `Runtime/BodyRules.cs` · trunk `Runtime/BodyGait.cs` · legs and feet `Runtime/FootLock.cs` · wrists and elbows `Runtime/HandGrip.cs` · test `AgentScripts/MoveTest.cs`
+**Where:** numbers `Runtime/BodyRules.cs` · trunk `Runtime/BodyGait.cs` · legs and feet `Runtime/FootLock.cs` · wrists and elbows `Runtime/HandGrip.cs` · shield arm `Runtime/ShieldArm.cs` · tests `AgentScripts/MoveTest.cs`, `ShieldTest.cs`
 **Before this page:** [CLAUDE.md](../CLAUDE.md) (project rules) · [TOOLS-AND-PLUGINS.md](TOOLS-AND-PLUGINS.md) (commands)
 
 ## 1. The gait table
@@ -52,6 +52,30 @@ One row for each speed; the game blends between them. **Bold = measured in a stu
 
 **Still open:** a foot is locked for 11% of the running stride, the table says 32%.
 
+## 5. The shield arm
+**Found before (fixed):** the shield was fixed to the arm near its *rim*, so its weight never hung where the arm was, and in the run it flew up beside the shoulder.
+
+| What | In the game | From |
+|---|---|---|
+| Elbow | about 80° standing, 90° to 110° running | "bent at right angle" [9]; about 90° with a small swing in another game [13] |
+| Place | close to the body, the hand in front, towards the middle | [9] |
+| Straps | one near the elbow, one near the wrist, the fist on a grip | [10] |
+| Weight | buckler 1.6 kg (own choice), round 4.9 kg, steel 7 kg, tower 9 to 10 kg | round and Roman shields [11], Greek aspis 7 kg [12] |
+| Swing of the arm | the heavier, the less | arm 3.5 kg against the shield: own formula |
+| Steps, starts, stops, blocked blows | the shield is a mass on a spring; it comes later than the body | own numbers: 2600 N/m, damping 0.85 |
+| Trunk | leans up to 3° to the other side | own choice |
+
+Measured (`t.sh ShieldTest 50 Colosseum`, 2026-12-30):
+
+| | Before | Buckler | Round | Tower |
+|---|---|---|---|---|
+| Elbow standing | 32° | 84° | 81° | 79° |
+| Arm swings in the run | 37° | 33° | 20° | 18° |
+| Shield behind the body, up and down | 0 cm | 4.4 cm | 6.7 cm | 9.2 cm |
+| Wrist past its limit | 0° | 0° | 0° | 0° |
+
+**Not found:** a study that measures the elbow of a runner with a shield, and a page where the makers of a big game explain their shield pose.
+
 ## Sources
 1. [Trunk and pelvis in walking at 0.40, 0.93 and 1.47 m/s, Waseda University](https://waseda.repo.nii.ac.jp/record/22647/files/Honbun-6095.pdf)
 2. [Biomechanics of Running, CSJM University](https://gyansanchay.csjmu.ac.in/wp-content/uploads/2022/02/Biomechanics-of-Running.pdf)
@@ -61,3 +85,8 @@ One row for each speed; the game blends between them. **Bold = measured in a stu
 6. [Range of motion by joint, WikEM](https://wikem.org/wiki/Range_of_motion_by_joint)
 7. [Average ranges of joint movement, table 3.5.1, Australian DVA](https://clik.dva.gov.au/book/export/html/78034) (summary read)
 8. [Foot placement with two-bone IK, ozz-animation](https://guillaumeblanc.github.io/ozz-animation/samples/foot_ik) (the method for the feet)
+9. [Shield straps and holding of the shield in the early 13th century](https://www.degueulesetdargent.fr/2017/03/02/shield-straps-and-holding-of-the-shield-in-the-early-13th-century)
+10. [The shield, myArmoury](https://myarmoury.com/feature_shield.php)
+11. [The weight of Viking shields](https://science-and-fiction.org/swordfighting/viking_shield.html)
+12. [Aspis](https://en.wikipedia.org/wiki/Aspis)
+13. [Warbell: hero locomotion overhaul](https://github.com/miskibin/warbell/pull/82) (search summary read)

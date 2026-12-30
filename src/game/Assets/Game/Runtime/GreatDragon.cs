@@ -14,7 +14,7 @@ namespace TypeO
         public bool Struck(Vector3 from, Vector3 dir, float range, float arc)
         {
             var pc = PlayerController.Instance; if (Fire == null || Fire.On || _face == null || pc == null || !pc.Actor.Alive) return false; var p = _face.transform.InverseTransformPoint(from + Vector3.up); var half = _face.size / 2; var lo = _face.center - half; var hi = _face.center + half + Vector3.forward * Chin; var near = new Vector3(Mathf.Clamp(p.x, lo.x, hi.x), Mathf.Clamp(p.y, lo.y, hi.y), Mathf.Clamp(p.z, lo.z, hi.z)); var d = (_face.transform.TransformPoint(near) - from).WithY(0f);
-            if (d.magnitude > range || arc < 359f && d.sqrMagnitude > 0.01f && Vector3.Angle(dir.WithY(0f), d) > arc / 2 + 12f) return false; if (Npc.Talking == Voice) Npc.Close(); Fire.Light(); return true;
+            if (d.magnitude > range || arc < 359f && d.sqrMagnitude > 0.01f && Vector3.Angle(dir.WithY(0f), d) > arc / 2 + 12f) return false; if (Pz.On) { Pz.Say(); return false; } if (Npc.Talking == Voice) Npc.Close(); Fire.Light(); return true;
         }
         /// <summary>The hero stands at the face and the mouse points at it.</summary>
         public bool Aimed(Ray ray, Vector3 hero)

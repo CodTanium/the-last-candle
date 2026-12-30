@@ -13,7 +13,7 @@ namespace TypeO
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (_i != null) return; var g = new GameObject("Farm book"); DontDestroyOnLoad(g); _i = g.AddComponent<FarmBook>(); g.AddComponent<FarmUi>(); g.AddComponent<Tidings>(); g.AddComponent<FarmAuto>();
+            if (_i != null) return; var g = new GameObject("Farm book"); DontDestroyOnLoad(g); _i = g.AddComponent<FarmBook>(); g.AddComponent<FarmUi>(); g.AddComponent<Tidings>(); g.AddComponent<FarmAuto>(); g.AddComponent<MarketBook>(); g.AddComponent<HomeBook>(); g.AddComponent<HomeEdit>();
             S.Say = t => { if (PlayerController.Instance != null) Hud.Toast(t); }; S.Luck = () => Random.value; S.Sold = (item, money) => { Tidings.Sold(item, money); foreach (var s in FarmStation.All2) if (s.Kind == "stand") s.Customer(item, money); };
             S.Pay = n => { var b = PlayerController.Instance != null ? PlayerController.Instance.Bag : null; if (b == null || b.Ashes < n) return false; b.Ashes -= n; b.Touch(); return true; }; S.Returned = l => { foreach (var (item, n) in l) Give(item, n, true); };
         }

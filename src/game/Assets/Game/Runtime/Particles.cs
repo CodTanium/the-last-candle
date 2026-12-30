@@ -56,16 +56,17 @@ namespace TypeO
         }
 
         /// <summary>A blade hit: sparks in the blow direction (more for heavy hits), plus blood for living flesh.</summary>
-        public static void Hit(Vector3 pos, Vector3 blowDir, float weight, bool flesh, bool crit)
+        public static void Hit(Vector3 pos, Vector3 blowDir, float weight, bool flesh, bool crit, bool byHero = false)
         {
+            float share = FxPool.Share(0.5f);   // the hero's own blows get their sparks from Strike.Impact
             blowDir.y = Mathf.Max(0.2f, blowDir.y);
-            Emit(Sparks, pos, blowDir, (int)(8 + 14 * weight) + (crit ? 10 : 0), 7f + 6f * weight, 0.6f, crit ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.6f, 0.25f), 0.03f);
-            if (flesh) Emit(Blood, pos, blowDir + Vector3.up * 0.6f, (int)(6 + 10 * weight), 3.5f + 2f * weight, 0.7f, new Color(0.3f, 0.01f, 0.01f, 0.95f), 0.13f);
+            Emit(Sparks, pos, blowDir, (int)(((byHero ? 2 : 6) + 10 * weight + (crit ? 6 : 0)) * share), 7f + 6f * weight, 0.6f, crit ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.6f, 0.25f), 0.03f);
+            if (flesh) Emit(Blood, pos, blowDir + Vector3.up * 0.6f, Mathf.Max(2, (int)((4 + 10 * weight) * share)), 3.5f + 2f * weight, 0.7f, new Color(0.3f, 0.01f, 0.01f, 0.95f), 0.13f);
         }
 
         public static void Puff(Vector3 pos, float amount)
         {
-            Emit(Dust, pos + Vector3.up * 0.1f, Vector3.up, Mathf.Max(2, (int)(6 * amount)), 1.2f, 1.2f, new Color(0.2f, 0.18f, 0.16f, 0.32f), 0.9f * Mathf.Max(0.5f, amount));
+            Emit(Dust, pos + Vector3.up * 0.1f, Vector3.up, Mathf.Max(2, (int)(6 * amount * FxPool.Share(0.3f))), 1.2f, 1.2f, new Color(0.2f, 0.18f, 0.16f, 0.32f), 0.9f * Mathf.Max(0.5f, amount));
         }
     }
 }

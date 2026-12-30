@@ -21,7 +21,7 @@ Shader "NewGame/River"
             CBUFFER_START(UnityPerMaterial) float4 _Deep; float4 _Light; float _Speed; float _Wide; CBUFFER_END
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; float fog : TEXCOORD1; float2 uv : TEXCOORD2; float2 d : TEXCOORD3; };
             V vert(float4 v : POSITION, float2 uv : TEXCOORD0, float2 d : TEXCOORD1) { V o; o.uv = uv; o.d = d; o.w = TransformObjectToWorld(v.xyz); o.p = TransformWorldToHClip(o.w); o.fog = ComputeFogFactor(o.p.z); return o; }
-            float h2(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5); }
+            float h2(float2 p) { float3 q = frac(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
             float ns(float2 p) { float2 i = floor(p), f = frac(p); f = f*f*(3-2*f); return lerp(lerp(h2(i), h2(i+float2(1,0)), f.x), lerp(h2(i+float2(0,1)), h2(i+1), f.x), f.y); }
             float hgt(float2 p) { float t = _Time.y; return ns(p*1.7 + t*float2(.35,.2)) + .5*ns(p*3.9 - t*float2(.3,.45)) + .25*ns(p*8.3 + t*float2(-.5,.6)); }
             // light lines on the bottom: two drifting nets of ridges, bright only where both meet
@@ -43,7 +43,7 @@ Shader "NewGame/River"
                 #endif
                 float deep = saturate((scene - own)*2.5); float line_ = caus(q - vd.xz*.25) * deep * saturate(1.6 - (scene - own)*.35); col += (_Light.rgb * .10 + dif * 1.3) * line_ * .85; float edge = pow(1 - saturate(vd.y), 3); col += (_Light.rgb * .10 + unity_AmbientSky.rgb * .55) * edge + unity_AmbientSky.rgb * .10 * saturate(n.x * 2 + n.z * 2);
                 col += _Light.rgb * dif + min(spec, 1.1) + foam * (.25 + dif * 2.4 + unity_AmbientSky.rgb * .5); float al = saturate(lerp(.18, _Deep.a, saturate(gap*.55)) + foam*.5 + line_*.12 + dot(spec, .33));
-                return float4(MixFog(col, i.fog), al);
+                half4 mir = Mirror(i.w, n * 1.6, .04 + .3 * foam); float fr = saturate(Fresnel(normalize(lerp(float3(0,1,0), n, .6)), vd) * 2.4 + .34) * mir.a * (1 - foam * .8); col = lerp(col, mir.rgb, fr); al = saturate(al + fr * (1 - al)); return float4(MixFog(col, i.fog), al);
             }
             ENDHLSL
         }

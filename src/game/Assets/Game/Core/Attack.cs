@@ -94,7 +94,8 @@ namespace TypeO.Core
         public bool Ready(string id) => !_left.TryGetValue(id, out var t) || t <= 0f;
         public float Left(string id) => _left.TryGetValue(id, out var t) ? Math.Max(0f, t) : 0f;
         public void Start(string id, float seconds, float cdr = 0f) { if (seconds > 0f) _left[id] = seconds * (1f - MathX.Clamp(cdr, 0f, 0.6f)); }
-        public void Tick(float dt) { var keys = new List<string>(_left.Keys); foreach (var k in keys) _left[k] -= dt; }
+        readonly List<string> _keys = new List<string>();
+        public void Tick(float dt) { if (_left.Count == 0) return; _keys.Clear(); _keys.AddRange(_left.Keys); foreach (var k in _keys) if ((_left[k] -= dt) <= 0f) _left.Remove(k); }
     }
 
     /// <summary>Pure geometry for melee arcs on the ground plane (x,z). Unity layer passes positions in.</summary>

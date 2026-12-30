@@ -54,10 +54,11 @@ namespace TypeO
         /// <summary>Main entry for all damage. Returns the reaction (None if dodged / dead).</summary>
         public HitReaction TakeHit(in HitSpec given, Actor attacker, Vector3 from)
         {
-            if (!Alive) return HitReaction.None; var spec = given; if (Health.InvulnerableTime <= 0f && Guard != null && Guard(attacker, ref spec)) return HitReaction.None;
+            if (!Alive || Pz.Stops(attacker)) return HitReaction.None; var spec = given; if (Health.InvulnerableTime <= 0f && Guard != null && Guard(attacker, ref spec)) return HitReaction.None;
             HitWhileStunned = Status.CannotAct || Health.Staggered; bool byHero = attacker != null && attacker.Team == Team.Player;
             if (byHero && Team == Team.Enemy && HitWhileStunned && Health.Fraction < 0.3f && Health.Max < 1000f) { spec.BaseDamage *= 4f; spec.Weight = 1f; }   // execution
             var r = DamageCalc.Resolve(spec, attacker != null ? attacker.Stats : null, Stats, Status, Rng);
+            if (byHero ? Team == Team.Enemy && SetPowers.Ends(this, r) : Team == Team.Player && r.Amount >= Health.Health && SetPowers.Saved(this)) r.Amount = byHero ? Health.Health + 1f : 0f;
             var reaction = Health.Apply(r);
             if (reaction == HitReaction.None) return reaction;
 
@@ -73,16 +74,16 @@ namespace TypeO
             FlinchTime = reaction == HitReaction.Flinch ? 0.18f : 0f;
             _flash = 0.12f;
 
-            HitStop.Trigger(DamageCalc.HitStop(r.Weight, r.Crit) * (reaction == HitReaction.Dead ? 1.3f : 1f));
-            if (Team == Team.Player || r.Weight >= 0.7f || r.Crit) CameraRig.Shake(Team == Team.Player ? 0.35f : 0.2f + 0.3f * r.Weight);
+            if (!spec.Plain || Team == Team.Player) HitStop.Trigger(DamageCalc.HitStop(r.Weight, r.Crit) * (reaction == HitReaction.Dead ? 1.3f : 1f));
+            if (Team == Team.Player || !spec.Plain && (r.Weight >= 0.7f || r.Crit)) CameraRig.Shake(Team == Team.Player ? 0.35f : 0.2f + 0.3f * r.Weight);
             FloatingText.Spawn(transform.position + Vector3.up * 2f, r.Amount, r.Crit, Team == Team.Player);
-            Particles.Hit(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, r.Weight, Team != Team.Neutral, r.Crit);
-            if (byHero) Strike.Impact(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, HeroPower.Glow(spec.Type switch { DamageType.Fire => "fire", DamageType.Cold => "ice", DamageType.Shadow => "dark", DamageType.Holy => "holy", DamageType.Lightning => "energy", _ => "" }), r.Weight, r.Crit);
-            if (Team != Team.Neutral) Juice.Struck(this, attacker, r, reaction, transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, HeroPower.Glow(spec.Type switch { DamageType.Fire => "fire", DamageType.Cold => "ice", DamageType.Shadow => "dark", DamageType.Holy => "holy", DamageType.Lightning => "energy", _ => "" }));
-            if (byHero && (r.Crit || r.Weight >= 0.9f)) Efk.Hit(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, r.Weight);
+            if (!spec.Plain || Few()) Particles.Hit(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, spec.Plain ? 0f : r.Weight, Team != Team.Neutral, r.Crit && !spec.Plain, byHero);
+            if (byHero && !spec.Plain) Strike.Impact(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, HeroPower.Glow(spec.Type switch { DamageType.Fire => "fire", DamageType.Cold => "ice", DamageType.Shadow => "dark", DamageType.Holy => "holy", DamageType.Lightning => "energy", _ => "" }), r.Weight, r.Crit);
+            if (Team != Team.Neutral && !spec.Plain) Juice.Struck(this, attacker, r, reaction, transform.position + Vector3.up * 1.1f - dir.normalized * Radius, dir, HeroPower.Glow(spec.Type switch { DamageType.Fire => "fire", DamageType.Cold => "ice", DamageType.Shadow => "dark", DamageType.Holy => "holy", DamageType.Lightning => "energy", _ => "" }));
+            if (byHero && !spec.Plain && (r.Crit || r.Weight >= 0.9f)) Efk.Hit(transform.position + Vector3.up * 1.1f - dir.normalized * Radius, r.Weight);
             if (Team != Team.Neutral)
                 Sfx.Play(Team == Team.Player ? "hit_player" : r.Weight >= 0.7f || r.Crit ? "hit_heavy" : "hit_light", transform.position, 0.55f + 0.45f * r.Weight);
-            OnHit?.Invoke(attacker, r, reaction);
+            OnHit?.Invoke(attacker, r, reaction); if (byHero || Team == Team.Player) SetPowers.Landed(this, attacker, r, reaction);
             return reaction;
         }
 
@@ -100,6 +101,10 @@ namespace TypeO
             if (FlinchTime > 0f) FlinchTime -= dt;
             UpdateFlash(dt);
         }
+
+        static float _fewAt; static int _few;
+        /// <summary>At most three small splashes of blood in a tenth of a second, however many bodies one blow meets.</summary>
+        static bool Few() { if (Time.time - _fewAt > 0.1f || Time.time < _fewAt) { _fewAt = Time.time; _few = 0; } return _few++ < 3; }
 
         // ---------------------------------------------------------------- layer 2: impact chain
         public const float ChainSpeed = 3f, SlamSpeed = 4f;
@@ -145,16 +150,15 @@ namespace TypeO
                 float share = Stats[StatId.Mass] / (Stats[StatId.Mass] + o.Stats[StatId.Mass]);
                 o.Knockback += dir * speed * share * 1.2f;
                 Knockback *= 1f - share;
-                o.TakeHit(new HitSpec { BaseDamage = speed * 0.8f, PoiseDamage = speed * 3f, Weight = 0.3f }, null, pos);
+                o.TakeHit(new HitSpec { BaseDamage = speed * 0.8f, PoiseDamage = speed * 3f, Weight = 0.3f, Plain = true }, null, pos);
                 ChainHits++; _chainCd = 0.25f;
                 return;
             }
             if (speed >= SlamSpeed && WallAhead(pos + Vector3.up * 0.8f, dir, Radius + 0.35f, out var hit))
             {
                 Knockback = Vector3.zero;
-                TakeHit(new HitSpec { BaseDamage = speed * 2.5f, PoiseDamage = 999f, Weight = 0.8f }, null, pos + dir);
+                TakeHit(new HitSpec { BaseDamage = speed * 2.5f, PoiseDamage = 999f, Weight = 0.8f, Plain = true }, null, pos + dir);
                 Knockback = -dir * 0.5f;   // small bounce off the wall
-                Fx.Ring(hit.point, 1.2f, new Color(1f, 0.9f, 0.6f, 0.6f));
                 WallSlams++; _chainCd = 0.4f;
             }
         }

@@ -22,8 +22,8 @@ namespace TypeO
         }
 
         // ---------------------------------------------------------------- maps and the roads between them
-        public static readonly string[] Maps = { "Village", "Dungeon", "Fortress", "Jungle", "Submarine" };
-        public static string MapName(string m) => m switch { "Village" => "Candlepeak", "Dungeon" => "The Drowned Halls", "Fortress" => "Cinderhold", "Jungle" => "The Drowned Green", "Submarine" => "The Iron Wreck", _ => m };
+        public static readonly string[] Maps = { "Village", "Dungeon", "Fortress", "Jungle", "Submarine", "Arena", "Colosseum" };
+        public static string MapName(string m) => m switch { "Village" => "Candlepeak", "Dungeon" => "The Drowned Halls", "Fortress" => "Cinderhold", "Jungle" => "The Drowned Green", "Submarine" => "The Iron Wreck", "Arena" => "The Arena", "Colosseum" => "The Colosseum", _ => m };
         public static string Map { get { var s = SceneManager.GetActiveScene().name; return s.StartsWith("Dungeon") ? "Dungeon" : s; } }
         static string Up(string m) => m == "Submarine" ? "Jungle" : m == "Village" ? "" : "Village";
         /// <summary>The next map on the way from one map to another (every road goes through the village, the wreck lies in the jungle).</summary>
@@ -31,7 +31,8 @@ namespace TypeO
 
         // ---------------------------------------------------------------- people
         static readonly string[] Below = { "ilse", "brenn", "odile", "vey", "corin", "torin", "maelis", "dunstan" };
-        public static string HomeOf(string npc) => System.Array.IndexOf(Below, npc) >= 0 ? "Dungeon" : "Village";
+        static readonly Dictionary<string, string> Far0 = new Dictionary<string, string> { ["The Ember Bridge"] = "Fortress", ["The Outer Ward"] = "Fortress", ["The Hall of Scales"] = "Fortress", ["The Beast Pens"] = "Fortress", ["The Long Water"] = "Jungle" };
+        public static string HomeOf(string npc) => npc == "dragon" ? "Fortress" : System.Array.IndexOf(Below, npc) >= 0 ? "Dungeon" : "Village";
         public static string NameOf(string npc) { var n = Npc.All.Find(x => x.Id == npc); if (n != null) return n.DisplayName; var p = People.Get(npc); return p != null ? p.Name : npc == "" ? "" : char.ToUpper(npc[0]) + npc.Substring(1); }
 
         // ---------------------------------------------------------------- which quest
@@ -96,7 +97,12 @@ namespace TypeO
             if (t == "remnant") return Near("Fortress", Remnant.All.Where(r => !r.Quiet && !r.Read), "Every page here is read");
             if (t is "salvage" or "make" or "rank") { if (Map is not ("Village" or "Dungeon")) return Away(s, "Village"); s.Hint = "At the anvil"; return Near(Map, Station.All.Where(a => a.Kind == "anvil"), ""); }
             // halls: rooms, seals, the keeper and "anything dead"
-            var fort = t == "The Beast Pens"; if (fort) return Near("Fortress", RoomZone.All.Where(r => r.Title == t), "");
+            if (Far0.TryGetValue(t, out var there)) return Near(there, RoomZone.All.Where(r => r.Title == t), "");
+            if (t == "arena") { if (Map == "Arena") { if (Arena.Current != null && Arena.Current.Resting && Arena.Current.Tolla != null) { s.Hint = "Tell Tolla you are ready"; return At(Arena.Current.Tolla.transform.position); } return Hunt(s, me); } return Near("Village", ArenaKeeper.All, ""); }
+            if (t == "colosseum") { if (Map != "Colosseum") return Away(s, "Colosseum"); var co = Colosseum.Current; if (co != null && co.Resting && co.Gong != null) { s.Hint = "Strike the gong when you are ready"; return At(co.Gong.position); } return Hunt(s, me); }
+            if (t == "remnant_page") { var page = Remnant.All.Where(r => !r.Quiet && !r.Read).OrderBy(r => (r.transform.position - me).sqrMagnitude).FirstOrDefault(); if (page != null) return At(page.transform.position); s.Hint = "The dead of the Ninth Lantern left most of them"; return Map == "Fortress" ? s : Away(s, "Fortress"); }
+            if (t is "elite" or "combo" or "parry" or "cast" || t == "boss" && Map != "Dungeon") { if (RoomZone.All.Any(r => !r.Quiet && r.Packs.Count > 0)) return Hunt(s, me); if (Map != "Dungeon") return Away(s, "Dungeon"); s.Map = Map; s.Hint = "It is quiet here. Take the portal to a deeper floor"; return s; }
+            if (t == "boss") t = "crypt_abbot";
             if (Map != "Dungeon") { if (t == "*" && RoomZone.All.Any(r => !r.Quiet && r.Packs.Count > 0)) return Hunt(s, me); return Away(s, "Dungeon"); }
             if (t == "seal" || t == "crypt_abbot" && DungeonRun.Current != null && DungeonRun.Current.Seals < DungeonRun.Current.SealsNeeded) { if (t != "seal") s.Hint = "Break both seals first, then the crypt opens"; return Near("Dungeon", RoomZone.All.Where(r => r.HasSeal && !r.SealBroken), "Both seals are broken"); }
             if (t == "crypt_abbot") { if (Hud.Boss != null && Hud.Boss.Actor.Alive) return At(Hud.Boss.transform.position); return Near("Dungeon", RoomZone.All.Where(r => r.Title == "The Drowned Crypt"), ""); }
@@ -106,7 +112,7 @@ namespace TypeO
 
         static Step Hunt(Step s, Vector3 me)
         {
-            s.Map = Map; s.Here = true; EnemyBrain best = null; float d = 900f; foreach (var r in RoomZone.All) foreach (var e in r.Alive) if (e != null && (e.transform.position - me).sqrMagnitude is var f && f < d) { d = f; best = e; }
+            s.Map = Map; s.Here = true; EnemyBrain best = null; float d = 900f; foreach (var e in RoomZone.All.SelectMany(r => r.Alive).Concat(Arena.Current != null ? Arena.Current.Alive : Colosseum.Current != null ? Colosseum.Current.Alive : new List<EnemyBrain>())) if (e != null && (e.transform.position - me).sqrMagnitude is var f && f < d) { d = f; best = e; }
             if (best != null) { s.At = best.transform.position; return s; } var room = RoomZone.All.Where(r => !r.Quiet && r.Packs.Count > 0).OrderBy(r => (r.transform.position - me).sqrMagnitude).FirstOrDefault(); if (room != null) s.At = room.transform.position; else s.Hint = "It is quiet here"; return s;
         }
 

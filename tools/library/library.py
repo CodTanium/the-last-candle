@@ -82,7 +82,7 @@ rooms = {k: [z for z in data(f) if z['title']] for k, f in (('A', 'rooms1'), ('B
 # ---- stages, maps, rooms
 room = {}   # from the start outwards, the boss last
 for k in 'ABFJS':
-    if k in 'JS': walk = ['The River Gate', 'The Fern Road', 'The Hall of the Great Fig', 'The Drowned Idol', 'The Rotten Camp', 'The Long Water', "The Regent's Bank"] if k == 'J' else ['The Torn Bunks', 'The Forward Tubes', 'The Dead Batteries', 'The Control Room', 'The Cold Galley', 'The Engine That Waits', 'The Silent Motors', 'The Way Down', 'The Thinking Room', 'The Egg Hold', 'The Flooded Bilge', 'The Broken Keel', 'The Captain Below']; rooms[k].sort(key=lambda z: walk.index(z['title']))
+    if k in 'JS': walk = ['The River Gate', 'The Fern Road', 'The Hall of the Great Fig', 'The Drowned Idol', 'The Rotten Camp', 'The Long Water', "The Regent's Bank", "The Porters' Way", "The Priests' Way", 'The River Road', 'The Drowned Road', 'The Royal Landing', 'The Road of Crates'] if k == 'J' else ['The Torn Bunks', 'The Forward Tubes', 'The Dead Batteries', 'The Control Room', 'The Cold Galley', 'The Engine That Waits', 'The Silent Motors', 'The Way Down', 'The Thinking Room', 'The Egg Hold', 'The Flooded Bilge', 'The Broken Keel', 'The Captain Below']; rooms[k].sort(key=lambda z: walk.index(z['title']))
     elif k != 'F': s0 = next(z for z in rooms[k] if z['title'] == 'The Last Candle'); rooms[k].sort(key=lambda z: (z['title'] == 'The Drowned Crypt', math.hypot(z['x'] - s0['x'], z['z'] - s0['z'])))
     else: rooms[k].sort(key=lambda z: ['The Ember Bridge', 'The Outer Ward', 'The Beast Pens', 'The Hall of Scales', 'The Court of Vharoth'].index(z['title']))
     ids = [z['title'] for z in rooms[k]]; room[k] = {t: f'{k}{n}' for t, n in number('room ' + k, ids).items()}

@@ -1,0 +1,88 @@
+# The Last Candle online. First:  node setup.mjs     Then:  docker compose up -d --build     Look: http://localhost:8090
+#
+#   visitor / game ──> web (nginx) ──┬─ /            React website (built files)
+#                                    ├─ /wiki/       the wiki (../website)
+#                                    ├─ /api/ ─────> api  (Express)      ──┐
+#                                    └─ /ws ───────> game (WebSocket)    ──┴─> postgres  OR  mongo
+#
+# The database is chosen by DB_TYPE in .env (node setup.mjs --db mongo). Only that one starts.
+name: last-candle
+
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+x-server: &server
+  <<: *safe
+  build: { context: .., dockerfile: homepage/server/Dockerfile }
+  image: last-candle-server
+  environment: &env
+    NODE_ENV: production
+    DB_TYPE: ${DB_TYPE:?run node setup.mjs first}
+    POSTGRES_URL: postgres://candle:${DB_PASSWORD}@postgres:5432/candle
+    MONGO_URL: mongodb://candle:${DB_PASSWORD}@mongo:27017/candle?authSource=admin
+    SESSION_SECRET: ${SESSION_SECRET}
+    SITE_URL: ${SITE_URL}
+    WIKI_DIR: /app/wiki
+  networks: [inside, data]
+  mem_limit: 512m
+  depends_on:
+    postgres: { condition: service_healthy, required: false }
+    mongo: { condition: service_healthy, required: false }
+
+services:
+  web:
+    <<: *safe
+    build: { context: .., dockerfile: homepage/nginx/Dockerfile }
+    image: last-candle-web
+    ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8090}:8080"]
+    tmpfs: [/tmp]
+    volumes: ["./nginx/front/${WEB_FRONT:-direct}.conf:/etc/nginx/front.conf:ro"]
+    networks: [outside, inside]
+    depends_on:
+      api: { condition: service_healthy }
+      game: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"], interval: 10s, retries: 6 }
+
+  api:
+    <<: *server
+    command: ["node", "src/server.js"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/api/health"], interval: 5s, retries: 20 }
+
+  game:
+    <<: *server
+    command: ["node", "src/game.js"]
+    stop_grace_period: 15s # time for the last saves
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4200/health"], interval: 5s, retries: 20 }
+
+  postgres:
+    image: postgres:18-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment: { POSTGRES_USER: candle, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: candle }
+    volumes: ["postgres:/var/lib/postgresql"]
+    ports: ["127.0.0.1:5442:5432"] # only this PC: for npm run dev and pgAdmin
+    networks: [data, outside]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U candle"], interval: 3s, retries: 20 }
+
+  mongo:
+    image: mongo:8
+    profiles: [mongo]
+    restart: unless-stopped
+    environment: { MONGO_INITDB_ROOT_USERNAME: candle, MONGO_INITDB_ROOT_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["mongo:/data/db"]
+    ports: ["127.0.0.1:27042:27017"] # only this PC: for npm run dev and Compass
+    networks: [data, outside]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"], interval: 5s, retries: 20 }
+
+networks:
+  outside:
+  inside: { internal: true }
+  data: { internal: true }
+
+volumes:
+  postgres:
+  mongo:

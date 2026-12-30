@@ -1,0 +1,5 @@
+*
+!homepage/server
+homepage/server/node_modules
+homepage/server/test
+!website/data/items.json

@@ -38,6 +38,10 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Pause, save        Esc  (F6 save, F9 load)   Menu
   Zoom               Mouse wheel               Pause, Settings
 
+PICTURE
+  Esc -> Settings -> Screen. Picture: Fast, High or Ultra. Sharpness: a slider.
+  Does the game run slowly? Choose Fast.
+
 THE FOUR PORTALS
   They stand round the great candle. Two are open from the start:
   - The Gate of Embers leads to Cinderhold, the fortress of the dragon.

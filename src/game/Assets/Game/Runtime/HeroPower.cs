@@ -22,7 +22,7 @@ namespace TypeO
         void Start() { if (!Bag.HomeGift) { Bag.HomeGift = true; Bag.Add("scroll_home", 3); } A.Guard = Guarded; Leveled(); Mana = MaxMana; Stamina = MaxStamina; }
         public float Buff(string k) => Buffs.TryGetValue(k, out var b) ? b.amount : 0f;
         public string Class => Bag.Weapon?.Def.@class ?? ""; public static int Rank(int kills) { int r = 0; while (r < 20 && kills >= 6 * (r + 1) * (r + 2) / 2) r++; return r; } public int MasteryRank => Mastery.TryGetValue(Class, out var k) ? Rank(k) : 0;
-        public bool Guarding => _guard && _parryT <= 0f; public bool Parrying => _parryT > 0f;
+        public bool SimGuard; public bool Guarding => _guard && _parryT <= 0f; public bool Parrying => _parryT > 0f;
 
         void Leveled() { _level = _pc.Progress.Level; var s = A.Stats; s.RemoveSource("level"); s.Add(new StatMod(StatId.MaxHealth, 6f * (_level - 1), 0f, "level")); s.Add(new StatMod(StatId.Damage, 0.02f * (_level - 1), 0f, "level")); }
         public bool Spend(float stam) { if (Stamina < stam) return false; Stamina -= stam; _stamWait = 0.55f; return true; }
@@ -81,10 +81,9 @@ namespace TypeO
         public void Show(AbilityDef a, Vector3 at, Vector3 fwd, float range, float arc, bool hit)
         {
             var c = Glowing; if (a.Id == "leap") { Strike.Ground(at, range * 0.75f, c); Strike.Slash(transform, fwd, range, 360f, Strike.Cut.Spin, c, 1f, 0.45f); FlashLight.At(at + Vector3.up, c, 13f, 9f, 0.3f); return; }
+            if (a.Id == "cleave") { if (Special != "") WeaponMoves.Release(Special, a, this, A, at, fwd, range, c); return; }   // a basic blow is shown by the body and the weapon alone (owner 2026-12-30)
             Strike.Slash(transform, fwd, range, arc, Cut, c, a.Weight);   // drawn exactly as far as it hits
             if (a.Id == "sunder") { Strike.Slash(transform, fwd, range, 100f, Strike.Cut.Right, c, 1f, 0.4f); for (int i = 0; i < 3; i++) Strike.Ground(at + fwd * range * (0.45f + i * 0.25f), 0.7f - i * 0.1f, c); FlashLight.At(at + fwd * 1.5f + Vector3.up, c, 12f, 8f, 0.25f); }
-            else if (Combo == 3) Strike.Ground(at + fwd * range * 0.75f, 0.75f, c); else if (Combo == 5) { Strike.Shock(at + Vector3.up * 0.9f, range, new Color(c.r, c.g, c.b, 0.25f), 0.05f); Particles.Puff(at, 2f); }
-            if (a.Id == "cleave" && Special != "") WeaponMoves.Release(Special, a, this, A, at, fwd, range, c);
             CameraRig.Shake(a.Weight >= 0.7f ? 0.22f : 0.05f);
         }
 
@@ -95,11 +94,12 @@ namespace TypeO
         {
             if (_parryT > 0f && by != null)
             {
-                Parries++; _parryT = 0f; _riposteT = 2.2f; by.Status.AddStun(1.7f); by.Knockback += (by.transform.position - transform.position).WithY(0).normalized * 3f; Restore(8f, 25f); _pc.Fury.Gain(25f); A.Health.InvulnerableTime = Mathf.Max(A.Health.InvulnerableTime, 0.35f);
+                Parries++; _parryT = 0f; Combos.Did("parry"); QuestBook.Event(ObjectiveKind.Reach, "parry"); _riposteT = 2.2f; by.Status.AddStun(1.7f); by.Knockback += (by.transform.position - transform.position).WithY(0).normalized * 3f; Restore(8f, 25f); _pc.Fury.Gain(25f); A.Health.InvulnerableTime = Mathf.Max(A.Health.InvulnerableTime, 0.35f);
                 var p = transform.position + Vector3.up * 1.2f + transform.forward * 0.6f; Strike.Impact(p, transform.forward, new Color(1f, 0.9f, 0.6f), 1f, true); Strike.Shock(p, 2f, new Color(1f, 0.8f, 0.4f, 0.4f), 0.06f, 0.35f, true); FloatingText.Say(transform.position + Vector3.up * 2.5f, "PARRY", new Color(1f, 0.9f, 0.55f), 20); HitStop.Trigger(0.12f); CameraRig.Shake(0.4f); Sfx.Play("parry", p, 1f, 1.25f); return true;
             }
+            if (by != null && SetAura.Moon(by)) return true;
             if (Guarding && Bag.Worn["shield"] != null && by != null && Vector3.Angle(transform.forward, (by.transform.position - transform.position).WithY(0)) < 100f && Spend(Mathf.Min(Stamina, h.BaseDamage * 0.8f)) && Stamina > 1f)
-            { h.BaseDamage *= 0.3f; h.Force *= 0.4f; h.PoiseDamage = 0f; Strike.Impact(transform.position + Vector3.up * 1.2f + transform.forward * 0.5f, transform.forward, Steel, 0.3f, false); Sfx.Play("block", transform.position, 0.8f); }
+            { _pc.Visual?.ShieldBump(transform.position - by.transform.position, h.BaseDamage / 30f); h.BaseDamage *= 0.3f; h.Force *= 0.4f; h.PoiseDamage = 0f; Strike.Impact(transform.position + Vector3.up * 1.2f + transform.forward * 0.5f, transform.forward, Steel, 0.3f, false); Sfx.Play("block", transform.position, 0.8f); }
             return false;
         }
 
@@ -126,14 +126,19 @@ namespace TypeO
         }
         public bool Quick(bool mana) { int best = -1; ItemStack[] from = null; float low = 1e9f; foreach (var box in new[] { Bag.Bag, Bag.Farm }) for (int i = 0; i < box.Length; i++) { var d = box[i]?.Def; if (d == null || d.type != "potion" || d.boost != "" || (mana ? d.mana : d.heal) <= 0f) continue; float v = mana ? d.mana : d.heal; if (v < low) { low = v; best = i; from = box; } } if (best < 0) { Hud.Toast(mana ? "No mana potion" : "No health potion"); return false; } return Use(from, best); }
         public void Boost(string key, float amount, float time, string name, string icon) { Buffs[key] = (amount, time, time, name, icon); Buffed(); }
-        void Buffed() { var s = A.Stats; s.RemoveSource("buff"); s.Add(new StatMod(StatId.Armor, Buff("def") * 2f, 0f, "buff")); s.Add(new StatMod(StatId.CritChance, Buff("crit"), 0f, "buff")); s.Add(new StatMod(StatId.MoveSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.AttackSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.HealthRegen, Buff("regen"), 0f, "buff")); }
+        void Buffed() { var s = A.Stats; s.RemoveSource("buff"); s.Add(new StatMod(StatId.Armor, Buff("def") * 2f, 0f, "buff")); s.Add(new StatMod(StatId.CritChance, Buff("crit") + Buff("edge"), 0f, "buff")); s.Add(new StatMod(StatId.MoveSpeed, 0f, Buff("speed") + Buff("wind"), "buff")); s.Add(new StatMod(StatId.AttackSpeed, 0f, Buff("speed"), "buff")); s.Add(new StatMod(StatId.HealthRegen, Buff("regen"), 0f, "buff")); }
 
         // ---------------------------------------------------------------- spells
         public bool Cast(int slot, Vector3 aim)
         {
             var d = Bag.Skill(slot); if (d == null || !A.Alive || A.Status.CannotAct || _pc.Dodging || !_pc.Cooldowns.Ready(d.id)) return false; if (Mana < d.mana) { Hud.Toast("Not enough mana"); return false; }
             var dir = (aim - transform.position).WithY(0); if (dir.sqrMagnitude < 0.01f) dir = transform.forward; float dist = dir.magnitude; dir.Normalize(); _pc.Runner.Interrupt(); _pc.FaceTo(dir); Mana -= d.mana; Casts++; _pc.Cooldowns.Start(d.id, d.cd, A.Stats[StatId.CooldownReduction]);
-            float dmg = d.dmg * 11f * (1f + A.Stats[StatId.SpellPower]) * (1f + 0.02f * (_level - 1)); var c = Glow(d.elem); var h = new HitSpec { BaseDamage = dmg, Type = DamageType.Physical, Force = 4f, PoiseDamage = 25f, Weight = 0.6f }; Imbue(ref h, d.elem, 1.5f); var hand = transform.position + Vector3.up * 1.25f + dir * 0.7f; FlashLight.At(hand, c, 18f, 7f, 0.25f);
+            Release(d, dir, dist, 1f); SetPowers.Spell(this, d, dir, dist); QuestBook.Event(ObjectiveKind.Reach, "cast"); Combos.Did("spell", d.elem, d.kind, dir, dist); return true;
+        }
+        /// <summary>The spell itself, without mana and waiting time (echoes and combos use it too). share = how strong.</summary>
+        public bool Release(ItemDef d, Vector3 dir, float dist, float share)
+        {
+            float dmg = share * d.dmg * 11f * (1f + A.Stats[StatId.SpellPower]) * (1f + 0.02f * (_level - 1)); var c = Glow(d.elem); var h = new HitSpec { BaseDamage = dmg, Type = DamageType.Physical, Force = 4f, PoiseDamage = 25f, Weight = 0.6f }; Imbue(ref h, d.elem, 1.5f); var hand = transform.position + Vector3.up * 1.25f + dir * 0.7f; FlashLight.At(hand, c, 18f, 7f, 0.25f);
             switch (d.kind)
             {
                 case "fireball": _pc.Visual?.Act(CharacterVisual.Move.Throw, 0.12f); SpellBolt.Fire(hand, dir, 17f, h, A, c, 2.4f, 0.32f, false); Sfx.Play("explode", hand, 0.35f, 1.6f); break;
@@ -141,9 +146,9 @@ namespace TypeO
                 case "nova":
                     _pc.Visual?.Act(CharacterVisual.Move.Cast, 0.15f); Strike.Ground(transform.position, 2.4f, c); for (int i = 0; i < 3; i++) Strike.Shock(transform.position + Vector3.up * (0.1f + i * 0.5f), 5.5f - i, new Color(c.r, c.g, c.b, 0.9f), 0.05f, 0.55f + i * 0.12f); FlashLight.At(transform.position + Vector3.up * 2f, c, 26f, 14f, 0.6f); Physical.Push(transform.position, dir, 5.5f, 360f, 7f);
                     foreach (var t in Actor.Query(transform.position, dir, 5.5f, 360f, Team.Player)) { t.TakeHit(h, A, transform.position); t.Status.AddStun(0.5f); } A.Health.Heal(A.Health.Max * 0.06f); CameraRig.Shake(0.5f); Sfx.Play("explode", transform.position, 0.7f, 1.3f); break;
-                case "spikes": _pc.Visual?.Act(CharacterVisual.Move.Chop, 0.15f); StoneThorns.Line(transform.position + dir * 1.3f, dir, 8, h, A, c); Sfx.Play("stone", transform.position, 1f, 0.7f); break;
+                case "spikes": _pc.Visual?.Act(CharacterVisual.Move.Chop, 0.15f); GroundMark.At(transform.position + dir * 4.5f, 3.2f, c, GroundMark.Level(2f)); StoneThorns.Line(transform.position + dir * 1.3f, dir, 8, h, A, c); Sfx.Play("stone", transform.position, 1f, 0.7f); break;
                 case "dash": case "shadowdash": bool sh = d.kind == "shadowdash"; _dash = d; _cut.Clear(); _dashHit = h; _pc.Dash(dir, sh ? Mathf.Clamp(dist, 3f, 9f) : 6.5f, sh ? 0.2f : 0.26f); _pc.Visual?.Act(CharacterVisual.Move.Thrust, 0.12f); Strike.Slash(transform, dir, 3f, 60f, Strike.Cut.Thrust, c, 1f, 0.4f); if (sh) { Strike.Shock(transform.position, 2f, new Color(c.r, c.g, c.b, 0.8f), 0.07f, 0.4f); Particles.Puff(transform.position, 2f); } Sfx.Play("swing", transform.position, 1f, 0.7f); break;
-                default: return false;
+                default: return Spells.Release(d.kind, this, A, dir, dist, h, c);
             }
             return true;
         }
@@ -154,9 +159,10 @@ namespace TypeO
         void UsePassage() { int i = System.Array.FindIndex(Bag.Bag, s => s?.Def.boost == "portal"); if (i >= 0) Use(i); else Hud.Toast("No Scroll of Passage"); }
         void Update()
         {
-            float dt = Time.deltaTime; if (dt <= 0f || A.Health == null) return; if (_pc.Progress.Level != _level) { Leveled(); A.Health.Heal(9999f); Restore(999f, 999f); Hud.Toast($"Level {_level}!"); Strike.Ground(transform.position, 2f, new Color(1f, 0.8f, 0.3f)); Strike.Ghost(_pc.Visual?.gameObject, new Color(1.5f, 1.1f, 0.4f), 1.2f); FlashLight.At(transform.position + Vector3.up * 2, new Color(1f, 0.8f, 0.4f), 50f, 12f, 1f); Sfx.Play("key", transform.position, 1f, 0.7f); }
+            float dt = Time.deltaTime; if (dt <= 0f || A.Health == null) return; if (_pc.Progress.Level != _level) { Leveled(); Bag.Touch(); A.Health.Heal(9999f); Restore(999f, 999f); Hud.Toast($"Level {_level}!"); Strike.Ground(transform.position, 2f, new Color(1f, 0.8f, 0.3f)); Strike.Ghost(_pc.Visual?.gameObject, new Color(1.5f, 1.1f, 0.4f), 1.2f); FlashLight.At(transform.position + Vector3.up * 2, new Color(1f, 0.8f, 0.4f), 50f, 12f, 1f); Sfx.Play("key", transform.position, 1f, 0.7f); }
             Mana = Mathf.Min(MaxMana, Mana + (2.5f + MaxMana * 0.015f) * dt); if ((_stamWait -= dt) <= 0f && !_guard) Stamina = Mathf.Min(MaxStamina, Stamina + 38f * dt); _parryT -= dt; _riposteT -= dt; if (_chainT > 0f && (_chainT -= dt) <= 0f) Chain = 0;
             if (Buffs.Count > 0) { bool ch = false; foreach (var k in Buffs.Keys.ToList()) { var b = Buffs[k]; b.left -= dt; if (b.left <= 0f) { Buffs.Remove(k); ch = true; } else Buffs[k] = b; } if (ch) Buffed(); }
+            SetPowers.Orbit(this);
             if (_dash != null)
             {
                 if (!_pc.Dodging) { if (_dash.kind == "shadowdash") { var c = Glow("dark"); Strike.Ground(transform.position, 1.4f, c); foreach (var t in Actor.Query(transform.position, transform.forward, 2.4f, 360f, Team.Player)) if (_cut.Add(t)) t.TakeHit(_dashHit, A, transform.position); } _dash = null; }
@@ -165,13 +171,13 @@ namespace TypeO
             if (_pc.Dodging && (_ghostT -= dt) <= 0f) { _ghostT = 0.045f; Strike.Ghost(_pc.Visual?.gameObject, _dash != null ? Glow(_dash.elem) * 0.9f : new Color(0.25f, 0.4f, 0.6f), 0.28f); }
             if (!A.Alive || PauseMenu.Open) { _guard = false; return; } var kb = Keyboard.current; if (SimCast > 0) { Cast(SimCast - 1, SimAim ?? transform.position + transform.forward * 4f); SimCast = 0; }
             if (!Hud.PanelOpen) { int sp = Pad.Spell; if (sp > 0) { _wish = sp; _wishAt = Time.time + 0.3f; } if (_wish > 0 && (Cast(_wish - 1, _pc.Cursor()) || Time.time > _wishAt || Mana < (Bag.Skill(_wish - 1)?.mana ?? 0f))) _wish = 0; if (Pad.Parry) Raise(); if (Pad.Red) Quick(false); if (Pad.Blue) Quick(true); if (Pad.Passage) UsePassage(); }
-            if (Pad.Active) { if (!Pad.Guard && _parryT <= 0f) _guard = false; return; } if (kb == null) return;
+            if (Pad.Active) { if (!Pad.Guard && !SimGuard && _parryT <= 0f) _guard = false; return; } if (kb == null) return;
             if (!Hud.PanelOpen || BackpackUi.Open)
             {
                 bool talk = Npc.All.Any(n => (n.transform.position - transform.position).sqrMagnitude < 9f) || Station.All.Any(s => s.Near) || Remnant.All.Any(s => s.Near); if (!BackpackUi.Open) { if (kb.qKey.wasPressedThisFrame) Cast(0, _pc.Cursor()); if (kb.eKey.wasPressedThisFrame && !talk) Cast(1, _pc.Cursor()); if (kb.rKey.wasPressedThisFrame) Cast(2, _pc.Cursor()); if (kb.leftShiftKey.wasPressedThisFrame) Raise(); }
                 if (kb.digit3Key.wasPressedThisFrame) Quick(false); if (kb.digit4Key.wasPressedThisFrame) Quick(true); if (kb.tKey.wasPressedThisFrame) UsePassage(); if (kb.hKey.wasPressedThisFrame) UseHome();
             }
-            if (!kb.leftShiftKey.isPressed && _parryT <= 0f) _guard = false;
+            if (!kb.leftShiftKey.isPressed && !SimGuard && _parryT <= 0f) _guard = false;
         }
 
         public IEnumerable<string> Lines() { foreach (var kv in Mastery) yield return $"k|{kv.Key}|{kv.Value}"; }

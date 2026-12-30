@@ -22,6 +22,9 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 - **The farmland:** plough, sow, water, weed and harvest 14 kinds of plants, up to a legendary one. Mill, bake, cook and brew 22 products, rent a stand on the square and sell them. 24 [farmin skills](docs/FARMING.md) open on the way.
 - **Auto farmin:** choose a product, and the hero does the whole line by himself. Stop with any key, go on at the same step.
 - **The royal airship:** a flying boat under a balloon, at the end of a long wooden bridge. It [flies](docs/BALLOON.md) to the farmland, the castle, the fortress and the jungle.
+- **A sharp picture:** full screen, smooth edges and three [picture levels](docs/PICTURE.md) from Fast to Ultra.
+- **Finer light:** water mirrors bridges and lamps, light shines through skin and stands in the air, folds are dark ([how](docs/PICTURE.md)).
+- **An inventory with tabs:** gear, potions, scrolls, spells, parts, misc and farmin.
 - **The realm, now (J):** is the train here, is the grim reaper here, what does your farm do.
 - **The night line:** a steam train that comes, waits ten minutes and drives on, and a caravan bazaar with camels that comes and goes.
 - **The Drowned Green**, a jungle behind the green portal, with its own day, night and weather, and a river.
@@ -109,18 +112,18 @@ Everything in the game has a **number**. Say the number and we both know what yo
 | Say | What it is | How many |
 |---|---|---|
 | [**World 1, Stage 1**](#worlds-and-stages) | a world, and one floor of the halls | 5 worlds, 20 stages |
-| [**Map A, Room A1**](#dungeon-maps) | a floor plan and a room on it | 2 plans + fortress, jungle, wreck + village, 48 rooms |
+| [**Map A, Room A1**](#dungeon-maps) | a floor plan and a room on it | 2 plans + fortress, jungle, wreck + village, 54 rooms |
 | [**Boss 1**](#bosses) | the boss at the end of the stage with the same number | 20 |
 | [**Monster 1**](#monsters) |  | 116 |
-| [**Weapon 1, Shape 1, Shield 1**](#weapons-and-shields) | a weapon you can find, and its 3D shape | 72 weapons, 21 shapes, 7 shields |
+| [**Weapon 1, Shape 1, Shield 1**](#weapons-and-shields) | a weapon you can find, and its 3D shape | 82 weapons, 21 shapes, 9 shields |
 | [**House 1, floor 0**](#houses) | a house you can walk into; floor -1 is the cellar | 7 |
 | [**Place 1**](#places) | the station, the bazaar, the castle, the farmland and the Sky Bridge | 5 |
 | [**Portal 1**](#portals) |  | 4 |
-| [**Person 1**](#people) |  | 70 |
-| [**Quest 1**](#quests) |  | 20 |
+| [**Person 1**](#people) |  | 73 |
+| [**Quest 1**](#quests) |  | 48 |
 | [**Animal 1**](#animals) |  | 13 |
 | [**Object 1**](#objects) | our own 3D things | 115 |
-| [**Item 1**](#items) | armour, rings, potions, scrolls, materials | 203 |
+| [**Item 1**](#items) | armour, rings, potions, scrolls, materials | 289 |
 
 ### Worlds and stages
 A stage is one floor of the halls. The five worlds come one after the other, then again, with other bosses. Odd stages use Map A, even stages Map B.
@@ -228,12 +231,18 @@ A stage is one floor of the halls. The five worlds come one after the other, the
 | Room | Name | Size | Monsters |
 |---|---|---|---|
 | **J1** | The River Gate | 22 x 18 m | - |
-| **J2** | The Fern Road | 22 x 40 m | 12 |
+| **J2** | The Fern Road | 26 x 62 m | 12 |
 | **J3** | The Hall of the Great Fig | 36 x 30 m | 18 |
 | **J4** | The Drowned Idol | 34 x 28 m | 17 |
 | **J5** | The Rotten Camp | 34 x 28 m | 17 |
-| **J6** | The Long Water | 96 x 14 m | 19 |
+| **J6** | The Long Water | 130 x 18 m | 19 |
 | **J7** | The Regent's Bank | 40 x 30 m | 8 |
+| **J8** | The Porters' Way | 24 x 24 m | 4 |
+| **J9** | The Priests' Way | 20 x 26 m | 6 |
+| **J10** | The River Road | 20 x 26 m | 5 |
+| **J11** | The Drowned Road | 40 x 18 m | 6 |
+| **J12** | The Royal Landing | 24 x 18 m | - |
+| **J13** | The Road of Crates | 38 x 18 m | 8 |
 
 </details>
 
@@ -535,7 +544,7 @@ A **shape** is the 3D model in the hand. A **weapon** is a thing you find or cra
 <img src="docs/images/library/hands.jpg" width="100%" alt="The hero holds every shape">
 
 <details>
-<summary><b>All 72 weapons</b></summary>
+<summary><b>All 82 weapons</b></summary>
 
 <img src="docs/images/library/weapons.jpg" width="100%" alt="All weapons">
 
@@ -613,11 +622,21 @@ A **shape** is the 3D model in the hand. A **weapon** is a thing you find or cra
 | **70** | Wickbrand | sword | legendary | 2.9 | 1.0 | fire | 22 |
 | **71** | The Ninth Word | sword | legendary | 4.0 | 1.1 | ice | 46 |
 | **72** | Spine of Cinderhold | sword | legendary | 5.1 | 0.75 | fire | 54 |
+| **73** | Emberwake Hatchet | axe | epic | 1.9 | 0.95 | fire | 8 |
+| **74** | The Choirmaster's Scepter | club | legendary | 1.5 | 1.05 | dark | 1 |
+| **75** | The Slow Wall Hammer | club | legendary | 1.95 | 0.8 | physical | 1 |
+| **76** | Hammer of the Sunking | club | legendary | 3.6 | 0.85 | fire | 28 |
+| **77** | Beak of the Queen | dagger | legendary | 1.7 | 1.62 | dark | 18 |
+| **78** | Stormcaller Lance | spear | epic | 1.75 | 1.05 | energy | 8 |
+| **79** | The First Spark | sword | legendary | 1.55 | 1.05 | fire | 1 |
+| **80** | The Tenth Sword | sword | legendary | 1.95 | 1.0 | holy | 1 |
+| **81** | Moonwarden Sabre | sword | legendary | 2.4 | 1.12 | ice | 18 |
+| **82** | Sword of the Last Candle | sword | legendary | 3.4 | 0.98 | holy | 28 |
 
 </details>
 
 <details>
-<summary><b>All 7 shields</b></summary>
+<summary><b>All 9 shields</b></summary>
 
 <img src="docs/images/library/shields.jpg" alt="All shields">
 
@@ -669,7 +688,7 @@ Around the great candle. Portal 1 and Portal 3 are open from the start. The othe
 
 ### People
 <details>
-<summary><b>All 70 people</b></summary>
+<summary><b>All 73 people</b></summary>
 
 <img src="docs/images/library/people.jpg" width="100%" alt="All people">
 
@@ -745,6 +764,9 @@ Around the great candle. Portal 1 and Portal 3 are open from the start. The othe
 | **68** | Bertil the Farm Master | in the streets | - |
 | **69** | Ottilia the Cook | in the streets | - |
 | **70** | Selene of the Moon House | in the streets | - |
+| **71** | Corvo of the Ring | in the streets | guard |
+| **72** | Lysander the Auctioneer | in the streets | - |
+| **73** | Zelie of the Velvet Carriage | in the streets | - |
 
 </details>
 
@@ -776,6 +798,34 @@ Around the great candle. Portal 1 and Portal 3 are open from the start. The othe
 | **18** | Steel that sings | Corin Mallet (Person 9) | Salvage five things (5)<br>Make one thing at the anvil<br>Upgrade a thing at the anvil | 130 xp, 240 ashes |
 | **19** | The beast pens | Ysolde of the Four Doors (Person 57) | Clear the Beast Pens in Cinderhold | 240 xp, 420 ashes |
 | **20** | The Ninth Lantern | Old Rurik (Person 44) | Read what the Ninth Lantern left in Cinderhold (8) | 260 xp, 380 ashes |
+| **21** | The toll of the gate | Vigdis the Gate Guard (Person 54) | Slay 25 on the far side of the gate (25) | 160 xp, 160 ashes |
+| **22** | The bird that stayed | Vigdis the Gate Guard (Person 54) | Bring down 3 champions (3) | 320 xp, 320 ashes |
+| **23** | Four strokes | Asta the Bell Keeper (Person 4) | Stand in the Ossuary Hall<br>Bring down 2 champions (2) | 240 xp, 240 ashes |
+| **24** | What it was lit with | Asta the Bell Keeper (Person 4) | Clear the Drowned Forge<br>Slay the keeper of a floor | 480 xp, 480 ashes |
+| **25** | A full head of steam | Cosmo the Stoker (Person 58) | Slay 40 to feed the fire box (40) | 280 xp, 280 ashes |
+| **26** | The hand on the valve | Cosmo the Stoker (Person 58) | Wake 3 combos in a fight (3) | 420 xp, 420 ashes |
+| **27** | The last stop | Cosmo the Stoker (Person 58) | Clear the Outer Ward of Cinderhold | 600 xp, 600 ashes |
+| **28** | Bent knees | Osric of the Old Guard (Person 37) | Parry 5 blows (5) | 300 xp, 300 ashes |
+| **29** | Every cell from the inside | Osric of the Old Guard (Person 37) | Clear the Sunken Gaol | 440 xp, 440 ashes |
+| **30** | The key that was a hammer | Osric of the Old Guard (Person 37) | Upgrade a thing at the anvil<br>Bring down 4 champions (4) | 560 xp, 560 ashes |
+| **31** | Nobody leaves | Osric of the Old Guard (Person 37) | Slay 2 keepers of the deep (2) | 800 xp, 800 ashes |
+| **32** | One light too many | Astronomer Quill (Person 41) | Slay 50 and count them (50) | 340 xp, 340 ashes |
+| **33** | Letters without answer | Astronomer Quill (Person 41) | Speak with Siv the Watcher<br>Find the Flooded Cistern | 460 xp, 460 ashes |
+| **34** | The cold that thinks | Astronomer Quill (Person 41) | Wake 5 combos in a fight (5)<br>Bring down 4 champions (4) | 620 xp, 620 ashes |
+| **35** | The court is in session | Astronomer Quill (Person 41) | Clear the Great Nave<br>Clear the Catacombs | 820 xp, 820 ashes |
+| **36** | Two hundred and twelve | Astronomer Quill (Person 41) | Stand through 8 waves in the arena (8)<br>Slay 2 keepers of the deep (2) | 1100 xp, 1100 ashes |
+| **37** | The light that waves back | Siv the Watcher (Person 48) | Speak with Old Rurik<br>Slay 40 on the old road (40) | 380 xp, 380 ashes |
+| **38** | Nine left | Siv the Watcher (Person 48) | Read 3 pages the dead left behind (3)<br>Bring down 3 champions (3) | 520 xp, 520 ashes |
+| **39** | One carries | Siv the Watcher (Person 48) | Clear the Ember Bridge | 680 xp, 680 ashes |
+| **40** | Sixty-one names | Siv the Watcher (Person 48) | Clear the Hall of Scales<br>Wake 6 combos in a fight (6) | 860 xp, 860 ashes |
+| **41** | The shield wall | Siv the Watcher (Person 48) | Parry 12 blows (12)<br>Stand through 10 waves in the arena (10) | 1050 xp, 1050 ashes |
+| **42** | The Ninth Lantern | Siv the Watcher (Person 48) | Clear the Beast Pens<br>Say the sixty-one names to Vharoth's face | 1600 xp, 1600 ashes |
+| **43** | The tenth song | Perrin the Lute Player (Person 39) | Cast 40 spells (40) | 420 xp, 420 ashes |
+| **44** | The low voices | Perrin the Lute Player (Person 39) | Find the Great Nave<br>Slay 60 so that it is quiet enough to hear (60) | 580 xp, 580 ashes |
+| **45** | The boy who held the book | Perrin the Lute Player (Person 39) | Clear the Burnt Library<br>Bring down 5 champions (5) | 740 xp, 740 ashes |
+| **46** | To sing under water | Perrin the Lute Player (Person 39) | Clear the Long Water in the Drowned Green<br>Wake 8 combos in a fight (8) | 920 xp, 920 ashes |
+| **47** | Forty and one | Perrin the Lute Player (Person 39) | Cast 90 spells (90)<br>Stand through 12 waves in the arena (12) | 1200 xp, 1200 ashes |
+| **48** | The last page | Perrin the Lute Player (Person 39) | Slay 4 keepers of the deep (4)<br>Ask Asta to ring the bell for them | 1800 xp, 1800 ashes |
 
 </details>
 
@@ -839,21 +889,21 @@ Our own 3D things.
 ### Items
 
 <details>
-<summary><b>Armour (76)</b></summary>
+<summary><b>Armour (134)</b></summary>
 
 <img src="docs/images/library/items-armour.jpg" width="100%" alt="Armour">
 
 </details>
 
 <details>
-<summary><b>Rings and amulets (28)</b></summary>
+<summary><b>Rings and amulets (48)</b></summary>
 
 <img src="docs/images/library/items-rings-and-amulets.jpg" width="100%" alt="Rings and amulets">
 
 </details>
 
 <details>
-<summary><b>Potions, scrolls and skill books (29)</b></summary>
+<summary><b>Potions, scrolls and skill books (37)</b></summary>
 
 <img src="docs/images/library/items-potions-scrolls-and-skill-books.jpg" width="100%" alt="Potions, scrolls and skill books">
 
@@ -900,6 +950,7 @@ All tools, plugins and commands: [docs/TOOLS-AND-PLUGINS.md](docs/TOOLS-AND-PLUG
 | `src/game/AgentScripts` | Tests and helpers (`ng.sh`) |
 | `tools/blender` | The scripts that make the monsters and objects |
 | `website` | The wiki: open `website/index.html` |
+| `homepage` | Accounts, heroes online, hall of heroes and the game server: [how to start it](homepage/README.md) |
 | `docs` | Tools, plan and next steps |
 
 ## Licence

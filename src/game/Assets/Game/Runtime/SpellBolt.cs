@@ -17,7 +17,7 @@ namespace TypeO
         }
         void Update()
         {
-            float dt = Time.deltaTime, step = _v * dt; _core.localScale = Vector3.one * _size * (1f + 0.25f * Mathf.Sin(Time.time * 40f)); if ((_emit -= dt) <= 0f) { _emit = 0.03f; Strike.Impact(transform.position, -_d, _c, 0f, false); }
+            float dt = Time.deltaTime, step = _v * dt; _core.localScale = Vector3.one * _size * (1f + 0.25f * Mathf.Sin(Time.time * 40f)); if ((_emit -= dt) <= 0f) { _emit = 0.03f; Strike.Trail(transform.position, -_d, _c); }
             foreach (var a in Actor.Query(transform.position.WithY(transform.position.y - 1.2f), _d, _size + 0.35f, 360f, Team.Player)) if (_hit.Add(a)) { if (!_pierce) { Burst(); return; } a.TakeHit(_h, _by, transform.position - _d); Strike.Impact(transform.position, _d, _c, 0.7f, false); }
             if ((_life -= dt) <= 0f || Physics.Raycast(transform.position, _d, step + 0.1f, Physical.Solid & ~(1 << Physical.HeroLayer), QueryTriggerInteraction.Ignore)) { Burst(); return; } transform.position += _d * step;
         }

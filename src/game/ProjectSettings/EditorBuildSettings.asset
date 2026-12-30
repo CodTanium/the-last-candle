@@ -23,6 +23,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Game/Generated/Submarine.unity
     guid: 49acb306e4c52964795c91502e9a523a
+  - enabled: 1
+    path: Assets/Game/Generated/Arena.unity
+    guid: bf9993ad103ed144393e867b20c71b27
+  - enabled: 1
+    path: Assets/Game/Generated/Colosseum.unity
+    guid: 28be80624f8ee3a46b946838fa2d8bd3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

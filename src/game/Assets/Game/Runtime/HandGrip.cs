@@ -13,7 +13,7 @@ namespace TypeO
         {
             public Transform Hand, Upper, Lower; public Transform[][] F = new Transform[5][]; public Quaternion[][] Open = new Quaternion[5][], Pose = new Quaternion[5][]; public Vector3 Fwd, Up, Palm, Axis; public float L; public bool Ok;   // frame in hand space: along the fingers, to the thumb, out of the palm
         }
-        Animator _a; Side _r, _l; Transform _w; Vector3 _hold, _along; float _radius, _both; bool _two; Quaternion[][] _rest, _fist; CharacterVisual _v; public static int Closed; public float Both => _both; public bool TwoHanded => _two; public float Touch { get; private set; }
+        Animator _a; Side _r, _l; Transform _w; Vector3 _hold, _along; float _radius, _both; bool _two; Quaternion[][] _rest, _fist, _grab; CharacterVisual _v; public static int Closed; public float Both => _both; public bool TwoHanded => _two; public float Touch { get; private set; }
         /// <summary>Set to 0 by moves that need a free left hand (roll, drink, cast).</summary>
         public float Free; static float Dt => Application.isPlaying ? Time.deltaTime : 1f / 60f;
         /// <summary>How the weapon is carried between blows. Side: one hand, the blade forward and low, off the body and the shield. Guard: both hands before the belly, the blade up.</summary>
@@ -80,6 +80,8 @@ namespace TypeO
             if (!_r.Ok) return; _w = w; _radius = radius; var grip = _r.Hand.position + _r.Hand.TransformDirection(_r.Fwd) * _r.L * 0.55f; w.position += Seat(_r, radius) - grip; var seat = Seat(_r, radius); _along = w.InverseTransformDirection(blade); _r.Axis = _r.Hand.InverseTransformDirection(blade); _hold = w.InverseTransformPoint(seat + blade * hold); _two = Mathf.Abs(hold) > 0.05f && _l.Ok; Set(_r, Fist(_r, seat, blade, radius));
             if (_two) { var h = _l.Hand; var p = Seat(_l, radius); _fist = Fist(_l, p, h.TransformDirection(_l.Up), radius); }
         }
+        /// <summary>The left fist closes round the grip of a shield.</summary>
+        public void Grab(bool on) { _grab = null; if (!on || !_l.Ok) return; float r = 0.014f * _l.L / 0.09f; _grab = Fist(_l, Seat(_l, r), _l.Hand.TransformDirection(_l.Up), r); }
         public void Drop() { _w = null; _two = false; Set(_r, Curl(_r, 20f, 30f, 16f)); }
 
         void LateUpdate()
@@ -90,7 +92,7 @@ namespace TypeO
             {
                 at = _w.TransformPoint(_hold); dir = _w.TransformDirection(_along); float arm = (_l.Upper.position - _l.Lower.position).magnitude + (_l.Lower.position - _l.Hand.position).magnitude, d = (at - _l.Upper.position).magnitude; var body = transform.parent != null ? transform.parent : transform; bool behind = Vector3.Dot(at - _l.Upper.position, body.forward) < -0.35f * arm; want = behind ? 0f : Mathf.InverseLerp(arm * 1.22f, arm * 1.02f, d);
             }
-            Free -= Dt; _both = Mathf.MoveTowards(_both, want, Dt * 6f); float k = Mathf.SmoothStep(0f, 1f, _both); for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) _l.F[i][j].localRotation = k < 0.01f || _fist == null ? _rest[i][j] : Quaternion.Slerp(_rest[i][j], _fist[i][j], k); if (k > 0.01f && _w != null && _two) Reach(_l, at, dir, k); Limit(_l);
+            Free -= Dt; _both = Mathf.MoveTowards(_both, want, Dt * 6f); float k = Mathf.SmoothStep(0f, 1f, _both); for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) _l.F[i][j].localRotation = _grab != null && Free <= 0f ? _grab[i][j] : k < 0.01f || _fist == null ? _rest[i][j] : Quaternion.Slerp(_rest[i][j], _fist[i][j], k); if (k > 0.01f && _w != null && _two) Reach(_l, at, dir, k); Limit(_l);
         }
 
         /// <summary>The wrist angles of a hand now (BodyRules.Wrist); for the test.</summary>

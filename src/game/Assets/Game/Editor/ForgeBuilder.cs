@@ -55,7 +55,7 @@ namespace TypeO.EditorTools
         static Material Keep(string path, Material m) { var old = AssetDatabase.LoadAssetAtPath<Material>(path); if (old == null) { AssetDatabase.CreateAsset(m, path); return m; } EditorUtility.CopySerialized(m, old); return old; }
         public static Material Skin(string dir, string n)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = n + "_Skin" }; m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Color"))); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Normal"))); m.EnableKeyword("_NORMALMAP");
+            var m = new Material(Shader.Find("NewGame/Flesh")) { name = n + "_Skin" }; m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Color"))); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Pic(dir, n, "Normal"))); m.EnableKeyword("_NORMALMAP");
             var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{n}_Mask.png"); m.SetTexture("_MetallicGlossMap", mask); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 0.85f); m.SetTexture("_OcclusionMap", mask); m.EnableKeyword("_OCCLUSIONMAP"); m.SetColor("_BaseColor", Color.white); m.enableInstancing = true; Detail(m, dir.StartsWith(Rich) ? 1f : 0f); return Keep($"{dir}/{n}_Skin.mat", m);
         }
         /// <summary>A second, finely tiled relief on top of the baked one (pores, pitting, scratches): sharp from very near without larger pictures.</summary>

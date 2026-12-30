@@ -1,0 +1,13 @@
+using System.Linq; using System.Collections.Generic; using System.Text; using UnityEditor; using UnityEngine; using UnityEngine.AI; using TypeO;
+/// <summary>Where can somebody walk through a thing? Plan: every drawn piece between 0.35 m and 1.5 m above the walking floor is cut into cells of 0.2 m; a cell that is also walkable is a hole in the collision. Prints the worst names.  ng.sh run ThroughTest ThroughTest.Plan 60 (the scene must be open, no Play)
+/// Live: follows all people, animals and monsters and counts who is inside something solid.  t.sh ThroughTest 60 Village</summary>
+public static class ThroughTest {
+  public static string Plan()=>TypeO.EditorTools.SolidFit.Report(TypeO.EditorTools.SolidFit.Find());
+  public static string Try()=>TypeO.EditorTools.SolidFit.Try();
+  static float _end,_next; static readonly Dictionary<string,(int all,int bad)> C2=new(); static readonly Dictionary<string,int> What=new(); static readonly Collider[] H=new Collider[24];
+  public static string Go(){ if(!Application.isPlaying||PlayerController.Instance==null||Time.timeSinceLevelLoad<4f) return "wait"; Session.NoFiles=true; Hud.Help(false); C2.Clear(); What.Clear(); _end=Time.time+60; SessionState.SetString("thru","running"); EditorApplication.update+=Tick; return "through on"; }
+  static void Tick(){ if(!Application.isPlaying){ EditorApplication.update-=Tick; return; } if(Time.time<_next) return; _next=Time.time+.25f; int mask=LayerMask.GetMask("Default","Ground");
+    void One(Component c,string kind,float r,float top=1.2f){ var p=c.transform.position; int n=Physics.OverlapCapsuleNonAlloc(p+Vector3.up*Mathf.Min(.45f+r,top),p+Vector3.up*top,r,H,mask,QueryTriggerInteraction.Ignore); C2.TryGetValue(kind,out var q); q.all++; bool bad=false; for(int i=0;i<n;i++){ if(H[i].transform.IsChildOf(c.transform)||c.transform.IsChildOf(H[i].transform)) continue; bad=true; string w=kind+" in "+H[i].name; What[w]=What.TryGetValue(w,out var z)?z+1:1; } if(bad) q.bad++; C2[kind]=q; }
+    foreach(var v in Object.FindObjectsByType<Villager>(FindObjectsSortMode.None)){ var a=v.GetComponent<NavMeshAgent>(); if(a!=null&&a.enabled&&a.velocity.sqrMagnitude>.05f) One(v,"villager",.16f); } foreach(var g in Object.FindObjectsByType<Grazer>(FindObjectsSortMode.None)) One(g,g.Kind,.12f,Mathf.Clamp(g.Hip*2f*g.transform.lossyScale.x-.12f,.3f,1.2f));
+    if(Time.time<_end) return; EditorApplication.update-=Tick; SessionState.SetString("thru","done "+string.Join("; ",C2.Select(k=>$"{k.Key} {k.Value.bad}/{k.Value.all}"))+"\n"+string.Join("\n",What.OrderByDescending(k=>k.Value).Take(40).Select(k=>k.Key+" "+k.Value))); }
+  public static string Read(int n=0)=>SessionState.GetString("thru",""); }

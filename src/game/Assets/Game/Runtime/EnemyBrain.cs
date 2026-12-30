@@ -138,6 +138,7 @@ namespace TypeO
             _agent.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
             if (IsBoss) MindEnd(); LastWish(); if (!Small && !_echo && (!Lesser || Random.value < 0.3f)) LootDrop.Spawn(transform.position, IsBoss, IsElite, transform.position + Vector3.up);
+            if (IsBoss && !_echo) { var hoard = transform.position; if (!SetHoard.Drop(5, hoard, 0.02f) && !SetHoard.Drop(4, hoard, 0.06f)) SetHoard.Drop(3, hoard, 0.1f); }
             Killed?.Invoke(this);
             PlayerController.Instance?.OnEnemyDown(this);
         }
@@ -254,7 +255,7 @@ namespace TypeO
             if (Def.KeepDistance > 0f) { _attackKind = "shoot"; _teleRadius = 0f; }
             else if (Def.Role == EnemyRole.Brute) { _teleArc = 70f; _teleRadius = Range + 0.8f; }
             else if (IsBoss) PickBossAttack(tp, ref windup);
-            if (_teleRadius > 0f && (Def.Role != EnemyRole.Swarm)) _tele = Telegraph.Show(_telePos, _teleFwd, _teleRadius, _teleArc, windup);
+            if (_teleRadius > 0f && IsBoss) _tele = Telegraph.Show(_telePos, _teleFwd, _teleRadius, _teleArc, windup);
             if (Visual != null && windup > 0.1f) Swing(windup);
             Enter(AiState.Windup);
             _stateTime = 0f; _windupTime = windup; _glint = false;
@@ -279,13 +280,13 @@ namespace TypeO
         float _windupTime, _rush = -1f; bool _rushHit; public static int Charges;
         void BeginCharge(Vector3 tp)
         {
-            Stop(); Face(tp, 1f); Charges++; _teleFwd = Flat(tp - transform.position).normalized; _telePos = transform.position; _attackKind = "charge"; float w = Def.Role == EnemyRole.Brute ? 0.85f : 0.6f; _tele = Telegraph.Show(_telePos, _teleFwd, 8f, 14f, w); Visual?.Heavy(w + 0.25f); Enter(AiState.Windup); _stateTime = 0f; _windupTime = w; _glint = false;
+            Stop(); Face(tp, 1f); Charges++; _teleFwd = Flat(tp - transform.position).normalized; _telePos = transform.position; _attackKind = "charge"; float w = Def.Role == EnemyRole.Brute ? 0.85f : 0.6f; if (IsBoss) _tele = Telegraph.Show(_telePos, _teleFwd, 8f, 14f, w); Visual?.Heavy(w + 0.25f); Enter(AiState.Windup); _stateTime = 0f; _windupTime = w; _glint = false;
         }
         /// <summary>The run itself: 7.5 m, one hit, stops at the edge of the walkable floor.</summary>
         bool Rush(float dt)
         {
             if (_rush < 0f) return false; _rush -= dt; if (_agent.isOnNavMesh) _agent.Move(_teleFwd * 19f * dt); if (Random.value < dt * 25f) Particles.Puff(transform.position, 0.5f);
-            var pc = PlayerController.Instance; if (!_rushHit && pc != null && Flat(pc.transform.position - transform.position).magnitude < Actor.Radius + 0.95f) { _rushHit = true; int was = pc.Power.Parries; pc.Actor.TakeHit(Blow(1.25f), Actor, transform.position); Strike.Slash(transform, _teleFwd, 2f, 120f, Strike.Cut.Rising, new Color(1f, 0.4f, 0.25f), 0.6f); if (pc.Power.Parries > was) _rush = -1f; }
+            var pc = PlayerController.Instance; if (!_rushHit && pc != null && Flat(pc.transform.position - transform.position).magnitude < Actor.Radius + 0.95f) { _rushHit = true; int was = pc.Power.Parries; pc.Actor.TakeHit(Blow(1.25f), Actor, transform.position); if (pc.Power.Parries > was) _rush = -1f; }
             if (_rush <= 0f) { _rush = -1f; _attackCd = Def.AttackCooldown * 1.4f; Enter(AiState.Recover); } return true;
         }
         HitSpec Blow(float k) { var h = new HitSpec { BaseDamage = Def.Damage * k, Type = Def.HitType, Force = Def.Force * 1.5f, PoiseDamage = Def.Damage, Weight = 0.6f, ApplyChill = Def.HitChill, ApplyBurnDps = Def.HitBurnDps, ApplyPoisonDps = Def.HitPoisonDps }; RealmTouch(ref h); return h; }
@@ -338,12 +339,12 @@ namespace TypeO
         {
             var c = Def.HitType switch { DamageType.Fire => new Color(1f, 0.4f, 0.1f), DamageType.Cold => new Color(0.4f, 0.75f, 1f), DamageType.Poison => new Color(0.5f, 1f, 0.25f), DamageType.Shadow => new Color(0.65f, 0.25f, 1f), _ => IsBoss ? BossGlow : new Color(0.95f, 0.35f, 0.25f) };
             if (_attackKind == "nova") { for (int i = 0; i < 3; i++) Strike.Shock(pos + Vector3.up * i * 0.6f, radius - i, new Color(c.r, c.g, c.b, 1f), 0.06f, 0.6f + i * 0.15f); for (int i = 0; i < 6; i++) Strike.Ground(pos + Quaternion.Euler(0, i * 60, 0) * Vector3.forward * radius * 0.6f, 1.2f, c); }
-            else if (_attackKind == "slam") { Strike.Ground(pos, radius * 0.75f, c); FlashLight.At(pos + Vector3.up, c, 30f, 9f, 0.3f); }
-            else { bool big = IsBoss || Def.Role == EnemyRole.Brute; Strike.Slash(transform, fwd, radius, arc, big ? (Random.value < 0.5f ? Strike.Cut.Right : Strike.Cut.Left) : Random.value < 0.33f ? Strike.Cut.Rising : Random.value < 0.5f ? Strike.Cut.Right : Strike.Cut.Left, c, big ? 0.9f : 0.15f); if (big) Strike.Ground(pos + fwd * radius * 0.7f, 0.9f, c); }
+            else if (_attackKind == "slam") { GroundMark.Foe = true; Strike.Ground(pos, radius * 0.75f, c); GroundMark.Foe = false; FlashLight.At(pos + Vector3.up, c, 30f, 9f, 0.3f); }
+            else if (IsBoss) { bool big = IsBoss || Def.Role == EnemyRole.Brute; Strike.Slash(transform, fwd, radius, arc, big ? (Random.value < 0.5f ? Strike.Cut.Right : Strike.Cut.Left) : Random.value < 0.33f ? Strike.Cut.Rising : Random.value < 0.5f ? Strike.Cut.Right : Strike.Cut.Left, c, big ? 0.9f : 0.15f); if (big) Strike.Ground(pos + fwd * radius * 0.7f, 0.9f, c); }
             foreach (var t in Actor.Query(pos, fwd, radius, arc, Team.Enemy))
                 if (t.Team == Team.Player && t.TakeHit(hit, Actor, pos) != HitReaction.None && Has(EliteAffix.Vampiric)) { Actor.Health.Heal(hit.BaseDamage * 1.5f); Strike.Ghost(Visual?.gameObject, new Color(1f, 0.1f, 0.15f), 0.4f); }
             Physical.Push(pos, fwd, radius, arc, hit.Force * 0.6f);
-            if (radius >= 3f) { Fx.Ring(pos, radius, new Color(1f, 0.4f, 0.1f)); CameraRig.Shake(0.25f); }
+            if (IsBoss && radius >= 3f) { Fx.Ring(pos, radius, new Color(1f, 0.4f, 0.1f)); CameraRig.Shake(0.25f); }
         }
 
         void Affixes_Tick(float dt)

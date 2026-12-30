@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4385303797291469675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7616070608395242053}
+  - component: {fileID: 4350244488645794083}
+  m_Layer: 0
+  m_Name: elder_owl_totem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7616070608395242053
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4385303797291469675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 109020046390102033}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4350244488645794083
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4385303797291469675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.1766111, y: 2.1, z: 0.69448066}
+  m_Center: {x: 0, y: 1.05, z: 0}
+--- !u!1001 &589701566459736469
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7616070608395242053}
+    m_Modifications:
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85741323
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85741323
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.85741323
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0007801056
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00019800663
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.04705
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4258495937077682246, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      propertyPath: m_Name
+      value: elder_owl_totem
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 3085027195642732410, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7453247928068653688, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2484119659833018379}
+  m_SourcePrefab: {fileID: 100100000, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+--- !u!4 &109020046390102033 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 697032462331050372, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+  m_PrefabInstance: {fileID: 589701566459736469}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8016490844559258605 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7453247928068653688, guid: ef2e9f5af603d80409608cf055892531, type: 3}
+  m_PrefabInstance: {fileID: 589701566459736469}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2484119659833018379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8016490844559258605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1

@@ -50,7 +50,7 @@ namespace TypeO
                 _camps = FindObjectsByType<Camp>(FindObjectsSortMode.None); _portals = FindObjectsByType<PortalSpot>(FindObjectsSortMode.None); _zones = FindObjectsByType<PlaceZone>(FindObjectsSortMode.None);
             }
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if ((kb != null && kb.mKey.wasPressedThisFrame) || Pad.Map) _big = !_big;
+            if ((kb != null && !Pad.Typing && kb.mKey.wasPressedThisFrame) || Pad.Map) _big = !_big;
             float size = _big ? (WorldInfo.Layout != null ? WorldInfo.Layout.Size * 0.5f : 200f) : SmallSize;
             _cam.orthographicSize = size;
             var p = _big && WorldInfo.Layout != null ? new Vector3(WorldInfo.Layout.Size * 0.5f, 0f, WorldInfo.Layout.Size * 0.5f) : pc.transform.position;

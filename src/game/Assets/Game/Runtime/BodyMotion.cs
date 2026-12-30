@@ -11,7 +11,8 @@ namespace TypeO
     public sealed class BodyMotion : MonoBehaviour
     {
         /// <summary>Whom the head follows; null = look ahead.</summary>
-        public Transform Watch; public float Heavy = 1f; public static int Kicks;
+        public Transform Watch; public float Heavy = 1f; public static int Kicks; /// <summary>Degrees the trunk leans to the right to carry a shield on the left (ShieldArm).</summary>
+        public float Load;
         /// <summary>The strongest bend of the last kick in degrees (for the test).</summary>
         public float Peak { get; private set; }
         Animator _a; Transform _body; Transform[] _spine = new Transform[0]; Quaternion[] _was; Transform _head; Vector3 _bend, _speed, _lastPos, _vel, _lean; Vector2 _look; float _phase, _sick; bool _ok;
@@ -50,7 +51,7 @@ namespace TypeO
             {
                 var t = _spine[i]; if (t == null) return; if (t.localRotation == _was[i]) continue;   // the Animator slept this frame: do not add twice
                 bool head = t == _head, neck = i == n - 2 && n > 2; float k = head ? 0.24f : neck ? 0.2f : 0.36f; var b = _bend * k; float leanK = head || neck ? 0.1f : 0.3f;
-                var q = Quaternion.AngleAxis(b.y, Vector3.up) * Quaternion.AngleAxis(b.x + _lean.z * leanK + (head ? -breath * 0.6f : neck ? 0f : breath * 0.5f), r) * Quaternion.AngleAxis(-b.z - _lean.x * leanK, f);
+                var q = Quaternion.AngleAxis(b.y, Vector3.up) * Quaternion.AngleAxis(b.x + _lean.z * leanK + (head ? -breath * 0.6f : neck ? 0f : breath * 0.5f), r) * Quaternion.AngleAxis(-b.z - _lean.x * leanK - (head || neck ? -Load * 0.4f : Load * 0.45f), f);
                 if (head || neck) { float h = head ? 0.62f : 0.38f; q = Quaternion.AngleAxis(_look.x * h, Vector3.up) * Quaternion.AngleAxis(_look.y * h, _body.right) * q; }
                 t.rotation = q * t.rotation; _was[i] = t.localRotation;
             }

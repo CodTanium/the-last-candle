@@ -26,9 +26,18 @@ The names are also on the title screen of the game.
 | Ground, stone and wood pictures | [ambientCG](https://ambientcg.com) |
 | Furniture, statues, vases, lanterns, jungle floor (`forest_leaves_03`, `mud_forest`) | [Poly Haven](https://polyhaven.com) |
 | Sounds of hits, steps, doors | [Kenney](https://kenney.nl) |
-| Forest, rain, wind and three music tracks (Heartfelt Battle, Shakkar, The Old Tower Inn) | [OpenGameArt](https://opengameart.org), CC0 |
+| Forest, rain and wind | [OpenGameArt](https://opengameart.org), CC0 |
 | Weapon icons `os_*`, item icons `df_*` | OSARE weapon icons (Blarumyrran), Dark Fantasy Item Sprites (ETTiNGRiNDER) |
 | Sample effects | [Effekseer](https://effekseer.github.io) |
+
+## Music
+| Music | Who | Licence |
+|---|---|---|
+| "Angevin", "Aquarium", "Ascending the Vale", "Clash Defiant", "Court of the Queen", "Crusade", "Dark Times", "Darkest Child", "Enchanted Valley", "End of the Era", "Eternal Hope", "Exotic Battle", "Final Count", "Five Armies", "Frozen Star", "Hero Down", "Jalandhar", "Long Road Ahead", "Magic Forest", "Majestic Hills", "Myst", "Mysterioso March", "Oppressive Gloom", "Ossuary 2 - Turn", "River Fire", "River of Io", "Skye Cuillin", "Temple of the Manes", "Tempting Secrets", "The Chamber", "The Other Side of the Door", "The Parting", "The Path of the Goblin King", "The Snow Queen", "Virtutes Instrumenti", "Volatile Reaction", "Water Prelude" | Kevin MacLeod ([incompetech.com](https://incompetech.com)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: loudness, silence cut, ogg |
+| Beethoven - Coriolan Overture; Borodin - In the Steppes of Central Asia; Brahms - Symphony No. 2, Allegretto grazioso; Brahms - Symphony No. 3, Poco allegretto; Grieg - Anitra's Dream (Peer Gynt); Grieg - In the Hall of the Mountain King; Grieg - Morning Mood (Peer Gynt); Grieg - The Death of Aase (Peer Gynt); Mendelssohn - Italian Symphony, Con moto moderato; Mendelssohn - The Hebrides (Fingal's Cave); Smetana - Vltava; Suk - Meditation | Recordings of [Musopen](https://archive.org/details/MusopenCollectionAsFlac) | Public Domain Mark 1.0 |
+| Heartfelt Battle, Shakkar, The Old Tower Inn | [OpenGameArt](https://opengameart.org) | CC0 |
+
+`python tools/get-music.py` downloads the first two groups again.
 
 ## Libraries
 | Library | Author | Licence |

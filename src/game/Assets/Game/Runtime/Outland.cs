@@ -15,7 +15,7 @@ namespace TypeO
         [System.Serializable] public struct View { public Vector3 At; public float Reach, Pitch, Dist, Fov; }
         public static Outland Current { get; private set; } public static string From = "";
         public string Kind = "Jungle", Title = "The Drowned Green"; public Light Sun; public float Shadows = 75f; public View Plain = new View { Pitch = 42f, Dist = 2f, Fov = 26f }; public List<View> Views = new List<View>(); public List<Renderer> Glowing = new List<Renderer>(); public float LastNight { get; private set; }
-        public static bool Jungle => Current != null && Current.Kind == "Jungle"; public static bool Wreck => Current != null && Current.Kind == "Submarine";
+        public static bool Jungle => Current != null && Current.Kind == "Jungle"; public static bool Wreck => Current != null && Current.Kind == "Submarine"; public static bool Ring => Current != null && Current.Kind == "Arena"; public static bool Games => Current != null && Current.Kind == "Colosseum";
         static readonly int Hero = Shader.PropertyToID("_NGHero"), Canopy = Shader.PropertyToID("_NGCanopy"), GlowId = Shader.PropertyToID("_Glow"); float _shadow; UniversalRenderPipelineAsset _rp; RoomZone _room; bool _night, _set; readonly Dictionary<Material, (Material live, Color c)> _lights = new Dictionary<Material, (Material, Color)>();
 
         static void Slain(EnemyBrain e) { if (e.Def.Id is "iron_leviathan" or "rootking") { LootChest.Taken.Add("slain_" + e.Def.Id); foreach (var id in e.Def.Id == "rootking" ? new[] { "lg_wick" } : new[] { "lg_anchor", "lg_hatch" }) if (ItemDb.Get(id) != null) LootDrop.Drop(new ItemStack(ItemDb.Get(id), 1), e.transform.position, e.transform.position + Vector3.up * 2f); } } void OnEnable() => EnemyBrain.Killed += Slain; void OnDisable() => EnemyBrain.Killed -= Slain;
@@ -28,7 +28,7 @@ namespace TypeO
         }
         void Arrive() { _set = true; if (From == "") return; foreach (var s in FindObjectsByType<SceneMark>(FindObjectsSortMode.None)) if (s.From == From) { PlayerController.Instance.Teleport(s.transform.position); CameraRig.Snap(); } From = ""; }
         public static bool Beaten(string boss) => LootChest.Taken.Contains("slain_" + boss);
-        public string Objective => Kind == "Submarine" ? Beaten("iron_leviathan") ? "The Captain rests. Climb out to the river" : "Go down through the wreck. Something breathes at the bottom"
+        public string Objective => Arena.Current != null ? Arena.Current.Objective : Colosseum.Current != null ? Colosseum.Current.Objective : Kind == "Submarine" ? Beaten("iron_leviathan") ? "The Captain rests. Climb out to the river" : "Go down through the wreck. Something breathes at the bottom"
             : Beaten("iron_leviathan") ? Beaten("rootking") ? "The Drowned Green is yours. The night still hunts" : "Cross the river. Someone rules the far bank" : "Follow the path to the river and find the iron wreck";
 
         void Update()

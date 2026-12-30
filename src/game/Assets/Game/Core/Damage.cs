@@ -12,6 +12,7 @@ namespace TypeO.Core
         public float Weight;          // 0 light .. 1 heavy: drives hit-stop length and reaction size
         public float ApplyChill;      // chill stacks added (5 stacks = freeze)
         public float ApplyBurnDps, ApplyPoisonDps;
+        public bool Plain;            // a basic blow or a bump: number, flash and sound, no show
     }
 
     public struct DamageResult

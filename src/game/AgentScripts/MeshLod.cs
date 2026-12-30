@@ -1,7 +1,7 @@
 using UnityEngine; using UnityEditor; using System.Linq; using System.IO;
 /// Lighter copies for far away (Unity Mesh LOD) for every model kit. Call again until it says 0 left. ng.sh run MeshLod MeshLod.Go
 public static class MeshLod {
-  static readonly string[] Kits={"Fortress","Castle","Submarine","Jungle","Ruins","Railway","Portals","Home","Objects","Remodel","Forge","Dragon","Reaper"};
+  static readonly string[] Kits={"Fortress","Castle","Submarine","Jungle","Ruins","Railway","Portals","Home","Objects","Remodel","Forge","Dragon","Reaper","Realm"};
   static ModelImporter[] Todo()=>Kits.Where(k=>AssetDatabase.IsValidFolder("Assets/Game/Models/"+k)).SelectMany(k=>AssetDatabase.FindAssets("t:Model",new[]{"Assets/Game/Models/"+k})).Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(p=>!Path.GetFileName(p).StartsWith("lt_")).Select(p=>AssetImporter.GetAtPath(p) as ModelImporter).Where(m=>m!=null&&!m.generateMeshLods).ToArray();
   public static string Go(){ if(Application.isPlaying) return "stop play first"; var t=Todo(); int n=0; AssetDatabase.StartAssetEditing(); try{ foreach(var m in t.Take(200)){ m.generateMeshLods=true; EditorUtility.SetDirty(m); AssetDatabase.WriteImportSettingsIfDirty(m.assetPath); AssetDatabase.ImportAsset(m.assetPath); n++; } } finally{ AssetDatabase.StopAssetEditing(); } return $"done {n}, {t.Length-n} left"; }
   public static string Count(){ var f=Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(x=>x.sharedMesh!=null).ToArray(); return $"with copies {f.Count(x=>x.sharedMesh.lodCount>1)} of {f.Length}, threshold {QualitySettings.meshLodThreshold}"; } }

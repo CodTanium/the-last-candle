@@ -60,3 +60,21 @@ models/<id>.py  ->  remodel.py (Blender)  ->  Models/Remodel/<id>/  ->  RemodelB
 - **Needs:** Blender 5.3, Unity open with the project (not in Play), Python with Pillow for the picture sheets.
 
 **Clothes of the villagers:** the pieces for the seasons are the picture set `winter`. Look first: `WEAR="Coat Hood" blender -b --factory-startup -P remodel.py -- villager_m --draft`. Then bake only them: `remodel.sh villager_m blender winter`.
+
+## The paint pass (`paint.sh`)
+
+A model with even colours looks like plastic. This pass paints on the finished pictures what a painter does by hand: dark folds, light worn edges, a light head, dusty feet, patches of colour.
+
+| Command | What happens |
+|---|---|
+| `bash paint.sh` | All models, 3 at a time (about 10 minutes) |
+| `bash paint.sh pit_ogre fire_golem` | Only these |
+| `bash paint.sh undo pit_ogre` | The first pictures come back |
+
+The first pictures are kept in `the-last-candle-work/paint/before`, next to the repo. The pass always starts from them, so it can run again without getting darker.
+
+## Roughness maps (`tools/textures/rough.py`)
+Makes a roughness map from a normal map or photo of our own: it finds the heights again, then folds and pores become rough and worn tops smooth. The red channel is roughness, the green one is cracks.
+1. `bash AgentScripts/ng.sh run CraftRun CraftRun.List` writes the list of our photos to `Temp/rough.txt`.
+2. In `src/game`: `python ../../tools/textures/rough.py Temp/rough.txt Assets/Game/Textures/Rough` makes the maps that are missing (41 maps, about 9 MB).
+3. `bash AgentScripts/ng.sh run CraftRun CraftRun.Go` gives them to the materials, and gives living bodies the skin shader.

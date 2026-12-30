@@ -1,0 +1,30 @@
+{
+  "name": "last-candle-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Last Candle online: website API (Express 5) and game server (WebSocket) on PostgreSQL or MongoDB",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "api": "node --env-file-if-exists=../.env src/server.js",
+    "game": "node --env-file-if-exists=../.env src/game.js",
+    "dev": "node --watch --env-file-if-exists=../.env src/server.js",
+    "dev:game": "node --watch --env-file-if-exists=../.env src/game.js",
+    "make-admin": "node --env-file-if-exists=../.env src/scripts/make-admin.js",
+    "test": "node --env-file-if-exists=../.env --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "dependencies": {
+    "connect-mongo": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "mongodb": "^8.0.0",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  }
+}

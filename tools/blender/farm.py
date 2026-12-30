@@ -244,14 +244,17 @@ def farm_dome(k):
 for _t in (False, True): piece('houses')(half(farm_dome, _t, lambda c: c[2] > 1.02 and math.hypot(c[0], c[1]) < 4.7))
 @piece('work')
 def farm_fence(k): [k.block((x, 0, .55), (.16, .16, 1.15), 'Bark', cell=.4) for x in (-2, 0, 2)] if False else [k.beam((x, 0, 0), (x, 0, 1.15), .14, m='Bark') for x in (-2, 0, 2)]; [k.beam((-2.1, -.02, z), (2.1, -.02 + .02 * i, z + .03 * (-1) ** i), .13, .06, 'Wood') for i, z in enumerate((.42, .9))]
+def clods(k, n):
+    """lumps of earth, small stones and old straw"""
+    R = k.r; [k.ball((R.uniform(-1.85, 1.85), R.uniform(-1.35, 1.35), .10), R.uniform(.02, .075), 'Soil', 6, R.uniform(0, 1)) for _ in range(n)]; [k.ball((R.uniform(-1.85, 1.85), R.uniform(-1.35, 1.35), .11), R.uniform(.015, .045), 'Rock', 6, R.uniform(.2, .9)) for _ in range(26)]; [leaf(k, (R.uniform(-1.8, 1.8), R.uniform(-1.3, 1.3), .12), R.uniform(0, T), R.uniform(.12, .26), .012, .05, .1, 'Straw', n=3) for _ in range(34)]
 @piece('work')
 def farm_bed(k):
     """a bed of 4 x 3 m in a frame of logs"""
-    [k.tube([(-2.05, y, .1), (2.05, y, .1)], .1, 'Bark', 9) for y in (-1.5, 1.5)]; [k.tube([(x, -1.6, .13), (x, 1.6, .13)], .1, 'Bark', 9) for x in (-2, 2)]; [k.beam((x, y, 0), (x, y, .42), .13, m='Wood') for x in (-2, 2) for y in (-1.5, 1.5)]; u = np.linspace(-1.95, 1.95, 40); v = np.linspace(-1.45, 1.45, 30); P = np.stack([np.stack([x + 0 * v, v, .07 + .02 * nz(np.stack([x * 2 + 0 * v, v * 2, 0 * v], -1), 3)], 1) for x in u]); k.net(P, 'Soil')
+    [k.tube([(-2.05, y, .1), (2.05, y, .1)], .1, 'Bark', 9) for y in (-1.5, 1.5)]; [k.tube([(x, -1.6, .13), (x, 1.6, .13)], .1, 'Bark', 9) for x in (-2, 2)]; [k.beam((x, y, 0), (x, y, .42), .13, m='Wood') for x in (-2, 2) for y in (-1.5, 1.5)]; u = np.linspace(-1.95, 1.95, 110); v = np.linspace(-1.45, 1.45, 84); P = np.stack([np.stack([x + 0 * v, v, .08 + .035 * nz(np.stack([x * 2 + 0 * v, v * 2, 0 * v], -1), 3) + .03 * nz(np.stack([x * 7 + 0 * v, v * 7, 0 * v], -1), 2)], 1) for x in u]); k.net(P, 'Soil'); clods(k, 150)
 @piece('work')
 def farm_rows(k):
     """the same bed ploughed: five ridges"""
-    u = np.linspace(-1.9, 1.9, 60); v = np.linspace(-1.4, 1.4, 70); P = np.stack([np.stack([x + 0 * v, v, .10 + .10 * np.cos(v / 2.8 * T * 5) + .025 * nz(np.stack([x * 5 + 0 * v, v * 5, 0 * v], -1), 3)], 1) for x in u]); k.net(P, 'Soil'); [k.ball((k.r.uniform(-1.8, 1.8), k.r.uniform(-1.3, 1.3), .14), k.r.uniform(.02, .06), 'Soil', 5, k.r.uniform(0, 1)) for _ in range(70)]
+    u = np.linspace(-1.9, 1.9, 120); v = np.linspace(-1.4, 1.4, 110); P = np.stack([np.stack([x + 0 * v, v, .11 + .13 * np.cos(v / 2.8 * T * 5) + .04 * nz(np.stack([x * 5 + 0 * v, v * 5, 0 * v], -1), 3) + .02 * nz(np.stack([x * 13 + 0 * v, v * 13, 0 * v], -1), 2)], 1) for x in u]); k.net(P, 'Soil'); [k.ball((k.r.uniform(-1.8, 1.8), k.r.uniform(-1.3, 1.3), .14), k.r.uniform(.02, .06), 'Soil', 5, k.r.uniform(0, 1)) for _ in range(70)]
 @piece('work')
 def farm_weeds(k): [leaf(k, (x, y, .08), a, k.r.uniform(.12, .3), .03, .9, .9, ('Leaf', 'Straw', 'Green')[i % 3], n=4) for i in range(110) for x, y, a in [(k.r.uniform(-1.8, 1.8), k.r.uniform(-1.3, 1.3), k.r.uniform(0, T))]]
 

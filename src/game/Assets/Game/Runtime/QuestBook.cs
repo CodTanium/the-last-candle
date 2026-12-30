@@ -26,7 +26,7 @@ namespace TypeO
         public static void EnsureDungeon()
         {
             Objective O(ObjectiveKind k, string t, int n, string text) => new Objective { Kind = k, Target = t, Need = n, Text = text };
-            Log = new QuestLog(new[]
+            Sagas = Saga.Read(Resources.Load<TextAsset>("Data/saga")?.text); Log = new QuestLog(new[]
             {
                 new QuestDef { Id = "way_down", Title = "The way down", Giver = "maren", TurnIn = "ilse", Requires = "", Intro = "You see the candle? It has burned since before the village. Below us, in the Drowned Halls, something is blowing on it. Cross the bridge, go through the door, and find Captain Ilse. She keeps the last light down there.", Outro = "You look like someone who can carry a flame. Good. The halls are deep, and we were never many.", Xp = 50, Gold = 100, Objectives = { O(ObjectiveKind.Talk, "ilse", 1, "Go through the door over the bridge and find Captain Ilse") } },
                 new QuestDef { Id = "four_doors", Title = "Four sleeping doors", Giver = "ysolde", TurnIn = "", Requires = "", Intro = "Stand near each of the four gates for a moment, will you? They answer to warm blood. I want to know which of them wakes first.", Outro = "All four? Then they know you now. Remember that, when one of them opens.", Xp = 70, Gold = 140, Objectives = { O(ObjectiveKind.Reach, "gate_ember", 1, "Stand before the Ember Throat"), O(ObjectiveKind.Reach, "gate_frost", 1, "Stand before the White Silence"), O(ObjectiveKind.Reach, "gate_grove", 1, "Stand before the Drowned Garden"), O(ObjectiveKind.Reach, "gate_storm", 1, "Stand before the Broken Sky") } },
@@ -50,22 +50,33 @@ namespace TypeO
                 new QuestDef { Id = "beast_pens", Title = "The beast pens", Giver = "ysolde", Requires = "four_doors", Intro = "The Gate of Embers is awake, and I hear dogs behind it. Many. The lord of that fortress keeps pens east of his outer ward. Empty them before they find the way up to us.", Outro = "Quiet on the other side. Even the gate breathes easier.", Xp = 240, Gold = 420, Objectives = { O(ObjectiveKind.ClearCamp, "The Beast Pens", 1, "Clear the Beast Pens in Cinderhold") } }
             });
             for (int d = 2; d <= CryptRoom.Depth; d++) { var q = new QuestDef { Id = "floor_" + d, Title = "Floor " + d, Giver = "ilse", Intro = "The portal keeps sinking. Another floor, another keeper. Go, before it learns your name.", Outro = "One floor quieter. I marked it on the wall, with your name beside it.", Xp = 200 + 60 * d, Gold = 300 + 120 * d }; q.Objectives.Add(O(ObjectiveKind.ClearCamp, "seal", 2, "Break the seals")); q.Objectives.Add(O(ObjectiveKind.Kill, "crypt_abbot", 1, "Slay the keeper")); Log.Defs[q.Id] = q; Log.State[q.Id] = QuestState.Available; }
-            if (Pending != null) { Log.Restore(Pending); Pending = null; } Log.Updated += q => Hud.Feed("Quest: " + q.Title, new Color(1f, 0.85f, 0.45f)); Smith.Worked = w => Event(ObjectiveKind.Reach, w); if (_hooked) return; _hooked = true; EnemyBrain.Killed += e => { if (e != null && e.Def != null) Log?.Event(ObjectiveKind.Kill, e.Def.Id); };
+            foreach (var line in Sagas) foreach (var q in line.Parts) { Log.Defs[q.Id] = q; Log.State[q.Id] = QuestState.Available; }
+            if (Pending != null) { Log.Restore(Pending); Pending = null; } Log.Updated += q => Hud.Feed("Quest: " + q.Title, new Color(1f, 0.85f, 0.45f)); Smith.Worked = w => Event(ObjectiveKind.Reach, w); if (_hooked) return; _hooked = true; EnemyBrain.Killed += e => { if (e == null || e.Def == null) return; Log?.Event(ObjectiveKind.Kill, e.Def.Id); if (e.IsElite) Log?.Event(ObjectiveKind.Kill, "elite", 1, true); if (e.IsBoss) Log?.Event(ObjectiveKind.Kill, "boss", 1, true); };
         }
+
+        /// <summary>The long quest lines for the legendary sets (Resources/Data/saga.txt), new for every session.</summary>
+        public static System.Collections.Generic.List<Saga.Line> Sagas = new System.Collections.Generic.List<Saga.Line>();
 
         public static void Event(ObjectiveKind k, string target) => Log?.Event(k, target);
 
         /// <summary>Take a quest. Chests opened before this moment count too: they open only once, so the quest could never end otherwise.</summary>
         public static bool Accept(string id) { if (Log == null || !Log.Start(id)) return false; CountChests(); return true; }
         /// <summary>Village chests already opened (LootChest.Taken is kept in the save) into the quest. Also repairs an older save that got stuck.</summary>
-        public static void CountChests() { int n = 0; foreach (var k in LootChest.Taken) if (k.StartsWith("peak_")) n++; Log?.AtLeast(ObjectiveKind.Reach, "village_chest", n); int read = 0; foreach (var k in LootChest.Taken) if (k.StartsWith("read_nine_")) read++; Log?.AtLeast(ObjectiveKind.Reach, "remnant", read); }
+        public static void CountChests() { int n = 0; foreach (var k in LootChest.Taken) if (k.StartsWith("peak_")) n++; Log?.AtLeast(ObjectiveKind.Reach, "village_chest", n); int read = 0; foreach (var k in LootChest.Taken) if (k.StartsWith("read_nine_")) read++; Log?.AtLeast(ObjectiveKind.Reach, "remnant", read); int pages = 0; foreach (var k in LootChest.Taken) if (k.StartsWith("read_")) pages++; Log?.AtLeast(ObjectiveKind.Reach, "remnant_page", pages); }
+
+        /// <summary>An heirloom with its magic rolled at the level of the hero: into the bag, or at the feet when the bag is full.</summary>
+        public static ItemStack Give(string item)
+        {
+            var pc = PlayerController.Instance; var d = ItemDb.Get(item); if (d == null || pc == null) return null; var s = new ItemStack(d); if (d.Gear) LootTable.Roll(s, new Rng((uint)UnityEngine.Random.Range(1, int.MaxValue)), pc.Progress.Level); if (!pc.Bag.AddStack(s)) LootDrop.Drop(s, pc.transform.position, null, true);
+            var c = BackpackUi.Rar[d.rarity]; Juice.Pillar(pc.transform.position, c, 1.8f, 12f, 1.6f); Strike.Star4(pc.transform.position + Vector3.up * 1.6f, 2.4f, c); return s;
+        }
 
         public static void TurnIn(string id)
         {
             var pc = PlayerController.Instance; if (Log == null || pc == null) return;
             var (xp, gold) = Log.TurnIn(id);
             if (xp <= 0) return; Juice.Quest(true);
-            pc.Progress.AddXp(xp); pc.Bag.Ashes += gold;
+            pc.Progress.AddXp(xp); pc.Bag.Ashes += gold; if (Give(Log.Defs[id].Reward) is { } got) { Hud.Toast($"{got.Def.name} is yours!"); Sfx.Play("key", pc.transform.position); return; }
             Hud.Toast($"Quest complete! +{xp} xp, +{gold} ashes"); Sfx.Play("key", pc.transform.position);
         }
     }

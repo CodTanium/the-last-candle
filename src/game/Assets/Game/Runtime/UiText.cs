@@ -12,6 +12,8 @@ namespace TypeO
         public static int Drawn;   // counted for the game test
         static readonly Color Shadow = new Color(0f, 0f, 0f, 0.85f);
 
+        /// <summary>How high a text becomes at this width.</summary>
+        public static float High(string text, GUIStyle style, float width) { bool w = style.wordWrap; style.wordWrap = true; float h = style.CalcHeight(new GUIContent(text), width); style.wordWrap = w; return h; }
         public static void Label(Rect r, string text) => Label(r, text, GUI.skin.label);
         public static void Label(Rect r, string text, GUIStyle style)
         {

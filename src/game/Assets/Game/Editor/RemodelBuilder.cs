@@ -89,7 +89,7 @@ namespace TypeO.EditorTools
         }
         static Material Skin(string dir, Part p)
         {
-            var c = Picture($"{dir}/{p.set}_Color.png", true, false); var n = Picture($"{dir}/{p.set}_Normal.png", false, true); var k = Picture($"{dir}/{p.set}_Mask.png", false, false); var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var c = Picture($"{dir}/{p.set}_Color.png", true, false); var n = Picture($"{dir}/{p.set}_Normal.png", false, true); var k = Picture($"{dir}/{p.set}_Mask.png", false, false); var m = new Material(Shader.Find("NewGame/Flesh"));
             m.SetTexture("_BaseMap", c); m.SetColor("_BaseColor", Color.white); if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
             if (k != null) { m.SetTexture("_MetallicGlossMap", k); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 1f); m.SetTexture("_OcclusionMap", k); m.SetFloat("_OcclusionStrength", 1f); m.EnableKeyword("_OCCLUSIONMAP"); }
             if (p.doubleSided) { m.SetFloat("_Cull", 0f); m.doubleSidedGI = true; }

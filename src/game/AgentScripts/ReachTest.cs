@@ -1,7 +1,7 @@
 using System.Collections.Generic; using System.Linq; using UnityEditor; using UnityEngine; using TypeO; using TypeO.Core;
 /// <summary>How far each weapon really hits, next to how long it is in the hand; pictures r_<class>.png  (t.sh ReachTest 40 Dungeon)</summary>
 public static class ReachTest { static string _log=""; static IEnumerator<float> _run; static float _t; static int _f;
-  public static string Go(){ if(PlayerController.Instance==null||Time.timeSinceLevelLoad<2.5f) return "wait"; _log=""; Session.NoFiles=true; _run=Run(); EditorApplication.update+=Tick; SessionState.SetString("reach","running"); return "reach on"; }
+  public static string Go(){ if(PlayerController.Instance==null||Time.timeSinceLevelLoad<2.5f) return "wait"; _log=""; Session.NoFiles=true; TypeO.Pz.Off=true; _run=Run(); EditorApplication.update+=Tick; SessionState.SetString("reach","running"); return "reach on"; }
   static void Tick(){ if(Time.realtimeSinceStartup<_t||Time.frameCount<_f) return; bool more=false; try{ more=Application.isPlaying&&_run.MoveNext(); }catch(System.Exception e){ _log+="EX "+e.Message+e.StackTrace; } SessionState.SetString("reach",(more?"running ":"done ")+_log); if(!more){ EditorApplication.update-=Tick; return; } _t=Time.realtimeSinceStartup+_run.Current; _f=Time.frameCount+2; }
   public static string Read()=>SessionState.GetString("reach",""); static void Shot(string n)=>ScreenCapture.CaptureScreenshot($"Temp/shots/r_{n}.png");
   static IEnumerator<float> Run(){ var pc=PlayerController.Instance; pc.Actor.Health.InvulnerableTime=9999; Hud.Help(false); foreach(var e in Object.FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None)) Object.Destroy(e.gameObject); yield return .3f; var home=pc.transform.position; CameraRig.SetZoomNow(.55f);

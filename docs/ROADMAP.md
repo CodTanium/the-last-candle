@@ -9,7 +9,7 @@
 
 ## Now: the order of 2026-12-29
 1. Movement from real gait numbers: feet that stand on slopes and steps, hips and chest that turn against each other, limits for every joint. **Done for the hero, waits for the owner to look.** Also done: new waterfalls ([how](WATERFALLS.md)).
-2. Lighter effects for normal blows and spells in big packs.
+2. Lighter effects for normal blows and spells in big packs. **Done for normal blows; the slowest moments with spells are still open.**
 3. Backpack: the whole hero in view, clearer icons, what each item gives.
 4. Legendary sets from long questlines.
 5. More spells, and combinations of blows and spells.
@@ -19,6 +19,8 @@
 9. Statues and story finds on all maps, and a fifth portal by the candle.
 
 ## Also done (2026-12-30)
+A sharper picture, more detail on 281 models, solid things on all maps, red marks only from bosses, finer light with mirrors in water, and tabs in the inventory ([PICTURE](PICTURE.md)).
+
 The year and the citizens, the map and autorun, the farmland with the farmin skills, the airship, the realm window, the new person window and the seven cellars. Next on this road:
 1. A quest line that starts in the cellars ([CELLARS](CELLARS.md)).
 2. More farmin nodes, seeds and dishes ([FARMING](FARMING.md)).

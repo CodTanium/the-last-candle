@@ -33,7 +33,8 @@ Shader "TypeO/Atmosphere"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS
-            #define STEPS 22
+            #define STEPS 32
+            float _NGCanopy; float Lobe(float mu, float g) { return (1.0 - g * g) / (4.0 * pow(abs(1.0 + g * g - 2.0 * g * mu), 1.5)); }   // Henyey and Greenstein: how much light goes on in this direction
 
             float Thick(float3 p)
             {
@@ -54,7 +55,7 @@ Shader "TypeO/Atmosphere"
                 float top = _AirFog.z + 5.5 / max(_AirFog.y, 0.05) * 0.8, t0 = 0.0, t1 = far;   // only the part of the ray inside the fog
                 if (o.y > top) t0 = d.y < -1e-4 ? (top - o.y) / d.y : far; else if (d.y > 1e-4) t1 = min(far, (top - o.y) / d.y);
                 int2 px = int2(i.positionCS.xy) & 3; float j = frac((px.x * 5 + px.y * 11) / 16.0 + 0.03125); float3 sum = 0; float T = 1.0; Light sun = GetMainLight();
-                float mu = dot(d, sun.direction), g = 0.55, phase = 0.35 + _AirSun.w * (1.0 - g * g) / (4.0 * pow(abs(1.0 + g * g - 2.0 * g * mu), 1.5));
+                float mu = dot(d, sun.direction), phase = 0.32 + _AirSun.w * (0.62 * Lobe(mu, 0.68) + 0.38 * Lobe(mu, -0.25));   // two lobes: bright toward the sun, and a soft one back to the eye, or a camera that looks down would never see a beam
                 if (t1 > t0)
                 {
                     float dt = (t1 - t0) / STEPS;
@@ -64,6 +65,8 @@ Shader "TypeO/Atmosphere"
                         #if defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS)
                         s = MainLightRealtimeShadow(TransformWorldToShadowCoord(p)); s = lerp(s, 1.0, saturate((length(p - o) - 60.0) / 20.0));
                         #endif
+                        if (_NGCanopy > 0.01) { float2 q = p.xz - sun.direction.xz / max(sun.direction.y, 0.25) * (p.y - 14.0) + float2(sin(_AirWind.z * 0.5), cos(_AirWind.z * 0.37)) * 0.28; float hole = SAMPLE_TEXTURE2D_LOD(_AirNoise, sampler_AirNoise, q * 0.052, 0).r * 0.6 + SAMPLE_TEXTURE2D_LOD(_AirNoise, sampler_AirNoise, q * 0.13, 0).g * 0.4; s *= lerp(1.0, smoothstep(0.50, 0.62, hole) * 3.2, _NGCanopy); }   // beams through the leaves
+
                         float e = exp(-a * dt); sum += T * (1.0 - e) * (_AirColor.rgb + _AirSun.rgb * phase * s); T *= e;
                     }
                 }
@@ -104,7 +107,7 @@ Shader "TypeO/Atmosphere"
                 // fog: 4 x 4 pixels of the small picture that lie at the same depth (hides the pattern of the steps, keeps the edges)
                 float2 ts = _BlitTexture_TexelSize.xy, base = (floor(uv / ts - 0.5) + 0.5) * ts; half4 sum = 0; float ws = 0;
                 for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) { float2 q = base + float2(x, y) * ts; float zz = LinearEyeDepth(SampleSceneDepth(q), _ZBufferParams); float w = 1.0 / (0.02 + abs(zz - z) / max(z, 1.0) * 6.0); sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, q, 0) * w; ws += w; }
-                half4 fog = sum / ws; float3 col = fog.rgb; float T = fog.a;
+                half4 fog = sum / ws; float3 col = fog.rgb * (1.0 + (InterleavedGradientNoise(i.positionCS.xy, 0) - 0.5) * 0.03); float T = fog.a;
                 if (_AirFall.x + _AirFall.y > 0.003)
                 {
                     float3 o = _WorldSpaceCameraPos, end = WorldAt(uv, RawFar()); float3 d = normalize(end - o), fw = -UNITY_MATRIX_V[2].xyz, rt = UNITY_MATRIX_V[0].xyz, up = UNITY_MATRIX_V[1].xyz; d /= max(dot(d, fw), 0.05); float a = 0.0;

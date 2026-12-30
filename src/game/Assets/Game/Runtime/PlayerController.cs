@@ -36,7 +36,7 @@ namespace TypeO
         {
             var d = new SaveData { Level = Progress.Level, Xp = Progress.Xp, SkillPoints = Progress.SkillPoints, Gold = 0,
                                    HealthFraction = Mathf.Max(0.1f, Actor.Health.Fraction), Map = map };
-            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.AddRange(FarmBook.S.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); if (Session.Detour > 0) d.Pack.Add("r|" + Session.Detour); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
+            d.Pack.AddRange(Bag.Lines()); d.Pack.AddRange(Power.Lines()); d.Pack.AddRange(FarmBook.S.Lines()); d.Pack.AddRange(MarketBook.M.Lines(MarketBook.Now)); d.Pack.AddRange(HomeBook.Lines()); d.Pack.AddRange(Scars.Lines()); d.Pack.Add("d|" + CryptRoom.Depth); d.Pack.Add(HeroLook.Line()); if (Session.Detour > 0) d.Pack.Add("r|" + Session.Detour); foreach (var c in LootChest.Taken) d.Pack.Add("c|" + c);
             foreach (var kv in Tree.Ranks) d.Tree[kv.Key] = kv.Value;
             if (QuestBook.Log != null) d.Quests = QuestBook.Log.Snapshot();
             return d;
@@ -46,11 +46,16 @@ namespace TypeO
         {
             Progress.Restore(d.Level, d.Xp, d.SkillPoints);
             if (d.Pack.Count > 0) { Bag.Load(d.Pack); Power.Load(d.Pack); }
-            LootChest.Taken.Clear(); foreach (var l in d.Pack) if (l.StartsWith("c|")) LootChest.Taken.Add(l.Substring(2)); Year.Load(); FarmBook.S.Load(d.Pack);
+            LootChest.Taken.Clear(); foreach (var l in d.Pack) if (l.StartsWith("c|")) LootChest.Taken.Add(l.Substring(2)); Year.Load(); FarmBook.S.Load(d.Pack); MarketBook.M.Load(d.Pack, MarketBook.Now); HomeBook.Load(d.Pack); Scars.Load(d.Pack); HeroLook.Load(d.Pack);
             Tree.Ranks.Clear(); foreach (var kv in d.Tree) Tree.Ranks[kv.Key] = kv.Value; Tree.Reapply();
             Actor.Health.Revive(d.HealthFraction);
             if (d.Quests.Count > 0) { if (QuestBook.Log != null) QuestBook.Log.Restore(d.Quests); else QuestBook.Pending = d.Quests; }
             QuestBook.CountChests();
+        }
+        /// <summary>New clothes: another body in the place of the old one, with everything that hangs on it.</summary>
+        public void Redress()
+        {
+            if (Body == null) return; if (Visual != null) { Visual.gameObject.SetActive(false); Visual.transform.SetParent(null, false); Destroy(Visual.gameObject); } if (_fx != null) { Destroy(_fx); _fx = null; Actor.OnHit -= Struck; } _motion = null; SetAura.Forget(); Visual = HeroLook.Make(Body, HeroLook.Key); _look = null; Look();
         }
         public AbilityDef[] Bar => new[] { Cleave, Sunder, Leap, Shout };
         public Vector3 PlanarVelocity => _vel; public Vector3 RealVelocity { get; private set; } HeroFx _fx;
@@ -79,7 +84,7 @@ namespace TypeO
             Tree = new SkillTree(Actor.Stats, SkillTree.WardenTree());
             Cleave = GameData.Ability("cleave", WardenKit.Cleave); Sunder = GameData.Ability("sunder", WardenKit.Sunder);
             Leap = GameData.Ability("leap", WardenKit.LeapStrike); Shout = GameData.Ability("shout", WardenKit.IronShout);
-            Bag.Starter(Title.Callings[Title.Calling].weapon, Title.Callings[Title.Calling].spell);
+            { var call = Title.Callings[Title.Calling]; Bag.Starter(call.weapon, call.spell, call.name.ToLowerInvariant()); }
             Input = new GameInput();
             _path = new NavMeshPath();
             _groundMask = LayerMask.GetMask("Default", "Ground");
@@ -283,7 +288,7 @@ namespace TypeO
         void HitArea(AbilityDef a, Vector3 origin, Vector3 fwd, float range, float arc)
         {
             var targets = Actor.Query(origin, fwd, range, arc, Team.Player);
-            var spec = a.ToHit(); if (a.Id is "cleave" or "sunder" or "leap") Power.Imbue(ref spec, Power.Element); Power.Show(a, origin, fwd, range, arc, targets.Count > 0);
+            var spec = a.ToHit(); spec.Plain = a.Id == "cleave"; if (a.Id is "cleave" or "sunder" or "leap") Power.Imbue(ref spec, Power.Element); Power.Show(a, origin, fwd, range, arc, targets.Count > 0);
             foreach (var t in targets)
             {
                 var reaction = t.TakeHit(spec, Actor, origin);
@@ -297,7 +302,8 @@ namespace TypeO
                 }
             }
             if (targets.Count > 0 && a.Generate > 0f) Fury.Gain(a.Generate, 1f + Actor.Stats[StatId.ResourceGen]);
-            if (targets.Count > 0) CameraRig.Kick(fwd, 0.12f + 0.3f * a.Weight);   // layer 2: the view moves with the blow
+            if (a.Id is "cleave" or "sunder" or "leap") { SetPowers.Blow(Power, a, origin, fwd, targets); Combos.Did(a.Id == "cleave" ? Power.Combo >= 5 ? "spin" : Power.Combo == 3 ? "third" : "blow" : a.Id, "", "", fwd, range); }
+            if (targets.Count > 0 && a.Id != "cleave") CameraRig.Kick(fwd, 0.12f + 0.3f * a.Weight);   // layer 2: the view moves with the blow
             Physical.Push(origin, fwd, range + 0.4f, arc, 2.5f + 4.5f * a.Weight);
             Sfx.Play("swing", origin, 0.45f, a.Weight >= 0.7f ? 0.8f : 1f);
         }
@@ -307,7 +313,7 @@ namespace TypeO
         {
             if (!Actor.Alive) return;
             Kills++; float worth = e.Actor.XpValue * (e.Small ? 0.25f : 1f); Progress.AddXp(worth); Bag.Ashes += Mathf.CeilToInt(worth * Random.Range(0.4f, 0.7f));   // helpers a boss calls are worth little: nobody can farm them
-            Power.Killed(e, e.Actor.HitWhileStunned);
+            Power.Killed(e, e.Actor.HitWhileStunned); SetPowers.Slain(Power, e);
             if (Random.value < 0.05f) { Potions.Refill(); Hud.Toast("Potion refilled"); }
         }
 
@@ -334,7 +340,7 @@ namespace TypeO
             Actor.Health.InvulnerableTime = WardenKit.DodgeIFrames;
             Cooldowns.Start("dodge", WardenKit.DodgeCooldown);
             Visual?.Dodge(WardenKit.DodgeTime);
-            _face = _dodgeDir; _hasTarget = false; _attackTarget = null;
+            _face = _dodgeDir; _hasTarget = false; _attackTarget = null; SetPowers.Dodged(Power); Combos.Did("dodge");
         }
 
         float _dodgeSpeed = 15f;
@@ -379,10 +385,10 @@ namespace TypeO
             {
                 var a = Runner.Current;
                 if (a.Shape == AbilityShape.Leap) return Vector3.zero;   // position driven in ApplyMotion
-                if (Runner.Phase == AttackPhase.Active && a.Lunge > 0f) return _face * (a.Lunge / Mathf.Max(0.02f, a.Active));
+                var go = CameraRelative(Input.MoveVector); bool aside = go.sqrMagnitude > 0.01f && Vector3.Dot(go.normalized, _face) < 0.3f;   // he runs aside or back while he strikes: no jerk of a lunge against his own way
+                if (Runner.Phase == AttackPhase.Active && a.Lunge > 0f && !aside) return _face * (a.Lunge / Mathf.Max(0.02f, a.Active));
                 float free = Runner.Phase == AttackPhase.Recovery ? 0.5f : 1f - a.MoveLock;
-                var mv = CameraRelative(Input.MoveVector);
-                return mv * speed * free;
+                return go * speed * (aside ? 0.5f : free);
             }
             var wasd = CameraRelative(Input.MoveVector);
             if (wasd.sqrMagnitude > 0.01f) { _hasTarget = false; _attackTarget = null; return wasd * speed; }
@@ -469,7 +475,7 @@ namespace TypeO
                 if (_motion != null && Time.time > _watchAt) { _watchAt = Time.time + 0.25f; _motion.Watch = Foe(9f); }
                 var real = _cc.velocity - Actor.Knockback; real.y = 0f; if (Time.deltaTime > 0f) RealVelocity = Vector3.Lerp(RealVelocity, Vector3.ClampMagnitude(real, _vel.magnitude + 0.5f), 1f - Mathf.Exp(-35f * dt)); Visual.Stepping(RealVelocity);   // the way really covered: legs stop at a wall
                 var cur = Runner.Current;   // trail from the second half of the wind-up through the first part of recovery
-                Visual.SetTrail(cur != null && cur.Shape != AbilityShape.Self && (Runner.Phase == AttackPhase.Active || (Runner.Phase == AttackPhase.Windup && Runner.PhaseTime > cur.Windup * 0.5f) || (Runner.Phase == AttackPhase.Recovery && Runner.PhaseTime < 0.12f)));
+                Visual.SetTrail(cur != null && cur.Id != "cleave" && cur.Shape != AbilityShape.Self && (Runner.Phase == AttackPhase.Active || (Runner.Phase == AttackPhase.Windup && Runner.PhaseTime > cur.Windup * 0.5f) || (Runner.Phase == AttackPhase.Recovery && Runner.PhaseTime < 0.12f)));
                 Visual.Dead(!Actor.Alive);
                 if (Actor.Health.Staggered && !_wasStaggered) { if (_blow >= 0.75f) Visual.Act(CharacterVisual.Move.Knock, 0.3f); else Visual.Hit(); }
                 _wasStaggered = Actor.Health.Staggered;

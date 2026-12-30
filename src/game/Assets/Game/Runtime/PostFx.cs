@@ -16,7 +16,7 @@ namespace TypeO
         public static PostFx Instance { get; private set; }
         public static bool Active => Instance != null && Instance._vol != null && Instance._vol.enabled;
         Volume _vol;
-        ColorAdjustments _ca; ColorCurves _cu; SplitToning _split; Vignette _vig; Bloom _bloom; ShadowsMidtonesHighlights _smh;
+        ColorAdjustments _ca; ColorCurves _cu; SplitToning _split; Vignette _vig; Bloom _bloom; ShadowsMidtonesHighlights _smh; LiftGammaGain _lift; static readonly int NNight = Shader.PropertyToID("_NGNight");
         Color _tint = Color.white, _fog;
         bool _world;
         Light _heroLight, _key;
@@ -57,6 +57,7 @@ namespace TypeO
             _ca = p.Add<ColorAdjustments>(true);
             _ca.postExposure.Override(0.2f); _ca.contrast.Override(26f); _ca.saturation.Override(-18f); _ca.colorFilter.Override(Color.white);
             _smh = p.Add<ShadowsMidtonesHighlights>(true);
+            _lift = p.Add<LiftGammaGain>(true); _lift.lift.Override(new Vector4(1f, 1f, 1f, 0f));   // set each picture: at night the darkest things turn dark blue, not black
             _smh.shadows.Override(new Vector4(0.92f, 0.98f, 1.10f, 0.02f));       // cool shadows, a little open so nothing drowns in black
             _smh.highlights.Override(new Vector4(1.02f, 1.0f, 0.97f, 0f));         // neutral highlights: only fire is warm
             _split = p.Add<SplitToning>(true); _split.shadows.Override(new Color(0.44f, 0.49f, 0.56f)); _split.highlights.Override(new Color(0.52f, 0.50f, 0.485f)); _split.balance.Override(-12f);   // film: blue-violet in the dark, a breath of rose in the light
@@ -87,6 +88,7 @@ namespace TypeO
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (data != null && !data.renderPostProcessing) { data.renderPostProcessing = true; data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; }
             }
+            float dark = Village.Current != null ? Shader.GetGlobalFloat(NNight) : 0f; _lift.lift.value = new Vector4(1f - 0.015f * dark, 1f, 1f + 0.03f * dark, 0.0035f * dark);
             var pc = PlayerController.Instance; if (pc == null) return;
             if (Village.Current != null || Fortress.Current != null || Outland.Current != null)
             {

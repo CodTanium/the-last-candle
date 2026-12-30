@@ -24,12 +24,12 @@ namespace TypeO
 
         public static void Release(string kind, AbilityDef a, HeroPower p, Actor by, Vector3 at, Vector3 fwd, float range, Color c)
         {
-            Used++; var h = new HitSpec { BaseDamage = a.Damage * 0.45f, Type = DamageType.Physical, Force = 3f, PoiseDamage = a.Poise * 0.5f, Weight = 0.5f }; p.Imbue(ref h, p.Element, 0.6f); var chest = at + Vector3.up * 1.1f;
+            Used++; var h = new HitSpec { BaseDamage = a.Damage * 0.45f, Type = DamageType.Physical, Force = 3f, PoiseDamage = a.Poise * 0.5f, Weight = 0.5f, Plain = true }; p.Imbue(ref h, p.Element, 0.6f); var chest = at + Vector3.up * 1.1f;
             switch (kind)
             {
                 case "knives": h.BaseDamage *= 0.7f; for (int i = -2; i <= 2; i++) SpellBolt.Fire(chest + fwd * 0.5f, Quaternion.Euler(0, i * 13f, 0) * fwd, 21f, h, by, c, 0f, 0.14f, false, 0.2f); break;
-                case "wave": Hit(h, by, at, fwd, range + 0.6f, 120f); Strike.Slash(p.transform, fwd, range + 0.6f, 120f, Strike.Cut.Right, c, 0.8f, 0.45f); break;
-                case "cleaver": h.ApplyPoisonDps = 3f; h.BaseDamage *= 0.4f; Hit(h, by, at, fwd, range, 100f); Gore.Scorch(at + fwd * range * 0.7f, 0.7f); break;
+                case "wave": Hit(h, by, at, fwd, range + 0.6f, 120f); break;
+                case "cleaver": h.ApplyPoisonDps = 3f; h.BaseDamage *= 0.4f; Hit(h, by, at, fwd, range, 100f); break;
                 case "whirl": h.ApplyPoisonDps = 3f; p.StartCoroutine(Whirl(h, by, p, range, c)); break;
                 case "quake": p.StartCoroutine(Quake(h, by, at, fwd, c)); break;
                 case "pierce": p.StartCoroutine(Pierce(h, by, p, fwd, range, c)); break;
@@ -39,17 +39,17 @@ namespace TypeO
         /// <summary>Axe: two more turns after the spin.</summary>
         static IEnumerator Whirl(HitSpec h, Actor by, HeroPower p, float r, Color c)
         {
-            for (int i = 0; i < 2; i++) { yield return new WaitForSeconds(0.16f); if (!by.Alive) yield break; Strike.Slash(p.transform, p.transform.forward, r, 360f, Strike.Cut.Spin, c, 0.7f, 0.3f); Sfx.Play("swing", p.transform.position, 0.6f, 0.8f + i * 0.2f); Hit(h, by, p.transform.position, p.transform.forward, r, 360f); }
+            for (int i = 0; i < 2; i++) { yield return new WaitForSeconds(0.16f); if (!by.Alive) yield break; Sfx.Play("swing", p.transform.position, 0.6f, 0.8f + i * 0.2f); Hit(h, by, p.transform.position, p.transform.forward, r, 360f); }
         }
         /// <summary>Hammer: the ground breaks in a line and stuns.</summary>
         static IEnumerator Quake(HitSpec h, Actor by, Vector3 at, Vector3 fwd, Color c)
         {
-            h.BaseDamage *= 0.8f; for (int i = 0; i < 3; i++) { yield return new WaitForSeconds(0.09f); var q = at + fwd * (1.4f + i * 0.8f); Strike.Ground(q, 0.7f + i * 0.15f, c); Hit(h, by, q, fwd, 0.8f + i * 0.1f, 360f, 0.7f); CameraRig.Shake(0.15f); }
+            h.BaseDamage *= 0.8f; for (int i = 0; i < 3; i++) { yield return new WaitForSeconds(0.09f); var q = at + fwd * (1.4f + i * 0.8f); Hit(h, by, q, fwd, 0.8f + i * 0.1f, 360f, 0.7f); }
         }
         /// <summary>Spear: three quick thrusts through everybody in the line.</summary>
         static IEnumerator Pierce(HitSpec h, Actor by, HeroPower p, Vector3 fwd, float r, Color c)
         {
-            h.BaseDamage *= 0.75f; for (int i = 0; i < 3; i++) { yield return new WaitForSeconds(0.08f); if (!by.Alive) yield break; var d = Quaternion.Euler(0, (i - 1) * 9f, 0) * fwd; Strike.Slash(p.transform, d, r + 0.3f, 30f, Strike.Cut.Thrust, c, 0.5f, 0.25f); Sfx.Play("swing", p.transform.position, 0.45f, 1.5f + i * 0.15f); Hit(h, by, p.transform.position, d, r + 0.3f, 34f); }
+            h.BaseDamage *= 0.75f; for (int i = 0; i < 3; i++) { yield return new WaitForSeconds(0.08f); if (!by.Alive) yield break; var d = Quaternion.Euler(0, (i - 1) * 9f, 0) * fwd; Sfx.Play("swing", p.transform.position, 0.45f, 1.5f + i * 0.15f); Hit(h, by, p.transform.position, d, r + 0.3f, 34f); }
         }
     }
 }

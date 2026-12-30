@@ -33,7 +33,7 @@ namespace TypeO.EditorTools
                 }
                 polys = next;
             }
-            return polys;
+            return CutStair(polys);
         }
         static Vector3[] Half(Vector3[] p, System.Func<Vector3, float> f)
         { var o = new List<Vector3>(); for (int i = 0; i < p.Length; i++) { var a = p[i]; var b = p[(i + 1) % p.Length]; float x = f(a), y = f(b); if (x >= 0) o.Add(a); if (x > 0 && y < 0 || x < 0 && y > 0) o.Add(Vector3.Lerp(a, b, x / (x - y))); } return o.ToArray(); }

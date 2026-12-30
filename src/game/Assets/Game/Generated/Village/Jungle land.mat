@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 175aff022d34cd446b358302b002fc17, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DirtR:
+        m_Texture: {fileID: 2800000, guid: 45867b4d166c0004cb289255235421e1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Grass:
         m_Texture: {fileID: 2800000, guid: f7f76c0d8220c504f85f57fbaac12fe3, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -41,6 +45,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _PaveN:
         m_Texture: {fileID: 2800000, guid: a9700ca03bb520b499e7a668e8b32898, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PaveR:
+        m_Texture: {fileID: 2800000, guid: 3ace760fd114626419313717b5744114, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Rock:

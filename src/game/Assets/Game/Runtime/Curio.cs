@@ -12,9 +12,11 @@ namespace TypeO
     public sealed class Curio : MonoBehaviour
     {
         public string Kind = "bell", Key = "", Title = ""; [TextArea] public string Text = ""; public Transform Part; public GameObject Shows; public float Reach = 2.2f; public static readonly List<Curio> All = new List<Curio>(); void OnEnable() => All.Add(this); void OnDisable() => All.Remove(this); public static int Used;
+        /// <summary>Other scripts may lend this their own words and deed (the gong, the levers and the well of the colosseum). No words = nothing to do here now.</summary>
+        public System.Func<string> Ask; public System.Action Do;
         float _swing, _next; int _step; Quaternion _rest; bool Lit => LootChest.Taken.Contains("candle_" + Key);
-        public bool Near { get { var pc = PlayerController.Instance; return pc != null && !(Kind == "candle" && Lit) && (pc.transform.position - transform.position).WithY(0).sqrMagnitude < Reach * Reach && Mathf.Abs(pc.transform.position.y - transform.position.y) < 2.5f; } }
-        public string Prompt => Kind switch { "bell" => "ring the bell", "drink" => "drink", "wish" => "throw 20 ashes and wish", "scope" => "look through the glass", "dummy" => "hit the dummy", "pet" => "pet " + Title, "eat" => "eat something warm", "fortune" => "hear your fortune (50 ashes)", "door" => Title, "lute" => "play a chord", "candle" => "light the candle", "board" => "read: " + Title, "terminal" => "type a command", _ => Title };
+        public bool Near { get { var pc = PlayerController.Instance; return pc != null && !(Ask != null && Ask() == "") && !(Kind == "candle" && Lit) && (pc.transform.position - transform.position).WithY(0).sqrMagnitude < Reach * Reach && Mathf.Abs(pc.transform.position.y - transform.position.y) < 2.5f; } }
+        public string Prompt => Ask != null ? Ask() : Kind switch { "bell" => "ring the bell", "drink" => "drink", "wish" => "throw 20 ashes and wish", "scope" => "look through the glass", "dummy" => "hit the dummy", "pet" => "pet " + Title, "eat" => "eat something warm", "fortune" => "hear your fortune (50 ashes)", "door" => Title, "lute" => "play a chord", "candle" => "light the candle", "board" => "read: " + Title, "terminal" => "type a command", _ => Title };
         void Start() { if (Part != null) _rest = Part.localRotation; if (Shows != null) Shows.SetActive(Kind != "candle" || Lit); }
         void Update()
         {
@@ -28,7 +30,7 @@ namespace TypeO
         static void Give(PlayerController pc, int i, float time) { var g = Gifts[i % Gifts.Length]; if (pc.Power == null) return; pc.Power.Boost(g.k, g.a, time, g.n, g.i); Hud.Toast($"{g.n}: {g.k switch { "speed" => "12% faster", "crit" => "+8% crit chance", "def" => "+24 armour", _ => "+2 health a second" }} for {time / 60f:0} minutes"); }
         public void Use()
         {
-            var pc = PlayerController.Instance; if (pc == null || Time.time < _next) return; _next = Time.time + 0.6f; Used++; QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "curio_" + Kind); var at = transform.position; pc.FaceTo((at - pc.transform.position).WithY(0f).normalized); var gold = new Color(1f, 0.8f, 0.4f);
+            var pc = PlayerController.Instance; if (pc == null || Time.time < _next) return; _next = Time.time + 0.6f; Used++; if (Do != null) { pc.FaceTo((transform.position - pc.transform.position).WithY(0f).normalized); Do(); return; } QuestBook.Event(TypeO.Core.ObjectiveKind.Reach, "curio_" + Kind); var at = transform.position; pc.FaceTo((at - pc.transform.position).WithY(0f).normalized); var gold = new Color(1f, 0.8f, 0.4f);
             switch (Kind)
             {
                 case "bell": _swing = 26f; Sfx.Play("bell_big", at, 0.7f); Fx.Ring(at, 5f, new Color(1f, 0.8f, 0.4f, 0.5f)); _next = Time.time + 2.5f; break;

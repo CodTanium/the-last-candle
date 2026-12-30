@@ -9,15 +9,27 @@ namespace TypeO.Core
     [Serializable]
     public sealed class ItemDef
     {
-        public string id = "", name = "", type = "", icon = "", desc = "", elem = "", kind = "", boost = "", @class = "", set = "", world = "";
-        public int rarity, stack = 1, value, lvl;
+        public string id = "", name = "", type = "", icon = "", desc = "", elem = "", kind = "", boost = "", @class = "", set = "", world = "", power = "";
+        public int rarity, stack = 1, value, lvl; /// <summary>An heirloom of a long quest line: its own numbers grow with the hero.</summary>
+        public bool grow; public int from = 1;
         public float dmg, spd = 1f, reach = 76f, poise = 1f, crit, def, hp, stam, mana, heal, stamina, spellpow, cd, amount, dur; public float[] tint;
         public bool Gear => type is "weapon" or "shield" or "head" or "chest" or "hands" or "legs" or "ring" or "amulet";
         public bool Equippable => Gear || type == "skill";
         public bool Quest => type == "quest"; /// <summary>A thing of the farm: it lives in the farmin bag and the farmin stash.</summary>
         public bool Farm => type is "seed" or "crop" || Farming.Made.ContainsKey(id);
     }
-    [Serializable] public sealed class SetDef { public string id = "", name = ""; public int pieces = 4; public float hp, def, crit, spellpow, dmg; }
+    /// <summary>One step of a set: from n worn pieces on it gives this.</summary>
+    [Serializable] public sealed class SetStep
+    {
+        public int n; public float hp, def, crit, spellpow, dmg, speed, move, mana; public string power = "", power2 = "";
+        public string Say { get { var l = new List<string>(); void P(float v, string t) { if (v != 0f) l.Add($"+{v * 100:0}% {t}"); } void F(float v, string t) { if (v != 0f) l.Add($"+{v:0} {t}"); } F(hp, "health"); F(def * 1.5f, "armour"); F(mana, "mana"); P(dmg, "damage"); P(crit, "crit"); P(spellpow, "spell power"); P(speed, "attack speed"); P(move, "move speed"); if (Powers.Text(power) is { } t) l.Add(t); if (Powers.Text(power2) is { } t2) l.Add(t2); return string.Join(", ", l); } }
+    }
+    [Serializable] public sealed class SetDef
+    {
+        public string id = "", name = ""; public int pieces = 4; public float hp, def, crit, spellpow, dmg; public List<SetStep> steps = new List<SetStep>(); List<SetStep> _all;
+        /// <summary>Every step in order; the bonus of a full set is the last one.</summary>
+        public List<SetStep> All { get { if (_all != null) return _all; _all = new List<SetStep>(steps ?? new List<SetStep>()); if (hp + def + crit + spellpow + dmg != 0f) _all.Add(new SetStep { n = pieces, hp = hp, def = def, crit = crit, spellpow = spellpow, dmg = dmg }); return _all = _all.OrderBy(q => q.n).ToList(); } }
+    }
 
     /// <summary>All items and sets. The Unity layer fills it from JSON.</summary>
     public static class ItemDb
@@ -34,7 +46,10 @@ namespace TypeO.Core
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         public bool Plain => EnchLvl == 0 && Mods.Count == 0 && Rank == 0 && Tier == 0 && !Lock;
         /// <summary>Smith work makes the thing itself stronger: 5% a rank, 8% a tier.</summary>
-        public float Boost => 1f + 0.05f * Rank + 0.08f * Tier;
+        public float Boost => (1f + 0.05f * Rank + 0.08f * Tier) * Grown;
+        /// <summary>Level of the hero, for heirlooms. The backpack keeps it right.</summary>
+        public static int Level = 1;
+        public float Grown => Def.grow ? 1f + (Def.type == "weapon" ? 0.022f : 0.05f) * Math.Max(0, Level - Def.from) : 1f;
         public string Key => $"{Def.id}:{Count}:{Ench}:{EnchLvl}:{string.Join(";", Mods.Select(m => $"{(int)m.Stat},{m.Flat.ToString("R", Inv)},{m.Pct.ToString("R", Inv)}"))}" + (Rank + Tier + Temper > 0 || Lock ? $":{Rank}:{Tier}:{Temper}:{(Lock ? 1 : 0)}" : "");
         public static ItemStack Parse(string s)
         {
@@ -65,6 +80,8 @@ namespace TypeO.Core
         public static readonly string[] Ores = { "ore_iron", "ore_silver", "ore_ember", "ore_void" }, EnchIds = { "iron", "silver", "ember", "void" }, EnchNames = { "Tempered", "Blessed", "Burning", "Veiled" };
         public const int FarmSize = 60, FarmStashSize = 120; public readonly ItemStack[] Bag = new ItemStack[Size], Stash = new ItemStack[Size], Farm = new ItemStack[FarmSize], FarmStash = new ItemStack[FarmStashSize]; public IEnumerable<ItemStack> FarmThings => Farm.Concat(FarmStash).Where(s => s != null); public readonly Dictionary<string, ItemStack> Worn = Slots.ToDictionary(s => s, _ => (ItemStack)null);
         public int Ashes, Banked, Forge; public Func<int> HeroLevel = () => 1; public Action<string> Say = _ => { }; public event Action Changed; readonly Stats _stats;
+        /// <summary>The unique powers that work now: from worn things and from sets.</summary>
+        public readonly HashSet<string> Powers = new HashSet<string>(); public bool Has(string power) => Powers.Contains(power);
         public Backpack(Stats stats) { _stats = stats; }
         public void Touch() { Apply(); Changed?.Invoke(); }
         public ItemStack Weapon => Worn["weapon"]; public ItemDef Skill(int i) => Worn["skill" + (i + 1)]?.Def;
@@ -72,6 +89,7 @@ namespace TypeO.Core
 
         void Apply()
         {
+            ItemStack.Level = HeroLevel();
             _stats.RemoveSource("gear"); void A(StatId s, float flat, float pct = 0f) { if (flat != 0f || pct != 0f) _stats.Add(new StatMod(s, flat, pct, "gear")); }
             foreach (var kv in Worn)
             {
@@ -80,9 +98,10 @@ namespace TypeO.Core
                 if (d.type == "weapon") { A(StatId.AttackSpeed, (d.spd - 1f) * 0.8f); if (s.Ench == "silver") A(StatId.CritChance, 0.04f * l); else if (s.Ench == "void") A(StatId.SpellPower, 0.08f * l); }
                 else switch (s.Ench) { case "iron": A(StatId.Armor, 7.5f * l); break; case "silver": A(StatId.CritChance, 0.03f * l); break; case "ember": A(StatId.MaxHealth, 12 * l); break; case "void": A(StatId.MaxMana, 12 * l); A(StatId.SpellPower, 0.05f * l); break; }
             }
-            foreach (var s in ItemDb.Sets.Values) if (SetCount(s.id) >= s.pieces) { A(StatId.MaxHealth, s.hp); A(StatId.Armor, s.def * 1.5f); A(StatId.CritChance, s.crit); A(StatId.SpellPower, s.spellpow); A(StatId.Damage, s.dmg); }
+            Powers.Clear(); foreach (var s in Worn.Values) if (s != null && s.Def.power != "") Powers.Add(s.Def.power);
+            foreach (var s in ItemDb.Sets.Values) { int n = SetCount(s.id); if (n < 2) continue; foreach (var q in s.All) if (q.n <= n) { A(StatId.MaxHealth, q.hp); A(StatId.Armor, q.def * 1.5f); A(StatId.CritChance, q.crit); A(StatId.SpellPower, q.spellpow); A(StatId.Damage, q.dmg); A(StatId.AttackSpeed, 0f, q.speed); A(StatId.MoveSpeed, 0f, q.move); A(StatId.MaxMana, q.mana); if (q.power != "") Powers.Add(q.power); if (q.power2 != "") Powers.Add(q.power2); } }
         }
-        public int SetCount(string set) => string.IsNullOrEmpty(set) ? 0 : Worn.Values.Count(s => s != null && s.Def.set == set);
+        public int SetCount(string set) => string.IsNullOrEmpty(set) ? 0 : Worn.Values.Where(s => s != null && s.Def.set == set).Select(s => s.Def.id).Distinct().Count();   // two equal rings count once
         /// <summary>Damage of the worn weapon as a multiplier (rusted sword = 1), with forge and enchant.</summary>
         public float WeaponMul { get { var w = Weapon; if (w == null) return 0.7f; return (0.55f + 0.45f * w.Def.dmg) * w.Boost * (1f + 0.1f * Forge) * (1f + (w.Ench == "iron" ? 0.06f : w.Ench == "ember" ? 0.12f : 0f) * w.EnchLvl); } }
 
@@ -132,7 +151,7 @@ namespace TypeO.Core
         public bool DoForge() { if (!CanForge) return false; Ashes -= ForgeCost; int n = 3; for (int i = 0; i < Size && n > 0; i++) while (n > 0 && Bag[i]?.Def.type == "material") { Take(i); n--; } Forge++; Touch(); return true; }
 
         // ---- salvage: steel gives iron, armour silver, jewels and magic void, fire ember
-        public static bool CanSalvage(ItemDef d) => !d.Quest && d.type is not ("ore" or "seed" or "crop") && d.id != "rusted_sword";
+        public static bool CanSalvage(ItemDef d) => !d.Quest && !d.grow && d.type is not ("ore" or "seed" or "crop") && d.id != "rusted_sword";
         public static Dictionary<string, int> Yield(ItemStack s, float luck)
         {
             var d = s.Def; var y = new Dictionary<string, int>(); void G(string o, int n) { if (n > 0) y[o] = (y.TryGetValue(o, out var v) ? v : 0) + n; } int r = d.rarity, c = s.Count;
@@ -155,9 +174,9 @@ namespace TypeO.Core
 
         /// <summary>The three scrolls of home town every hero gets once.</summary>
         public bool HomeGift;
-        public void Starter(string weapon = "rusted_sword", string spell = "skill_fireball")
+        public void Starter(string weapon = "rusted_sword", string spell = "skill_fireball", string calling = "")
         {
-            void W(string slot, string id) { if (ItemDb.Get(id) is { } d) Worn[slot] = new ItemStack(d); } W("weapon", weapon); W("head", "pilgrim_hood"); W("chest", "pilgrim_robe"); W("legs", "pilgrim_sandals"); W("shield", "wooden_buckler"); W("skill1", spell);
+            void W(string slot, string id) { if (ItemDb.Get(id) is { } d) Worn[slot] = new ItemStack(d); } W("weapon", weapon); W("head", "pilgrim_hood"); W("chest", "pilgrim_robe"); W("legs", "pilgrim_sandals"); foreach (var part in new[] { "head", "chest", "hands", "legs" }) W(part, "start_" + calling + "_" + part); W("shield", "wooden_buckler"); W("skill1", spell);
             Add("potion_red", 2); Add("potion_blue", 1); Add("scroll_might"); Touch();
         }
 
@@ -180,7 +199,7 @@ namespace TypeO.Core
         public static ItemStack Gear(Rng rng, int level, float find, string world = "")
         {
             int r = 0; float sum = 0f; var w = new float[5]; for (int i = 0; i < 5; i++) { w[i] = W[i] * (i >= 2 ? 1f + find : 1f) / (i < 2 ? 1f + find * 0.5f : 1f); sum += w[i]; } float x = rng.Range(0f, sum); while (r < 4 && x >= w[r]) x -= w[r++];
-            var pool = ItemDb.Items.Values.Where(d => d.Equippable && d.value > 0 && d.id != "rusted_sword" && d.rarity == r && d.lvl <= level + 3 && (d.world == "" || d.world == world)).ToList(); if (pool.Count == 0) pool = ItemDb.Items.Values.Where(d => d.Gear && d.rarity <= 1 && d.lvl <= level + 3 && d.world == "").ToList(); if (pool.Count == 0) return null;
+            var pool = ItemDb.Items.Values.Where(d => d.Equippable && d.value > 0 && !d.grow && d.id != "rusted_sword" && d.rarity == r && d.lvl <= level + 3 && (d.world == "" || d.world == world)).ToList(); if (pool.Count == 0) pool = ItemDb.Items.Values.Where(d => d.Gear && d.rarity <= 1 && d.lvl <= level + 3 && d.world == "").ToList(); if (pool.Count == 0) return null;
             var themed = world == "" ? null : pool.Where(d => d.world == world).ToList(); var s = new ItemStack(themed != null && themed.Count > 0 && rng.Chance(0.4f) ? themed[rng.Range(0, themed.Count)] : pool[rng.Range(0, pool.Count)]); if (s.Def.Gear) Roll(s, rng, level); return s;
         }
         public static void Roll(ItemStack s, Rng rng, int level)

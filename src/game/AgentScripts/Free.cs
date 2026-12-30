@@ -1,0 +1,3 @@
+using UnityEditor; using UnityEngine; using UnityEngine.Profiling;
+/// <summary>Gives memory back after many scene builds: empty scene, no undo, no unused assets.  ng.sh run Free Free.Go</summary>
+public static class Free { public static string Go(){ if(Application.isPlaying) return "playing"; long a=Profiler.GetTotalReservedMemoryLong(); UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene); Undo.ClearAll(); EditorUtility.UnloadUnusedAssetsImmediate(true); System.GC.Collect(); System.GC.WaitForPendingFinalizers(); System.GC.Collect(); return $"{a>>20} -> {Profiler.GetTotalReservedMemoryLong()>>20} MB, mono {Profiler.GetMonoHeapSizeLong()>>20}, gfx {Profiler.GetAllocatedMemoryForGraphicsDriver()>>20}"; } }

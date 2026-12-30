@@ -112,7 +112,7 @@ namespace TypeO
         public EnemyBrain Spawn(string id, Vector3 pos, bool elite)
         {
             if (NavMesh.SamplePosition(pos, out var hit, 3f, NavMesh.AllAreas)) pos = hit.position;
-            Fx.Ring(pos, 1.3f, new Color(1f, 0.35f, 0.1f, 0.8f)); Particles.Puff(pos, 1.5f);
+            Particles.Puff(pos, 1.5f);
             var e = Spawner.SpawnEnemy(id == BossId ? id : Realm.Who(id, Wave * 8 + _alive.Count % 3), pos, elite ? new[] { EliteAffix.Brutal } : new EliteAffix[0], null, Depth);
             _alive.Add(e); return e;
         }

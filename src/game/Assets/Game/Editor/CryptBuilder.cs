@@ -135,8 +135,8 @@ namespace TypeO.EditorTools
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor;
             cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 32f; cam.transform.rotation = Quaternion.Euler(50f, 45f, 0f); cam.transform.position = new Vector3(0, 1, -10) - cam.transform.forward * 18f;
 
-            var surface = level.AddComponent<NavMeshSurface>(); surface.collectObjects = CollectObjects.Children; surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
-            surface.BuildNavMesh(); Strew(level, 1.5f, null, 60f, HallLitter); Overwrite(surface.navMeshData, $"{Art}/NavMesh{(MapB ? "2" : "")}.asset", d => surface.navMeshData = d);
+            Relics(MapB ? "DungeonB" : "DungeonA"); var surface = level.AddComponent<NavMeshSurface>(); surface.collectObjects = CollectObjects.Children; surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh(); SolidFit.Fit(surface); Strew(level, 1.5f, null, 60f, HallLitter); Overwrite(surface.navMeshData, $"{Art}/NavMesh{(MapB ? "2" : "")}.asset", d => surface.navMeshData = d);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Scenes();

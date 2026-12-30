@@ -60,9 +60,10 @@ namespace TypeO
         static void Mark(Vector3 p, float size, Material m)
         {
             if (m == null || !Physics.Raycast(p + Vector3.up * 0.6f, Vector3.down, out var hit, 1.6f, Physical.Solid & ~(1 << Physical.HeroLayer), QueryTriggerInteraction.Ignore) || hit.collider.attachedRigidbody != null || hit.normal.y < 0.8f) return;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(go.GetComponent<Collider>()); go.name = "mark"; go.transform.SetPositionAndRotation(hit.point + Vector3.up * (0.014f + 0.004f * Random.value), Quaternion.Euler(90f, Random.Range(0f, 360f), 0f)); go.transform.localScale = Vector3.one * size;
+            GameObject go = null; while (_marks.Count >= Max && go == null) go = _marks.Dequeue(); if (go == null) { go = new GameObject("mark"); go.AddComponent<MeshFilter>().sharedMesh = FxPool.Quad; go.AddComponent<MeshRenderer>(); }   // the oldest mark moves
+            go.transform.SetPositionAndRotation(hit.point + Vector3.up * (0.014f + 0.004f * Random.value), Quaternion.Euler(90f, Random.Range(0f, 360f), 0f)); go.transform.localScale = Vector3.one * size;
             var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; _marks.Enqueue(go);
-            while (_marks.Count > Max) { var o = _marks.Dequeue(); if (o != null) Object.Destroy(o); }
+
         }
     }
 }

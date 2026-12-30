@@ -1,0 +1,56 @@
+// The map of the website: address -> page. Guard only hides pages; the real lock is on the server (needLogin, needAdmin).
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { useUser } from './lib/user.jsx';
+import Account from './pages/Account.jsx';
+import Admin from './pages/Admin.jsx';
+import Enter from './pages/Enter.jsx';
+import Hero from './pages/Hero.jsx';
+import Heroes from './pages/Heroes.jsx';
+import Home from './pages/Home.jsx';
+import Ladder from './pages/Ladder.jsx';
+
+function Guard({ role, children }) {
+  const { user } = useUser(), here = useLocation();
+  if (user === undefined) return <p className="soft">One moment...</p>;
+  if (!user) return <Navigate to="/login" replace state={{ from: here.pathname }} />;
+  if (role && user.role !== role) return <p className="bad">This page is only for admins.</p>;
+  return children;
+}
+
+export default function App() {
+  const { user, leave } = useUser();
+  return (
+    <>
+      <a className="skip" href="#main">To the page</a>
+      <header className="top">
+        <div className="wrap">
+          <Link className="brand" to="/">The Last Candle</Link>
+          <nav aria-label="Main">
+            {user && <NavLink to="/heroes">My heroes</NavLink>}
+            <NavLink to="/ladder">Hall of heroes</NavLink>
+            <a href="/wiki/">Wiki</a>
+            {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+          </nav>
+          <div className="me">
+            {user ? <><NavLink to="/account">{user.name}</NavLink><button className="quiet" onClick={() => leave()}>Log out</button></>
+              : user === null && <><NavLink to="/login">Log in</NavLink><Link className="button" to="/register">Create account</Link></>}
+          </div>
+        </div>
+      </header>
+      <main id="main" className="wrap">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Enter key="login" way="login" />} />
+          <Route path="/register" element={<Enter key="register" way="register" />} />
+          <Route path="/ladder" element={<Ladder />} />
+          <Route path="/heroes" element={<Guard><Heroes /></Guard>} />
+          <Route path="/heroes/:id" element={<Guard><Hero /></Guard>} />
+          <Route path="/account" element={<Guard><Account /></Guard>} />
+          <Route path="/admin" element={<Guard role="admin"><Admin /></Guard>} />
+          <Route path="*" element={<><h1>Too dark here</h1><p>This page does not exist. <Link to="/">Back to the light</Link></p></>} />
+        </Routes>
+      </main>
+      <footer><div className="wrap">The Last Candle, an open source game. <a href="/wiki/credits.html">Credits and licences</a> · <a href="https://github.com/CodTanium/the-last-candle">Source code</a></div></footer>
+    </>
+  );
+}

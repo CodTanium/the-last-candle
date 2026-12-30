@@ -43,13 +43,15 @@ namespace TypeO.EditorTools
             Closer(n, m); return _old[n] = Overwrite(m, $"{VArt}/Old {n}.mat");
         }
 
+        /// <summary>A place may dress the same surfaces in its own stone and cloth (the colosseum: sunlit marble without moss).</summary>
+        static Dictionary<string, string> _dress; static string Dressed(string n) => _dress != null && _dress.TryGetValue(n, out var o) ? o : n;
         /// <summary>Puts one piece down. Front of the piece = the way it looks at yaw. solid: 0 = nothing, 1 = its own shape stops the hero, 2 = only a trunk.</summary>
         static GameObject Old(string id, Vector3 at, float yaw, float size = 1f, int solid = 1, float room = -1f)
         {
             if (!_castling && InCastle(at.x, at.z, 1f)) return null; string path = Piece(id); var mi = AssetImporter.GetAtPath(path) as ModelImporter; if (mi == null) { Debug.LogWarning("[village] no piece " + id); return null; }
             if (!mi.isReadable || mi.importAnimation || mi.animationType != ModelImporterAnimationType.None) { mi.isReadable = true; mi.importAnimation = mi.importCameras = mi.importLights = false; mi.animationType = ModelImporterAnimationType.None; mi.importTangents = ModelImporterTangents.None; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab; mi.SaveAndReimport(); }
             var g = Model(path, _lv.transform, at, yaw, size); if (g == null) return null; g.name = "Old " + id;
-            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterials = r.sharedMaterials.Select(m => Kind(m.name.Split('.', ' ')[0])).ToArray(); r.shadowCastingMode = id == "slabs" || id == "plaza" || id == "pebbles" || id == "broadleaf" || id == "vines" ? ShadowCastingMode.Off : ShadowCastingMode.On; if (solid == 1) r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh; }
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterials = r.sharedMaterials.Select(m => Kind(Dressed(m.name.Split('.', ' ')[0]))).ToArray(); r.shadowCastingMode = id == "slabs" || id == "plaza" || id == "pebbles" || id == "broadleaf" || id == "vines" ? ShadowCastingMode.Off : ShadowCastingMode.On; if (solid == 1) r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh; }
             if (solid == 2) { var c = g.AddComponent<CapsuleCollider>(); c.radius = 0.35f; c.height = 4f; c.center = Vector3.up * 2f; } if (room > 0) Take(at.x, at.z, room); if (id == "fern" || id == "pebbles" || id == "broadleaf" || id == "slabs") { var lod = g.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(0.035f, g.GetComponentsInChildren<Renderer>()) }); lod.RecalculateBounds(); } return g;
         }
 

@@ -20,6 +20,7 @@ namespace TypeO.Core
     {
         public string Id = "", Title = "", Giver = "", TurnIn = "", Intro = "", Outro = "";
         public string Requires = "";        // previous quest id (chain)
+        public string Reward = "";          // item id: a legendary piece (Core/Saga.cs)
         public int Xp = 100, Gold = 50;
         public List<Objective> Objectives = new List<Objective>();
     }
@@ -49,14 +50,15 @@ namespace TypeO.Core
             State[id] = QuestState.Active; Recheck(Defs[id]); Updated?.Invoke(Defs[id]); return true;
         }
 
-        public void Event(ObjectiveKind kind, string target, int amount = 1)
+        /// <summary>only: this names a kind of thing (an elite, a combo) next to the plain event, so goals that take anything do not count it twice.</summary>
+        public void Event(ObjectiveKind kind, string target, int amount = 1, bool only = false)
         {
             foreach (var d in Defs.Values)
             {
                 if (Get(d.Id) != QuestState.Active) continue;
                 bool changed = false;
                 foreach (var o in d.Objectives)
-                    if (o.Kind == kind && (o.Target == target || o.Target == "*") && !o.Complete) { o.Have = Math.Min(o.Need, o.Have + amount); changed = true; }
+                    if (o.Kind == kind && (o.Target == target || o.Target == "*" && !only) && !o.Complete) { o.Have = Math.Min(o.Need, o.Have + amount); changed = true; }
                 if (changed) { Recheck(d); Updated?.Invoke(d); }
             }
         }

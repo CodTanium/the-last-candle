@@ -1,6 +1,17 @@
 # Changelog
 
 ## Not released yet
+- **A sharper picture:** full screen in the size of your screen, smooth edges, a sharpness slider and three picture levels (Fast, High, Ultra). How: `docs/PICTURE.md`.
+- **Models with more detail:** 281 monsters, objects and weapons got a paint pass with folds, worn edges and dust. New firs, birds, crystals, farm beds, and finer stone and earth.
+- **Finer light:** darkness in folds and corners, bridges and lamps mirrored in water and puddles, light through skin, 41 roughness maps, beams in the air, and a light motion blur of fast things only. How: `docs/PICTURE.md`.
+- **Tabs in the inventory:** All, Gear (weapons, armour, jewels), Potions, Scrolls, Spells, Parts, Misc and Farmin. A tab shows only its own things, close together. The stash follows the same tab.
+- **Nobody walks through things:** about 1080 pieces on all maps are solid now, for people, animals, monsters and you.
+- **Red marks only from bosses.** Normal monsters show a blow with their body.
+- **Basic attacks without light effects,** and big packs under attack no longer make the game stutter so much.
+- Fixed: after some minutes of fighting and changing weapons the hero ran with a bent body.
+- Fixed: the extra portal north of the great candle is gone. Its reward is still there.
+- **Website and server:** a limit on wrong passwords per name, a queue for many logins at once, and safe cookies behind an https address. How to run it: `homepage/README.md`.
+- **Music with names:** all 50 new tracks stand in `CREDITS.md`, and `tools/get-music.py` downloads them again.
 - **The farmland:** a new place on the right side of the village: thirteen beds, a great barn, a kitchen house, a windmill, a moon house, a pasture and people at work. Plough, compost, sow, water, weed, harvest. 14 kinds of seeds up to legendary. How: `docs/FARMING.md`.
 - **Farmin skills:** 24 nodes in three branches (field, kitchen, moon garden), 50 levels, 22 recipes for food, medicine and weapon oils. In the skill window (K).
 - **A farmin bag and a farmin stash:** farm things have their own places in the backpack and in every stash. The stash suggests what you can make of what you have, and what is almost there.
