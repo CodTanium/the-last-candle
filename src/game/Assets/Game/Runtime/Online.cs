@@ -37,7 +37,7 @@ namespace TypeO
         public static float SavedAt { get; private set; } = -1f; public static int Saves { get; private set; }
         public static event Action<HeroRow, SaveData> Go;
 
-        const string Here = "http://localhost:8090"; const float Every = 60f;
+        const string Here = "http://localhost:8090"; const float Every = 60f; const int Patience = 90;   // seconds: a free server sleeps and needs about a minute to wake up
         /// <summary>The address of the game server: one line in the file server.txt beside TheLastCandle.exe. Without the file it is this PC. So a new address needs no new game.</summary>
         public static string Home { get { try { var f = System.IO.Path.Combine(Application.dataPath, "..", "server.txt"); if (!Application.isEditor && System.IO.File.Exists(f)) { var t = System.IO.File.ReadAllText(f).Trim(); if (t.Length is > 0 and < 200) return t; } } catch (Exception) { } return Here; } }
         static string _server; public static string Server { get { if (_server == null) { _server = PlayerPrefs.GetString("online_server", Home); if (_server == Here) _server = Home; } return _server; } set => _server = value; }
@@ -45,7 +45,7 @@ namespace TypeO
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Reset() { I = null; Hero = null; Heroes.Clear(); Word = ""; Bad = false; SavedAt = -1f; Saves = 0; Go = null; _server = null; }
 
         ClientWebSocket _ws; CancellationTokenSource _stop; readonly ConcurrentQueue<Action> _main = new ConcurrentQueue<Action>(); readonly SemaphoreSlim _pen = new SemaphoreSlim(1, 1);
-        string _token = "", _account = "", _late; Uri _base; volatile bool _welcome, _busy, _waiting; volatile int _savedCount; bool _again; float _next, _nextSave, _retry; int _tries;
+        string _token = "", _account = "", _late; Uri _base; volatile bool _welcome, _busy, _waiting; volatile int _savedCount; bool _again; volatile int _knock; float _next, _nextSave, _retry; int _tries;
         bool Line => _ws != null && _ws.State == WebSocketState.Open;
         static void Tell(string t, bool bad = false) { Word = t; Bad = bad; }
 
@@ -70,16 +70,21 @@ namespace TypeO
         }
         async Task LogIn(string name, string password)
         {
-            string word; try
+            string word; int knock = ++_knock; _ = Task.Delay(6000).ContinueWith(_ => _main.Enqueue(() => { if (knock == _knock && _busy && !_welcome) Tell("The server is waking up. This can take a minute ..."); })); var clock = System.Diagnostics.Stopwatch.StartNew(); try
             {
-                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 64 * 1024 };   // no redirect: the password goes to this address and to no other
-                var body = new StringContent(JsonUtility.ToJson(new Login { login = name, password = password }), Encoding.UTF8, "application/json");
-                using var r = await http.PostAsync(new Uri(_base, "/api/game/login"), body).ConfigureAwait(false); var text = await r.Content.ReadAsStringAsync().ConfigureAwait(false); Answer a = null; try { a = JsonUtility.FromJson<Answer>(text); } catch (Exception) { }
-                if (r.IsSuccessStatusCode && !string.IsNullOrEmpty(a?.token)) { _token = a.token; _account = a.name; await Open().ConfigureAwait(false); return; }
-                word = !string.IsNullOrEmpty(a?.error) ? a.error : "There is no game server at this address.";
+                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(Patience), MaxResponseContentBufferSize = 64 * 1024 };   // no redirect: the password goes to this address and to no other
+                for (; ; )
+                {
+                    using var body = new StringContent(JsonUtility.ToJson(new Login { login = name, password = password }), Encoding.UTF8, "application/json");
+                    using var r = await http.PostAsync(new Uri(_base, "/api/game/login"), body).ConfigureAwait(false); var text = await r.Content.ReadAsStringAsync().ConfigureAwait(false); if (knock != _knock) return;   // the player went away
+                    if ((int)r.StatusCode is 502 or 503 or 504 && clock.Elapsed.TotalSeconds < Patience) { await Task.Delay(3000).ConfigureAwait(false); if (knock != _knock) return; continue; }   // the door of the host is there, the game server not yet
+                    Answer a = null; try { a = JsonUtility.FromJson<Answer>(text); } catch (Exception) { }
+                    if (r.IsSuccessStatusCode && !string.IsNullOrEmpty(a?.token)) { _token = a.token; _account = a.name; await Open().ConfigureAwait(false); return; }
+                    word = !string.IsNullOrEmpty(a?.error) ? a.error : "There is no game server at this address."; break;
+                }
             }
             catch (Exception) { word = "The server does not answer. Is it running?"; }
-            _main.Enqueue(() => { _busy = false; Tell(word, true); });
+            _main.Enqueue(() => { if (knock != _knock) return; _busy = false; Tell(word, true); });
         }
 
         // ---------------------------------------------------------------- the line
@@ -160,7 +165,7 @@ namespace TypeO
         public static void Rest() { if (I == null || Hero == null) return; Hero = null; Talk.Clear(); I._late = null; I._again = false; Together.Only(null); if (I.Line) I.Post(new Say { t = "leave" }); else Leave(); }
         public static void Leave()
         {
-            Hero = null; Talk.Clear(); Heroes.Clear(); Tell(""); Together.Only(null); if (I == null) return; var ws = I._ws; I._ws = null; I._token = ""; I._welcome = I._busy = I._again = false; I._late = null; I._stop?.Cancel(); if (ws != null) try { ws.Dispose(); } catch (Exception) { }
+            Hero = null; Talk.Clear(); Heroes.Clear(); Tell(""); Together.Only(null); if (I == null) return; I._knock++; var ws = I._ws; I._ws = null; I._token = ""; I._welcome = I._busy = I._again = false; I._late = null; I._stop?.Cancel(); if (ws != null) try { ws.Dispose(); } catch (Exception) { }
         }
         /// <summary>The game closes: the last save, and at most two seconds to get it there.</summary>
         void OnApplicationQuit() { var pc = PlayerController.Instance; if (Hero != null && Line && pc != null && !Title.Open) { Store(pc.ToSave(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)); for (int i = 0; i < 40 && _waiting; i++) Thread.Sleep(50); } Leave(); }

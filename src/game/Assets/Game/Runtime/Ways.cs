@@ -53,12 +53,14 @@ namespace TypeO
         static void Wake(Stone s) { s.Lit = true; _woken.Add(s.Key); if (s.Big) LootChest.Taken.Add("way_" + Guide.Map); var c = s.Big ? Blue : Gold; Strike.Shock(s.At + Vector3.up * 0.1f, s.Big ? 4f : 2f, new Color(c.r, c.g, c.b, 0.8f), 0.05f, 0.7f); Sfx.Play("key", s.At, s.Big ? 0.7f : 0.35f, s.Big ? 0.9f : 1.4f); Hud.Feed((s.Big ? "Waypoint: " : "Checkpoint: ") + s.Name, c); }
 
         /// <summary>Why the hero cannot travel now ("" = he can).</summary>
-        public static string Stop
+        public static string Stop { get { var why = Danger; return why != "" ? why : On == null ? "Stand on a waypoint or a checkpoint to travel" : ""; } }
+        /// <summary>The same without the stone: a fight, a Hard Run.</summary>
+        public static string Danger
         {
             get
             {
                 var pc = PlayerController.Instance; if (pc == null || !pc.Actor.Alive) return "Not now"; if (HardRun.On) return "There is no way out of a Hard Run"; if (Hud.Boss != null && Hud.Boss.Actor.Alive && (Hud.Boss.transform.position - pc.transform.position).sqrMagnitude < 900f) return "Not in a fight";
-                foreach (var r in RoomZone.All) foreach (var e in r.Alive) if (e != null && (e.transform.position - pc.transform.position).sqrMagnitude < 196f) return "Not with monsters close by"; return On == null ? "Stand on a waypoint or a checkpoint to travel" : "";
+                foreach (var r in RoomZone.All) foreach (var e in r.Alive) if (e != null && (e.transform.position - pc.transform.position).sqrMagnitude < 196f) return "Not with monsters close by"; return "";
             }
         }
         /// <summary>To a waypoint of another map.</summary>

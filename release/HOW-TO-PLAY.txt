@@ -37,6 +37,7 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Scroll of Home     H
   Day / night        N  (in the village)
   Pause, save        Esc  (F6 save, F9 load)   Menu
+  Stuck somewhere?   Esc, Unstuck              (still stuck: use it again)
   Zoom               Mouse wheel               Pause, Settings
 
 PICTURE
@@ -46,6 +47,7 @@ PICTURE
 PLAY ONLINE
   You need a server (homepage/README.md on GitHub). Write its address in a file
   server.txt beside TheLastCandle.exe, one line: https://your-address.example
+  A free server sleeps when nobody plays. The first login can take a minute.
   Without that file the game looks for the server on your own PC.
 
 THE FOUR PORTALS

@@ -3,7 +3,7 @@
 **Works now:** the village with castle, night train and caravan, the fortress Cinderhold with its dragon, the jungle The Drowned Green with the submarine The Iron Wreck, five worlds, more than 100 monsters, 20 bosses, quests, craft and salvage, Hard Run, and seeing each other on one network.
 
 ## Where we stopped (2026-12-30)
-- Version **2.1.0** is on the branch `pre-alpha`. It is also the newest zip to download. In the 2.0.0 zip the Colosseum and the arena do not open; 2.1.0 fixes that.
+- Version **2.1.1** is on the branch `pre-alpha`. The newest zip to download is 2.1.0. In the 2.0.0 zip the Colosseum and the arena do not open; 2.1.0 fixes that.
 - Checked: the .exe opens the maps in its self-test without errors at 82 to 116 pictures a second. 19 of 20 bosses passed `BossTest`; the last one looks like a false alarm of the test, which counts every monster on the map.
 - **Still open:** a camel of the caravan stops 0.7 m beside its place, a hen can stand in low stones, the light buckler gives way a little, and the difficulty is not balanced yet.
 

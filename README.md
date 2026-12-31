@@ -10,7 +10,7 @@ An open source 3D action RPG, seen from above, made with Unity 6.
 
 ![licence](https://img.shields.io/badge/licence-MIT-22d3ee?style=for-the-badge)
 ![engine](https://img.shields.io/badge/Unity-6000.3.29f1-0b1020?style=for-the-badge&logo=unity)
-![version](https://img.shields.io/badge/version-2.1.0-a855f7?style=for-the-badge)
+![version](https://img.shields.io/badge/version-2.1.1-a855f7?style=for-the-badge)
 ![status](https://img.shields.io/badge/status-pre--alpha-f59e0b?style=for-the-badge)
 
 <img src="docs/images/village.jpg" width="100%" alt="The village of Candlepeak by night, around the great candle">

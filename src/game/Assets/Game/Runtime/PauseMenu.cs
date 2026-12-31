@@ -64,7 +64,7 @@ namespace TypeO
             UiArt.Draw(new Rect(0, 0, 640, 900), _side != null ? _side : _side = Side(), new Color(0, 0, 0, 0.75f * inn)); UiText.Label(new Rect(x, 44, 480, 70), "Paused", _big); Kit.Fill(new Rect(x, 118, 360 * inn, 2), Kit.Bronze); Kit.Fill(new Rect(x, 118, 90 * inn, 2), Kit.Gold);
             bool Row(string id, string sign, string t, string info, string right = "", bool ask = false)
             {
-                float a = Ease(_since, 0.03f * n); var r = new Rect(x - 30f * (1f - a), y, 440, 48); bool hit = Pad.Hit(r, true), over = r.Contains(Pad.Mouse); if (Event.current.type == EventType.Repaint) _lit[n] = Mathf.MoveTowards(_lit[n], over ? 1f : 0f, Mathf.Min(0.05f, Time.unscaledDeltaTime) * 8f); float k = _lit[n]; n++; y += 52f; GUI.color = new Color(1, 1, 1, a);
+                float a = Ease(_since, 0.03f * n); var r = new Rect(x - 30f * (1f - a), y, 440, 46); bool hit = Pad.Hit(r, true), over = r.Contains(Pad.Mouse); if (Event.current.type == EventType.Repaint) _lit[n] = Mathf.MoveTowards(_lit[n], over ? 1f : 0f, Mathf.Min(0.05f, Time.unscaledDeltaTime) * 8f); float k = _lit[n]; n++; y += 48f; GUI.color = new Color(1, 1, 1, a);
                 if (over) { tell = info; if (_over != id) { _over = id; Sfx.Play("ui", Vector3.zero, 0.15f, 1.5f); } }
                 if (k > 0f) { UiArt.Draw(new Rect(r.x - 14, r.y, r.width * (0.55f + 0.45f * k), r.height), Fade, new Color(1f, 0.5f, 0.16f, 0.42f * k)); Kit.Fill(new Rect(r.x - 14, r.y + 4, 4, r.height - 8), new Color(1f, 0.72f, 0.3f, k)); }
                 bool sure = ask && _sure == id && Time.unscaledTime - _sureAt < 4f; float cx = r.x + 24f, cy = r.center.y; UiArt.Draw(new Rect(cx - 21, cy - 21, 42, 42), Kit.Well, new Color(1f, 1f, 1f, a)); if (k > 0f) UiArt.Draw(new Rect(cx - 34, cy - 34, 68, 68), Kit.Glow, new Color(1f, 0.6f, 0.2f, 0.5f * k)); UiArt.Draw(new Rect(cx - 14, cy - 14, 28, 28), MenuSigns.Pic(sign), Color.Lerp(new Color(0.8f, 0.62f, 0.38f), new Color(1f, 0.93f, 0.7f), k) * new Color(1, 1, 1, a));
@@ -80,6 +80,7 @@ namespace TypeO
             if (Row("bag", "bag", "Backpack", "Armour, weapons, rings and everything you carry.", "I")) { Toggle(); BackpackUi.Show(BackpackUi.Mode.Bag); return; }
             if (Row("skills", "star", "Skills", "Spend your skill points.", pc != null && pc.Progress.SkillPoints > 0 ? pc.Progress.SkillPoints + " to spend" : "K")) { Toggle(); Hud.Skills(); return; }
             if (Row("map", "map", "Map and quests", "Where you are and what is left to do.", "M")) { Toggle(); Atlas.Show(); return; }
+            if (Row("unstuck", "unstuck", "Unstuck", "Caught between things? To the nearest free place. Still stuck? Again: to the nearest waypoint.")) { Toggle(); Unstuck.Go(); return; }
             Gap("GAME");
             if (Row("hard", "skull", "Difficulty", "Click to change it. New monsters follow the new difficulty.", Settings.HardNames[Settings.Hard])) { Settings.Hard = (Settings.Hard + 1) % 4; Settings.Apply(); }
             if (Row("auto", "magnet", "Auto loot", "On: things on the floor fly to you. Off: click to pick them up.", Settings.AutoLoot ? "On" : "Off")) { Settings.AutoLoot = !Settings.AutoLoot; Settings.Apply(); }

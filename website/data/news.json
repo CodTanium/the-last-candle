@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.1.1",
+    "date": "2026-12-31",
+    "title": "Unstuck, and a server that may sleep",
+    "text": [],
+    "points": [
+      "**Unstuck** (Esc): caught between things? The hero steps to the nearest free place. Again within 30 seconds: to the nearest waypoint, checkpoint or the start of the map, but not in a fight.",
+      "**Playing online waits for a sleeping server:** a free host needs about a minute to wake up. The game now waits up to 90 seconds and says so; before, it gave up after 15.",
+      "**The website runs on Render** (`homepage/render/`): one container, one small repo, a privacy page, and `ADMIN_NAME` for the first admin."
+    ]
+  },
+  {
     "version": "2.1.0",
     "date": "2026-12-30",
     "title": "a new dragon, sharp monsters and a chat",
