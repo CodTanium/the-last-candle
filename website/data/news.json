@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.1.2",
+    "date": "2026-12-31",
+    "title": "One hero, one place",
+    "text": [],
+    "points": [
+      "**The same hero on two computers:** the first game now stops and says why. On the public server the reason got lost on the way, so both games could take the hero from each other again and again.",
+      "**Quicker back after a restart of the server:** the game hears at once that the line ends, not after 20 seconds."
+    ]
+  },
+  {
     "version": "2.1.1",
     "date": "2026-12-31",
     "title": "Unstuck, and a server that may sleep",

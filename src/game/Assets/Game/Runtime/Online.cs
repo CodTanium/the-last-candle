@@ -20,7 +20,7 @@ namespace TypeO
     {
         [Serializable] public sealed class HeroRow { public string id = "", name = "", calling = "", look = "0,0,0,1", map = ""; public int level = 1, played; }
         [Serializable] sealed class Seen { public string Id = "", Name = "", Look = "", Weapon = ""; public int Level, Blows; public float X, Y, Z, Yaw, Life; }
-        [Serializable] sealed class In { public string t = "", name = "", message = "", save = ""; public HeroRow hero; public HeroRow[] heroes; public Seen[] list; }
+        [Serializable] sealed class In { public string t = "", name = "", message = "", save = ""; public int code; public HeroRow hero; public HeroRow[] heroes; public Seen[] list; }
         [Serializable] sealed class Say { public string t = "", token = "", id = "", name = "", calling = "", look = "", text = ""; }
         [Serializable] sealed class Step { public string t = "step", place = "", weapon = ""; public float x, y, z, yaw, life; public int blows; }
         [Serializable] sealed class Login { public string login = "", password = ""; }
@@ -130,6 +130,7 @@ namespace TypeO
                     if (_again && Hero != null && m.hero.id == Hero.id) { _again = false; Hud.Toast("Online again."); if (_late != null) Store(_late); break; }   // the line was gone for a moment: the game here is newer than the server
                     _busy = false; SaveData d = null; if (!string.IsNullOrEmpty(m.save)) { d = SaveData.Parse(m.save, out var why); if (d == null) { Tell("This hero cannot be read (" + why + "). Is your game the newest version?", true); Post(new Say { t = "leave" }); break; } }
                     Hero = m.hero; Talk.Clear(); _late = null; _waiting = false; SavedAt = -1f; _nextSave = Time.unscaledTime + Every; Together.Stop(); Tell(""); Go?.Invoke(m.hero, d); break;
+                case "bye": { var ws = _ws; _ws = null; try { ws?.Dispose(); } catch (Exception) { } Closed(m.code); break; }   // the reason as a message: some hosts swallow the number of the goodbye
                 case "saved": Saves++; SavedAt = Time.unscaledTime; _late = null; break;
                 case "error": _busy = false; _waiting = false; Tell(m.message, true); if (Hero != null) Hud.Toast(m.message); break;
                 case "steps":

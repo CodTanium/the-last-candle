@@ -142,7 +142,8 @@ play   { id }        I choose this hero              play { hero, save }  + talk
 step   { x, y, z }   where I stand,   12 a second    steps { list }  the others, 12 a second
 talk   { text }      chat                            talk { list, gone }
 save   { text }      keep my hero                    saved     or   error { message }
-leave  { }           back to the list of heroes      welcome`,
+leave  { }           back to the list of heroes      welcome
+                     the server hangs up             bye { code }`,
   walk: ['The game opens <code>wss://…/ws</code>. It begins as HTTP and is then <b>upgraded</b> to a WebSocket.', 'It says <code>hello</code> with the token. The server looks up the hash of it.', 'The server says <code>welcome</code> with your heroes, from the database.', 'You choose one: <code>play</code>. The server sends the save text, and the game loads the map.', '12 times a second the game sends <code>step</code>: place, x, y, z, direction, life, weapon.', '12 times a second the server sends <code>steps</code>: everybody else in the same place, at most the 40 nearest.', 'The game draws the others and moves them smoothly.'],
   code: [{ cap: 'homepage/server/src/hub.js: every message goes through here (shortened)', text: `
 ws.on('message', (data, binary) => {
@@ -166,6 +167,7 @@ ws.on('message', (data, binary) => {
 line closed, code 1000`, v: 'your chat line comes back from the server. Open the Chat page of the local website: it is there too.' }],
   l2: `<h3>Every goodbye has a number</h3><div class="tw"><table><thead><tr><th scope="col">Code</th><th scope="col">Why</th><th scope="col">What the game does</th></tr></thead><tbody>
 <tr><td>1000</td><td>Normal end</td><td>Nothing</td></tr><tr><td>1012</td><td>The server restarts</td><td>Tries again by itself</td></tr><tr><td>4001</td><td>No login, or the login has ended</td><td>Back to the login page</td></tr><tr><td>4002</td><td>Not JSON</td><td>Never happens in the real game</td></tr><tr><td>4003</td><td>A message that does not fit now</td><td>Never happens in the real game</td></tr><tr><td>4008</td><td>Too many messages</td><td>Never happens in the real game</td></tr><tr><td>4010</td><td>This hero is now played in another place</td><td>Back to the first page</td></tr></tbody></table></div>
+<h3>A real fault: the lost goodbye</h3><p>At home the number arrives. On the public server it did not: the host swallowed it, and the game only heard 20 seconds of silence. So it thought that the line was broken, and took the hero back from the second PC. The fix in 2.1.2: the server says the reason as a normal message first, <code>{"t":"bye","code":4010}</code>, and then hangs up. The lesson: test on the real host too.</p>
 <h3>The bucket</h3><p>Each line has a bucket with 80 drops. Every message takes one. 40 new drops come each second. The game sends about 13 messages a second, so it never runs dry. A program that floods the server is out within seconds.</p>
 <h3>Positions are never written down</h3><p>Where you stand is only in the memory of the game server. Twelve writes a second for each player would be useless work for the database.</p>
 <h3>Is the line still alive?</h3><p>A cut cable says nothing. So the server sends a <code>ping</code> every 30 seconds. No <code>pong</code> before the next one? Then the line is dead and is closed.</p>`,

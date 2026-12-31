@@ -11,7 +11,8 @@ $N eval "UnityEditor.SessionState.SetString(\"online_site\",\"${SITE:-http://loc
 $N eval 'UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Game/Generated/Village.unity"); return 1;' >/dev/null; $N run Tour Tour.Play >/dev/null
 for i in $(seq 20); do sleep 1.5; $N run OnlineTest OnlineTest.Go | tail -1 | grep -q " on" && break; done
 for i in $(seq 90); do
-  sleep 2; if $N run OnlineTest OnlineTest.Step | grep -q restart; then if [ -n "$SITE" ]; then $N run OnlineTest OnlineTest.Cut | tail -1; else (cd ../../$H && docker compose --env-file .env restart game) 2>&1 | tail -1; fi; fi
+  sleep 2; step=$($N run OnlineTest OnlineTest.Step); if echo "$step" | grep -q steal; then (cd ../../$H && node server/test/bot.mjs steal) > Temp/steal.log 2>&1 & fi
+  if echo "$step" | grep -q restart; then if [ -n "$SITE" ]; then $N run OnlineTest OnlineTest.Cut | tail -1; else (cd ../../$H && docker compose --env-file .env restart game) 2>&1 | tail -1; fi; fi
   r=$($N run OnlineTest OnlineTest.Read 120); echo "$r" | grep -q "^running\|: running\|\"running" || break
 done
 echo "$r"; $N run Tour Tour.Stop >/dev/null; kill $BOT 2>/dev/null; cd ../../$H && node server/test/bot.mjs clean

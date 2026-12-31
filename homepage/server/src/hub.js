@@ -10,6 +10,7 @@
 //   save   { text }                             saved   { }        or   error { message }
 //   leave  { }                                  welcome { name, heroes }
 //   talk   { text }                             talk    { list, gone }   the chat, together with the website
+//                                               bye     { code }         the last word before the server closes the line
 import { WebSocketServer } from 'ws';
 import { makeHero } from './lib/heroes.js';
 import { BadSave, readSave, strange } from './lib/save.js';
@@ -19,6 +20,12 @@ import { userOfToken } from './lib/token.js';
 const MAX_LINES = 300, MAX_PER_ADDRESS = 12, MAX_SEEN = 40, MAX_MESSAGE = 500_000;
 const WEAPONS = ['', 'sword', 'axe', 'club', 'dagger', 'spear'];
 const num = (v, max) => (typeof v === 'number' && Math.abs(v) <= max ? Math.round(v * 100) / 100 : null);
+
+/** Some hosts (Render) swallow the number of the goodbye: the game then hears only silence. So the reason goes as a normal message first. */
+function bye(ws, code, why) {
+  if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'bye', code }));
+  ws.close(code, why);
+}
 
 export function createHub(server, db, { items = new Set(), address = (req) => req.socket.remoteAddress, tick = 83, ear = 1000 } = {}) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MESSAGE, perMessageDeflate: false, verifyClient: ({ req, origin }, done) => {
@@ -34,21 +41,21 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
   wss.on('connection', (ws, req) => {
     const me = { ws, from: address(req), user: null, hero: null, step: null, alive: true, budget: 60, at: Date.now(), saveAt: 0, work: Promise.resolve(), waiting: 0 };
     lines.add(me);
-    const late = setTimeout(() => { if (!me.user) ws.close(4001, 'no login'); }, 10_000);
+    const late = setTimeout(() => { if (!me.user) bye(ws, 4001, 'no login'); }, 10_000);
     ws.on('pong', () => { me.alive = true; });
     ws.on('error', () => {});
     ws.on('close', () => { clearTimeout(late); lines.delete(me); stop(me); });
     ws.on('message', (data, binary) => {
       const now = Date.now(); // a bucket that fills with 40 messages a second; an empty bucket ends the line
       me.budget = Math.min(80, me.budget + (now - me.at) * 0.04); me.at = now;
-      if (binary || (me.budget -= 1) < 0) return ws.close(4008, 'too fast');
+      if (binary || (me.budget -= 1) < 0) return bye(ws, 4008, 'too fast');
       let m;
-      try { m = JSON.parse(data); } catch { return ws.close(4002, 'not JSON'); }
-      if (typeof m !== 'object' || m === null) return ws.close(4002, 'not JSON');
+      try { m = JSON.parse(data); } catch { return bye(ws, 4002, 'not JSON'); }
+      if (typeof m !== 'object' || m === null) return bye(ws, 4002, 'not JSON');
       if (m.t === 'step') return step(me, m); // no database: at once
       const act = Object.hasOwn(acts, m.t) ? acts[m.t] : null;
-      if (!act || (m.t !== 'hello' && !me.user)) return ws.close(4003, 'not now');
-      if (++me.waiting > 10) return ws.close(4008, 'too fast');
+      if (!act || (m.t !== 'hello' && !me.user)) return bye(ws, 4003, 'not now');
+      if (++me.waiting > 10) return bye(ws, 4008, 'too fast');
       // one after the other for each player, so two saves never cross
       me.work = me.work.then(() => act(me, m)).catch((err) => {
         if (!err.expose && !(err instanceof BadSave)) console.error('game server:', err);
@@ -67,7 +74,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
     async hello(l, m) {
       if (l.user) return;
       l.user = await userOfToken(db, m.token);
-      if (!l.user) return l.ws.close(4001, 'no login');
+      if (!l.user) return bye(l.ws, 4001, 'no login');
       await welcome(l);
     },
     async create(l, m) {
@@ -85,7 +92,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
       const h = await myHero(l, m.id);
       stop(l);
       const other = playing.get(h.id);
-      if (other) { stop(other); other.ws.close(4010, 'playing in another place'); await other.work; } // its last save first
+      if (other) { stop(other); bye(other.ws, 4010, 'playing in another place'); await other.work; } // its last save first
       const { id, name, calling, look, level } = h;
       const fresh = await db.heroes.byId(id);
       if (!lines.has(l)) return; // this line closed while the database worked
@@ -154,7 +161,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
       l.alive = false; l.ws.ping();
       if (!l.user) continue;
       const u = await db.users.byId(l.user.id).catch(() => l.user);
-      if (!u || u.banned || u.loginVersion !== l.user.loginVersion) l.ws.close(4001, 'login ended');
+      if (!u || u.banned || u.loginVersion !== l.user.loginVersion) bye(l.ws, 4001, 'login ended');
     }
   }, 30_000);
 
@@ -162,7 +169,7 @@ export function createHub(server, db, { items = new Set(), address = (req) => re
     playing: () => playing.size,
     async close() {
       clearInterval(beat); clearInterval(care); clearInterval(ears);
-      const works = [...lines].map((l) => { l.ws.close(1012, 'the server restarts'); return l.work; });
+      const works = [...lines].map((l) => { bye(l.ws, 1012, 'the server restarts'); return l.work; });
       await Promise.allSettled(works);
       wss.close();
     },

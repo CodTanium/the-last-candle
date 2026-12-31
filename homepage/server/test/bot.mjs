@@ -1,5 +1,5 @@
 // A second player for tests of the real server: makes the test accounts, walks a circle in the village, and cleans up.
-//   node test/bot.mjs make | walk | clean        SITE=http://localhost:8090
+//   node test/bot.mjs make | walk | steal (plays the hero of TestRuna in a second place) | clean        SITE=http://localhost:8090
 const site = process.env.SITE ?? 'http://localhost:8090', password = 'a long sentence', names = ['TestRuna', 'TestOswin'];
 async function visitor() {
   let cookie = '', csrf = '';
@@ -14,6 +14,12 @@ async function visitor() {
 const what = process.argv[2];
 if (what === 'make') for (const name of names) { const v = await visitor(); console.log(name, (await v('POST', '/api/auth/register', { name, email: `${name}@test.example`, password })).status); }
 if (what === 'clean') for (const name of names) { const v = await visitor(); if ((await v('POST', '/api/auth/login', { login: name, password })).status === 200) console.log(name, 'removed', (await v('DELETE', '/api/auth/me', { password })).status); }
+if (what === 'steal') {
+  const { token } = await (await fetch(`${site}/api/game/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: names[0], password }) })).json();
+  const { WebSocket } = await import('ws'), ws = new WebSocket(`${site.replace('http', 'ws')}/ws`);
+  ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', token }))); ws.on('message', (d) => { const m = JSON.parse(d); if (m.t === 'welcome') ws.send(JSON.stringify({ t: 'play', id: m.heroes.find((h) => h.name === 'Tst Isolde').id })); if (m.t === 'play' || m.t === 'bye') console.log('second place:', m.t, m.code ?? ''); });
+  setTimeout(() => process.exit(), 30_000);
+}
 if (what === 'walk') {
   const { token } = await (await fetch(`${site}/api/game/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: names[1], password }) })).json();
   const { WebSocket } = await import('ws'), t0 = Date.now();

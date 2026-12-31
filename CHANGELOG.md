@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 (2026-12-31): One hero, one place
+- **The same hero on two computers:** the first game now stops and says why. On the public server the reason got lost on the way, so both games could take the hero from each other again and again.
+- **Quicker back after a restart of the server:** the game hears at once that the line ends, not after 20 seconds.
+
 ## 2.1.1 (2026-12-31): Unstuck, and a server that may sleep
 - **Unstuck** (Esc): caught between things? The hero steps to the nearest free place. Again within 30 seconds: to the nearest waypoint, checkpoint or the start of the map, but not in a fight.
 - **Playing online waits for a sleeping server:** a free host needs about a minute to wake up. The game now waits up to 90 seconds and says so; before, it gave up after 15.

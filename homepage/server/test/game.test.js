@@ -11,7 +11,7 @@ test('the checksum is the same as in the game', () => assert.equal(checksum('ver
 
 test('no token, no game; a browser page may not use the line', async () => {
   const g = await Game.open(); g.send({ t: 'play', id: 'x' }); await sleep(100); assert.equal(g.closed, 4003);
-  const h = await Game.open(); h.send({ t: 'hello', token: 'x'.repeat(43) }); await sleep(150); assert.equal(h.closed, 4001);
+  const h = await Game.open(); h.send({ t: 'hello', token: 'x'.repeat(43) }); await sleep(150); assert.equal(h.closed, 4001); assert.equal((await h.next('bye')).code, 4001);
   await assert.rejects(Game.open(null, { origin: 'https://evil.example' }));
 });
 
@@ -56,7 +56,7 @@ test('two players see each other only in the same place, with the name from the 
 });
 
 test('the same hero in a second place: the first one stops', async () => {
-  const c = await Game.open(await tokenOf('Runa')); c.send({ t: 'play', id: hero.id }); assert.match((await c.next('play')).save, /level=40/); await sleep(50); assert.equal(a.closed, 4010); a = c;
+  const c = await Game.open(await tokenOf('Runa')); c.send({ t: 'play', id: hero.id }); assert.match((await c.next('play')).save, /level=40/); await sleep(50); assert.equal(a.closed, 4010); assert.equal((await a.next('bye')).code, 4010); a = c;
 });
 
 test('a flood and rubbish end the line, the server lives', async () => {
