@@ -6,7 +6,7 @@
 
 An open source 3D action RPG, seen from above, made with Unity 6.
 
-[**⬇ Download version 2.1 for Windows**](https://github.com/CodTanium/the-last-candle/releases/tag/v2.1.0) · [Older versions](https://github.com/CodTanium/the-last-candle/releases) · [What is new](CHANGELOG.md) · [How to play](release/HOW-TO-PLAY.txt) · [Help to build it](CONTRIBUTING.md)
+[**⬇ Download version 2.1.1 for Windows**](https://github.com/CodTanium/the-last-candle/releases/tag/v2.1.1) · [Older versions](https://github.com/CodTanium/the-last-candle/releases) · [What is new](CHANGELOG.md) · [How to play](release/HOW-TO-PLAY.txt) · [Help to build it](CONTRIBUTING.md)
 
 ![licence](https://img.shields.io/badge/licence-MIT-22d3ee?style=for-the-badge)
 ![engine](https://img.shields.io/badge/Unity-6000.3.29f1-0b1020?style=for-the-badge&logo=unity)
@@ -927,9 +927,11 @@ _The numbers live in [`docs/library/codes.json`](docs/library/codes.json) and ne
 <!-- /library -->
 
 ## Play
-Download the zip of [version 2.1](https://github.com/CodTanium/the-last-candle/releases/tag/v2.1.0), unzip the whole folder and start `TheLastCandle.exe`. You need Windows 10 or 11 (64-bit) and a graphics card made for games.
+Download the zip of [version 2.1.1](https://github.com/CodTanium/the-last-candle/releases/tag/v2.1.1), unzip the whole folder and start `TheLastCandle.exe`. You need Windows 10 or 11 (64-bit) and a graphics card made for games.
 
 The game is not signed, so Windows may warn you. Click **More info**, then **Run anyway**.
+
+**Play online:** make a free account on [the website of the game](https://the-last-candle-r3el.onrender.com), start the game, choose **Play online** and log in with the same name. The server is a small free one and sleeps when nobody plays, so the first login can take a minute. How it all works together: the course in [`docs/study/online`](docs/study/online) (download the repo and open `index.html`).
 
 ## Build it yourself
 ```powershell

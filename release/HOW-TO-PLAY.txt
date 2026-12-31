@@ -45,10 +45,12 @@ PICTURE
   Does the game run slowly? Choose Fast.
 
 PLAY ONLINE
-  You need a server (homepage/README.md on GitHub). Write its address in a file
-  server.txt beside TheLastCandle.exe, one line: https://your-address.example
-  A free server sleeps when nobody plays. The first login can take a minute.
-  Without that file the game looks for the server on your own PC.
+  1. Make a free account: https://the-last-candle-r3el.onrender.com
+  2. Start the game, choose "Play online" and log in with the same name and password.
+  3. Make a hero. You meet the others when you stand in the same place.
+  The server sleeps when nobody plays. The first login can take a minute.
+  Another server? Write its address in server.txt beside TheLastCandle.exe, or in
+  the field Server on the login page. How to run your own: homepage/README.md on GitHub.
 
 THE FOUR PORTALS
   They stand round the great candle. Two are open from the start:
