@@ -77,7 +77,7 @@ Run the first group in Git Bash from `~/TheLastCandle`, one at a time (there is 
 | `bash AgentScripts/forge-import.sh monsters` / `things` | Brings new Blender models into Unity |
 | `... ng.sh dist`, then `exe` | Builds the Windows game and tests it |
 | `bash tools/make-exe.sh` (from the repo folder) | The same in one step: code, build and self-test |
-| `powershell -File src/game/AgentScripts/pack.ps1 2.0.0` | Packs the built game as a zip in `dist`. GitHub takes at most 2 GB for one file |
+| `powershell -File src/game/AgentScripts/pack.ps1 2.1.0` | Packs the built game as a zip in `dist`. GitHub takes at most 2 GB for one file |
 | `tools/blender/castle.py`, `railway.py`, `jungle_kit.py`, `jungle.py`, `submarine.py`, `litter.py`, `weapons.py` | Make the castle, train, jungle, its monsters, submarine, small ground things and weapons (run with `blender -b -P`) |
 | `python tools/make-sounds.py` | Makes our own sounds (train, bells, camels, lute, water) |
 | `bash tools/blender/bake-all.sh`, `bake-objects.sh` | Makes missing models in Blender |
