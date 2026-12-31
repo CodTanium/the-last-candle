@@ -28,7 +28,7 @@ axe-core with the rules for WCAG 2.0, 2.1 and 2.2, A and AA, and best practice, 
 | An empty table header on the admin page | The header says "Actions" |
 | Every page had the same title (found by hand) | Own title and moved focus at every page change |
 
-**Second run:** 0 findings on all 17 views. **Keyboard:** the first Tab stop is "To the page", and login works without a mouse. **Not tested yet:** a screen reader.
+**Second run:** 0 findings on all 17 views. **Online, 2026-12-31:** 0 findings on the 6 public pages of the live website. **Keyboard:** the first Tab stop is "To the page", and login works without a mouse. **Not tested yet:** a screen reader.
 
 ## Demo with example data
 The screenshots use example accounts in their own database `candle_demo`. [`demo.mjs`](../../homepage/server/test/demo.mjs) makes them through the real API, and it only runs against port 5180.
