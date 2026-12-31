@@ -110,7 +110,7 @@ npm test                             # the database from .env
 DB_TYPE=mongo npm test               # the other one (its container must run)
 ```
 
-The tests use their own database `candle_test`. Your accounts are never touched.
+Every test file has its own database (`candle_test_chat`, `candle_test_game` ...), so the files run at the same time. Your accounts are never touched.
 `bash tools/test-online.sh` (from the root of the repo, with Unity open) plays online for real: login, chat, a second player, a restart of the server.
 `node test/bot.mjs make | walk | clean` = a second player on the real server: make, walk a circle, clean up.
 

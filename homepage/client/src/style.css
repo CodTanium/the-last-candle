@@ -12,7 +12,7 @@ body { margin: 0; background: var(--bg) radial-gradient(1100px 620px at 50% -140
 main { flex: 1; width: 100%; padding-block: 28px 70px }
 a { color: var(--gold); text-decoration-color: #ffd17355; text-underline-offset: 3px }
 a:hover { color: #fff }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px } main:focus { outline: none }
 img { max-width: 100%; display: block }
 h1, h2, h3, p { margin: 0 }
 h1 { font: 400 clamp(38px, 6vw, 60px)/1.05 Pirata, serif; color: var(--gold); text-shadow: 0 2px 0 #000; margin-bottom: 14px; overflow-wrap: anywhere }
@@ -76,7 +76,8 @@ input, select { font: inherit; color: var(--bone); background: var(--night); bor
 @media (max-width: 960px) { .doll { grid-template-columns: 1fr } .gear { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) } .doll figure { order: -1 } .doll figure img { height: 320px } }
 @media (max-width: 640px) { .top .wrap { gap: 0 8px } .top nav { order: 3; flex: 1 0 100% } .top nav a, .me a:not(.button) { font-size: 12px; padding: 12px 7px } .top .brand { font-size: 22px } .me { margin-left: auto; gap: 4px } }
 
-.chat { list-style: none; margin: 0 0 14px; padding: 12px 16px; height: min(58vh, 620px); overflow-y: auto; background: var(--night); border: 1px solid var(--line); border-radius: 10px }
+.chat ol { list-style: none; margin: 0; padding: 0 }
+.chat { margin: 0 0 14px; padding: 12px 16px; height: min(58vh, 620px); overflow-y: auto; background: var(--night); border: 1px solid var(--line); border-radius: 10px }
 .chat li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 7px 0 } .chat .say { min-width: 0; overflow-wrap: anywhere } .chat .say > span { display: block } .chat b { color: var(--gold) } .chat small { color: var(--soft) } .chat .mine b { color: var(--green) }
 .does { display: flex; gap: 6px; flex: none; opacity: 0 } .chat li:hover .does, .chat li:focus-within .does { opacity: 1 } .does button { padding: 4px 9px; font-size: 12.5px } @media (hover: none) { .does { opacity: 1 } }
 .talk { display: flex; gap: 10px } .talk input { flex: 1; min-width: 0 } .talk + p { margin-top: 12px }

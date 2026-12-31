@@ -30,7 +30,7 @@ function List({ kind, changed }) {
       {(error || loadError) && <p className="bad" role="alert">{error || loadError.message}</p>}
       <div className="scroll"><table>
         {kind === 'users' ? <>
-          <thead><tr><th>Name</th><th>Email</th><th className="n">Heroes</th><th>Last login</th><th>Role</th><th /></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th className="n">Heroes</th><th>Last login</th><th>Role</th><th>Actions</th></tr></thead>
           <tbody>{list.map((u) => <tr key={u.id} className={u.banned ? 'off' : ''}><td>{u.name}{u.banned && ' (closed)'}{u.muted && ' (silent)'}</td><td>{u.email}</td><td className="n">{u.heroes}</td><td>{day(u.seenAt)}</td>
             <td><select aria-label={`Role of ${u.name}`} value={u.role} disabled={u.id === user.id} onChange={(e) => act(`/users/${u.id}`, 'PATCH', { role: e.target.value })}><option>player</option><option>admin</option></select></td>
             <td>{u.id !== user.id && <><button className="quiet" onClick={() => act(`/users/${u.id}`, 'PATCH', { muted: !u.muted })}>{u.muted ? 'Give voice' : 'Silence'}</button><button className="quiet" onClick={() => act(`/users/${u.id}`, 'PATCH', { banned: !u.banned })}>{u.banned ? 'Open' : 'Close'}</button><button className="quiet danger" onClick={() => { const name = prompt(`This deletes the player and all heroes. Write "${u.name}":`); if (name !== null) act(`/users/${u.id}`, 'DELETE', { name }); }}>Delete</button></>}</td></tr>)}</tbody>

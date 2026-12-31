@@ -1,7 +1,7 @@
-"""Makes the library in the README: every stage, room, boss, monster, weapon, house, person, quest, animal, portal, object and item gets a fixed number.
+"""Makes docs/library/README.md: every stage, room, boss, monster, weapon, house, person, quest, animal, portal, object and item gets a fixed number.
 
   1. pictures and data out of the game:  cd src/game;  bash AgentScripts/ng.sh wiki village | wiki halls (DEPTH=1..5) | wiki fortress | maps
-  2. python tools/library/library.py          (needs Pillow; writes docs/images/library/*.jpg, docs/library/codes.json and the library part of README.md)
+  2. python tools/library/library.py          (needs Pillow; writes docs/images/library/*.jpg, docs/library/codes.json and docs/library/README.md)
 
 A number never changes: codes.json remembers it. New things get the next free number.
 """
@@ -157,6 +157,7 @@ for t, k in kinds: g = sorted([i for i in ordered if i['type'] in k], key=lambda
 add('_The numbers live in [`docs/library/codes.json`](docs/library/codes.json) and never change. `python tools/library/library.py` makes this library again. Every thing with all its numbers: open `website/index.html`._')
 
 # ------------------------------------------------------------ write
-json.dump(codes, open(CODES, 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False); R = ROOT + '/README.md'; s = open(R, encoding='utf-8').read(); a, b = '<!-- library: made by tools/library/library.py, do not edit by hand -->', '<!-- /library -->'; body = f'{a}\n' + '\n'.join(md) + f'\n{b}'
-s = s[:s.index(a)] + body + s[s.index(b) + len(b):] if a in s else s.replace('## Play\n', body + '\n\n## Play\n', 1); open(R, 'w', encoding='utf-8', newline='\n').write(s)
-size = sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT)) / 1e6; print(f'README {len(s.encode()) / 1e3:.0f} KB, {len(os.listdir(OUT))} pictures, {size:.1f} MB; missing {len(missing)}: {missing[:12]}')
+json.dump(codes, open(CODES, 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False); R = ROOT + '/docs/library/README.md'; s = open(R, encoding='utf-8').read(); a, b = '<!-- library: made by tools/library/library.py, do not edit by hand -->', '<!-- /library -->'; body = f'{a}\n' + '\n'.join(md) + f'\n{b}'
+body = body.replace('docs/images/', '../images/').replace('](docs/library/codes.json)', '](codes.json)') # links start in docs/library
+s = s[:s.index(a)] + body + s[s.index(b) + len(b):]; open(R, 'w', encoding='utf-8', newline='\n').write(s)
+size = sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT)) / 1e6; print(f'library {len(s.encode()) / 1e3:.0f} KB, {len(os.listdir(OUT))} pictures, {size:.1f} MB; missing {len(missing)}: {missing[:12]}')

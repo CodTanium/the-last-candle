@@ -36,7 +36,7 @@ export default function Chat() {
     <>
       <h1>Chat</h1>
       <p className="soft">You talk with everybody here and with everybody who plays online. Lines stay for 30 days.</p>
-      <ol className="chat" ref={list} tabIndex={0} role="log" aria-label="Chat" onScroll={(e) => { const c = e.currentTarget; low.current = c.scrollHeight - c.scrollTop - c.clientHeight < 60; }}>
+      <div className="chat" ref={list} tabIndex={0} role="log" aria-label="Chat" onScroll={(e) => { const c = e.currentTarget; low.current = c.scrollHeight - c.scrollTop - c.clientHeight < 60; }}><ol>
         {!shown && <li className="soft">One moment...</li>}
         {shown?.length === 0 && <li className="soft">Quiet here. Say hello.</li>}
         {shown?.map((l) => (
@@ -49,7 +49,7 @@ export default function Chat() {
             </span>
           </li>
         ))}
-      </ol>
+      </ol></div>
       <form className="talk" onSubmit={send}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="Say something" aria-label="Your line" autoComplete="off" />
         <button disabled={busy || !text.trim()}>Send</button>

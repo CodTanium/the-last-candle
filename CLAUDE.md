@@ -2,6 +2,9 @@
 
 **Setup, plugins and all commands:** [docs/TOOLS-AND-PLUGINS.md](docs/TOOLS-AND-PLUGINS.md). **Next steps:** [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## What this repo is for
+First the exam project (`homepage/`, documents in `docs/exam/`), second the game ([docs/GAME.md](docs/GAME.md)). The `README.md` is about the exam project. Work happens on `main`.
+
 ## This repo is public
 - Never add Unity Asset Store packs, paid art, secrets, private notes or personal data. Only own work, CC0, CC BY or OFL, with a line in [CREDITS.md](CREDITS.md).
 - `Assets/ThirdParty/Store` is in `.gitignore` on purpose.
@@ -25,7 +28,7 @@
 | Bodies of monsters and objects | `tools/blender`, then `AgentScripts/forge-import.sh`, `Editor/ForgeBuilder.cs`, `ObjectBuilder.cs` |
 | Better character models | `tools/remodel` (guide: its `README.md`), Unity side `Editor/RemodelBuilder.cs`. Change the recipe and run it again, never `Models/Remodel/<id>` by hand; `Backup/` there is the old prefab. Villagers use `Warden_Classic.prefab` (`Folk.cs`) |
 | Better monsters, objects, weapons, house pieces | `tools/remodel/rich.sh` and `pieces.sh` (same `README.md`). The game uses `Models/Remodel/<id>` when it is there, else the first version in `Models/Forge` or `Models/Objects`. Look with `ng.sh run Lineup Lineup.Monsters`, check with `ng.sh run RichCheck RichCheck.Go` |
-| **Numbers of things** ("House 1", "Stage 2", "Boss 7", "Room A5") | the library in `README.md`, ids in `docs/library/codes.json`. After a change: `ng.sh wiki village`, `DEPTH=1..5 ng.sh wiki halls`, `ng.sh wiki fortress`, `ng.sh maps`, then `python tools/library/library.py`. Never change a number |
+| **Numbers of things** ("House 1", "Stage 2", "Boss 7", "Room A5") | the library in `docs/library/README.md`, ids in `docs/library/codes.json`. After a change: `ng.sh wiki village`, `DEPTH=1..5 ng.sh wiki halls`, `ng.sh wiki fortress`, `ng.sh maps`, then `python tools/library/library.py`. Never change a number |
 | Bosses | `Runtime/BossMind.cs` (`Kits`: kin, two changes, attacks, second life), `BossSigns.cs`; test `BossTest` |
 | Second groups, quiet camps | `RoomZone.Later`, `RoomZone.Quiet`; test `RoomTest` (`DEPTH=1` or `2`) |
 | Weapon in the hand | `Runtime/HandGrip.cs`, model by name in `CharacterVisual.ModelOf`; pictures `GripShot` |
@@ -58,7 +61,7 @@
 | Size of the game | `AgentScripts/TexFit.cs`, `MeshSmall.cs` ([docs/HOUSE-CLEANING.md](docs/HOUSE-CLEANING.md)) |
 | How the hero runs | `AgentScripts/HeroRun.cs` bakes `Animation/HeroRun.anim`; only the hero uses `Generated/Anim/Hero.controller`. Look with `GaitShot`, `RunFilm` |
 | Weapon reach | `CharacterVisual.WeaponLength` is the one source for picture and range; test `ReachTest` |
-| README pictures | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |
+| Pictures in docs/GAME.md | `AgentScripts/Postcards.cs` (scenes Village and Fortress) |
 | Globes and slots | `Runtime/Orb.cs`, `Socket.cs`; a new spell needs one line in `Socket.Looks` |
 | Controller | `Runtime/Pad.cs`; a new menu button must go through `Pad.Button/Hit` |
 | Effekseer, Jolt, Yarn, Mirror | `Runtime/Efk.cs`, `Rubble.cs`, `Chat.cs`, `Together.cs` |

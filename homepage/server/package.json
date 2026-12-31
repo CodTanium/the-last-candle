@@ -14,7 +14,7 @@
     "dev": "node --watch --env-file-if-exists=../.env src/server.js",
     "dev:game": "node --watch --env-file-if-exists=../.env src/game.js",
     "make-admin": "node --env-file-if-exists=../.env src/scripts/make-admin.js",
-    "test": "node --env-file-if-exists=../.env --test --test-concurrency=1 \"test/*.test.js\""
+    "test": "node --env-file-if-exists=../.env --test --test-concurrency=4 \"test/*.test.js\""
   },
   "dependencies": {
     "connect-mongo": "^6.0.0",

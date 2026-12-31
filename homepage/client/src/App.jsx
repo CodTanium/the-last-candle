@@ -1,4 +1,5 @@
 // The map of the website: address -> page. Guard only hides pages; the real lock is on the server (needLogin, needAdmin).
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useUser } from './lib/user.jsx';
 import Account from './pages/Account.jsx';
@@ -13,6 +14,20 @@ import NewHero from './pages/NewHero.jsx';
 import News from './pages/News.jsx';
 import Privacy from './pages/Privacy.jsx';
 
+const TITLES = { '/login': 'Log in', '/register': 'Create account', '/ladder': 'Hall of heroes', '/heroes': 'My heroes', '/heroes/new': 'New hero', '/chat': 'Chat', '/news': 'News', '/privacy': 'Privacy', '/account': 'Account', '/admin': 'Admin' };
+
+/** A single page app never loads a new page, so a screen reader hears nothing. Give every address its own title and move the focus to the new page. */
+function usePageChange() {
+  const { pathname } = useLocation(), first = useRef(pathname);
+  useEffect(() => {
+    const title = TITLES[pathname] ?? (pathname.startsWith('/heroes/') ? 'Hero' : '');
+    document.title = title ? `${title} | The Last Candle` : 'The Last Candle';
+    if (first.current === pathname) return; // the first page: leave the focus at the top
+    first.current = null;
+    if (!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) document.getElementById('main')?.focus();
+  }, [pathname]);
+}
+
 function Guard({ role, children }) {
   const { user } = useUser(), here = useLocation();
   if (user === undefined) return <p className="soft">One moment...</p>;
@@ -23,6 +38,7 @@ function Guard({ role, children }) {
 
 export default function App() {
   const { user, leave } = useUser();
+  usePageChange();
   return (
     <>
       <a className="skip" href="#main">To the page</a>
@@ -43,7 +59,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main id="main" className="wrap">
+      <main id="main" className="wrap" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Enter key="login" way="login" />} />

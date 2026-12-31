@@ -73,7 +73,7 @@ Run the first group in Git Bash from `~/TheLastCandle`, one at a time (there is 
 | `... ng.sh wiki village`, `DEPTH=2 ... wiki halls`, `... wiki fortress` | Pictures and data for the website and the library (also `wiki jungle`, `wiki wreck`) |
 | `... ng.sh jungle` / `wreck` / `fortress` | Makes these maps again and checks that every place can be reached |
 | `... ng.sh run MeshLod MeshLod.Go` | Lighter far copies for new models; repeat until it says `0 left` |
-| `... ng.sh maps`, then `python tools/library/library.py` | Maps from above, then the numbered library in the README |
+| `... ng.sh maps`, then `python tools/library/library.py` | Maps from above, then the numbered library in `docs/library/README.md` |
 | `bash AgentScripts/forge-import.sh monsters` / `things` | Brings new Blender models into Unity |
 | `... ng.sh dist`, then `exe` | Builds the Windows game and tests it |
 | `bash tools/make-exe.sh` (from the repo folder) | The same in one step: code, build and self-test |

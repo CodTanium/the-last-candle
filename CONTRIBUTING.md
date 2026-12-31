@@ -7,7 +7,7 @@ Open an [issue](https://github.com/CodTanium/the-last-candle/issues/new/choose).
 
 ## Change something
 1. Fork the repo and make a branch.
-2. Set the project up as in the [README](README.md#build-it-yourself).
+2. Set the project up as in the [README](docs/GAME.md#build-it-yourself).
 3. Make one small change.
 4. Test it in Git Bash from the short folder:
    ```bash
