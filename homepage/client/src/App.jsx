@@ -11,6 +11,7 @@ import Home from './pages/Home.jsx';
 import Ladder from './pages/Ladder.jsx';
 import NewHero from './pages/NewHero.jsx';
 import News from './pages/News.jsx';
+import Privacy from './pages/Privacy.jsx';
 
 function Guard({ role, children }) {
   const { user } = useUser(), here = useLocation();
@@ -52,13 +53,14 @@ export default function App() {
           <Route path="/heroes/new" element={<Guard><NewHero /></Guard>} />
           <Route path="/chat" element={<Guard><Chat /></Guard>} />
           <Route path="/news" element={<News />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/heroes/:id" element={<Guard><Hero /></Guard>} />
           <Route path="/account" element={<Guard><Account /></Guard>} />
           <Route path="/admin" element={<Guard role="admin"><Admin /></Guard>} />
           <Route path="*" element={<><h1>Too dark here</h1><p>This page does not exist. <Link to="/">Back to the light</Link></p></>} />
         </Routes>
       </main>
-      <footer><div className="wrap">The Last Candle, an open source game. <a href="/wiki/credits.html">Credits and licences</a> · <a href="https://github.com/CodTanium/the-last-candle">Source code</a></div></footer>
+      <footer><div className="wrap">The Last Candle, an open source game. <Link to="/privacy">Privacy</Link> · <a href="/wiki/credits.html">Credits and licences</a> · <a href="https://github.com/CodTanium/the-last-candle">Source code</a></div></footer>
     </>
   );
 }

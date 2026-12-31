@@ -12,7 +12,7 @@ const config = {
   test: e.NODE_ENV === 'test',
   apiPort: Number(e.API_PORT ?? 4100),
   gamePort: Number(e.GAME_PORT ?? 4200),
-  siteUrl: (e.SITE_URL ?? 'http://localhost:8090').replace(/\/$/, ''),
+  siteUrl: (e.SITE_URL || e.RENDER_EXTERNAL_URL || 'http://localhost:8090').replace(/\/$/, ''),
   sessionSecret: e.SESSION_SECRET ?? '',
   dbType: e.DB_TYPE ?? 'postgres', // THE switch: "postgres" or "mongo"
   postgresUrl: e.POSTGRES_URL ?? '',

@@ -39,6 +39,7 @@ Open **http://localhost:8090**. You see the home page with the emblem. The wiki 
 | `nginx/` | The front door: pages, wiki, headers, limits |
 | `setup.mjs` | Makes `.env` |
 | `pack.mjs` | Packs all a server needs into one file |
+| `render.mjs` | Makes the small repo for Render |
 | `backup.mjs` | Saves the database and puts it back |
 
 ## What people can do on the website
@@ -128,7 +129,38 @@ The tests use their own database `candle_test`. Your accounts are never touched.
 | Somebody floods the chat | A limit per account, and an admin can silence it |
 | Old chat lines | Lines older than 30 days are removed |
 
-## Put it online
+## Put it online with Render
+
+**What you get:** the website, the wiki, the chat and the game line at `https://<name>.onrender.com`, with a certificate, in Frankfurt.
+**What it costs** ([prices](https://render.com/pricing), looked up 2026-12-31): web service $7 + database $6 + $0.30 for 1 GB = about **$13.30 a month**. 5 GB traffic is included, then $0.15 for each GB. With `plan: free` at both places it costs nothing, but the site sleeps after 15 quiet minutes, you cannot open the Shell, and the database is deleted after 30 days + 14 days of grace.
+
+| File | Does |
+|---|---|
+| `render/render.yaml` | The order for Render: one web service, one database, the secrets are made there |
+| `render/Dockerfile`, `render/start.mjs` | nginx, API and game server in one container, so one bill |
+| `nginx/front/render.conf` | Reads the real address of a visitor behind Render |
+| `render.mjs` | Makes the small repo for Render in `dist/render-repo` (65 MB). The game repo is too big: Render stops a build at 16 GB |
+
+**1. Once: the small repo.** Make an empty repo on GitHub (private is fine), then:
+```bash
+cd homepage
+node render.mjs
+git -C ../dist/render-repo remote add origin https://github.com/<you>/<small-repo>.git
+node render.mjs --push
+```
+**2. Once: Render.** [Log in with GitHub](https://dashboard.render.com) > **New** > **Blueprint** > choose the small repo > branch `online` > **Apply**. The first build takes some minutes. The address stands at the top of the service `the-last-candle`.
+
+**3. Once: you as admin.** Register on the new website, then in Render: service > **Shell**:
+```bash
+node src/scripts/make-admin.js YourName
+```
+**4. The game.** A file `server.txt` with one line, `https://<name>.onrender.com`, beside `TheLastCandle.exe`.
+
+**Update:** `node render.mjs --push`. Render builds it and changes over; players get "the server restarts" and their last save is kept.
+**Own domain:** service > Settings > Custom Domains, then Environment > `SITE_URL` = `https://your-domain`.
+**Backup:** the paid database can go back to a moment of the last 3 days by itself ([how](https://render.com/docs/postgresql-backups)). `backup.mjs` is only for the Docker version below.
+
+## Put it online on your own Linux server
 
 **You need:** a Linux server with Docker (2 GB memory is enough to start), and an address (a domain) that points to it.
 
