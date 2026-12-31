@@ -132,7 +132,16 @@ The tests use their own database `candle_test`. Your accounts are never touched.
 ## Put it online with Render
 
 **What you get:** the website, the wiki, the chat and the game line at `https://<name>.onrender.com`, with a certificate, in Frankfurt.
-**What it costs** ([prices](https://render.com/pricing), looked up 2026-12-31): web service $7 + database $6 + $0.30 for 1 GB = about **$13.30 a month**. 5 GB traffic is included, then $0.15 for each GB. With `plan: free` at both places it costs nothing, but the site sleeps after 15 quiet minutes, you cannot open the Shell, and the database is deleted after 30 days + 14 days of grace.
+**What it costs:** `render.yaml` asks for the free plans.
+
+| | Free (now) | Paid ([prices](https://render.com/pricing), 2026-12-31) |
+|---|---|---|
+| A month | $0 | web service $7 + database $6 + $0.30 for 1 GB = about $13.30 |
+| Awake | Sleeps after 15 quiet minutes, wakes in about a minute | Always |
+| Accounts and heroes | Stop after 30 days, **deleted 14 days later** | Stay, and you can go back 3 days |
+| Traffic | 5 GB a month | 5 GB, then $0.15 for each GB |
+
+**Keep it:** change the plans in `render/render.yaml` as its first lines say, before the 30 days are over. The accounts stay.
 
 | File | Does |
 |---|---|
@@ -150,15 +159,13 @@ node render.mjs --push
 ```
 **2. Once: Render.** [Log in with GitHub](https://dashboard.render.com) > **New** > **Blueprint** > choose the small repo > branch `online` > **Apply**. The first build takes some minutes. The address stands at the top of the service `the-last-candle`.
 
-**3. Once: you as admin.** Register on the new website, then in Render: service > **Shell**:
-```bash
-node src/scripts/make-admin.js YourName
-```
+**3. Once: you as admin.** Register on the new website. Then in Render: service > **Environment** > add `ADMIN_NAME` = your name > save. The server restarts and makes you the first admin; log in again. (Paid plan: service > **Shell** > `node src/scripts/make-admin.js YourName`.)
+
 **4. The game.** A file `server.txt` with one line, `https://<name>.onrender.com`, beside `TheLastCandle.exe`.
 
 **Update:** `node render.mjs --push`. Render builds it and changes over; players get "the server restarts" and their last save is kept.
 **Own domain:** service > Settings > Custom Domains, then Environment > `SITE_URL` = `https://your-domain`.
-**Backup:** the paid database can go back to a moment of the last 3 days by itself ([how](https://render.com/docs/postgresql-backups)). `backup.mjs` is only for the Docker version below.
+**Backup:** only the paid database has one: it can go back to a moment of the last 3 days ([how](https://render.com/docs/postgresql-backups)). `backup.mjs` is only for the Docker version below.
 
 ## Put it online on your own Linux server
 

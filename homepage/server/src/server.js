@@ -5,6 +5,13 @@ import { openDb } from './db/index.js';
 import { KEEP_DAYS } from './lib/talk.js';
 
 const db = await openDb();
+// A host without a command line (Render, free plan): ADMIN_NAME makes the FIRST admin. With an admin there it does nothing,
+// so nobody can take over by using the name later. Register first, then set it. Elsewhere: scripts/make-admin.js
+if (config.adminName && !(await db.users.admins())) {
+  const user = await db.users.byLogin(config.adminName);
+  if (user) { await db.users.setRole(user.id, 'admin'); await db.log.add('(server)', 'role admin', user.name); }
+  console.log(user ? 'ADMIN_NAME: the first admin is set. Log in again.' : 'ADMIN_NAME: no such account yet. Register on the website, then restart.');
+}
 const server = (await createApp(db)).listen(config.apiPort, (err) => {
   if (err) throw err;
   console.log(`API ready on port ${config.apiPort}, database: ${db.type}`);

@@ -20,6 +20,7 @@ const config = {
   wikiDir: path.resolve(here, e.WIKI_DIR ?? '../../../website'),
   loginTries: Number(e.LOGIN_TRIES ?? 10), // wrong logins per 15 minutes from one address
   nameTries: Number(e.NAME_TRIES ?? 60), // wrong logins per hour for one name, from all addresses together
+  adminName: e.ADMIN_NAME ?? '', // this account becomes admin at the start, but only while there is no admin (server.js)
   newAccounts: Number(e.NEW_ACCOUNTS ?? 20), // new accounts per hour from one address
 };
 

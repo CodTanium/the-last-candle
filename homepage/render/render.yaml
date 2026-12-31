@@ -1,17 +1,17 @@
 # The Last Candle on Render. In the dashboard: New > Blueprint > this repo > Apply.   Fields: https://render.com/docs/blueprint-spec
-# Cost with these plans (render.com/pricing, 2026-12-31): web service $7 + database $6 + $0.30 for 1 GB = about $13.30 a month, 5 GB traffic included.
-# Free to try: write "plan: free" at both places. Then the site sleeps after 15 quiet minutes and Render deletes the database after 30 + 14 days.
+# FREE to try, no card. The site sleeps after 15 quiet minutes (waking takes about a minute). The database stops after 30 days and is deleted 14 days later.
+# To keep it: "plan: 0.5c-512mb" for the service and "plan: 0.1c-256mb" + "diskSizeGB: 1" for the database = about $13.30 a month (render.com/pricing, 2026-12-31).
+# The accounts stay when the database is upgraded in time.
 services:
   - type: web
     name: the-last-candle
     runtime: docker
     region: frankfurt
-    plan: 0.5c-512mb
+    plan: free
     dockerfilePath: ./homepage/render/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     autoDeployTrigger: commit
-    maxShutdownDelaySeconds: 30 # time for the last saves
     envVars:
       - key: DB_TYPE
         value: postgres
@@ -19,13 +19,13 @@ services:
         fromDatabase: { name: the-last-candle-db, property: connectionString }
       - key: SESSION_SECRET
         generateValue: true # Render makes it; nobody has to see it
+      # Yourself as admin: register on the website, then add ADMIN_NAME with your name in the dashboard (server.js).
       # An own domain later: add SITE_URL with https://your-domain in the dashboard. Without it the address of Render is used.
 
 databases:
   - name: the-last-candle-db
     region: frankfurt
-    plan: 0.1c-256mb
-    diskSizeGB: 1
+    plan: free
     postgresMajorVersion: "18"
     databaseName: candle
     user: candle
