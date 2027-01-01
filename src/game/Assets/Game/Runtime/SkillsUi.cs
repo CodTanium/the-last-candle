@@ -15,10 +15,23 @@ namespace TypeO
             if (n.Stat != StatId.Count) Add(n.PctPerRank != 0f ? $"+{P(n.PctPerRank)} {BackpackUi.Nice(n.Stat)}" : n.Stat == StatId.Armor ? $"+{n.FlatPerRank:0} armor" : n.Stat == StatId.DamageReduction ? $"{P(n.FlatPerRank)} less damage taken" : $"+{P(n.FlatPerRank)} {BackpackUi.Nice(n.Stat)}"); return s + (n.MaxRank > 1 ? " per rank" : "");
         }
         static string Name(string a) => a switch { "cleave" => "Cleave", "sunder" => "Sunder", "leap" => "Leap", _ => a };
+        /// <summary>0 = the Warden, 1 = farmin, 2 = combos.</summary>
+        public static int Tab;
+        static void Tabs(Rect w) { for (int i = 0; i < 3; i++) { var r = new Rect(w.x + 24 + i * 152, w.y + 18, 144, 36); int pts = i == 2 ? 0 : i == 0 ? PlayerController.Instance.Progress.SkillPoints : FarmBook.S.Points; if (Kit.Button(r, (i == 0 ? "Warden" : i == 1 ? "Farmin" : "Combos") + (pts > 0 ? $"  ({pts})" : ""))) Tab = i; if (i == Tab) Kit.Fill(new Rect(r.x + 10, r.yMax + 2, r.width - 20, 3), Kit.Gold); } }
+        /// <summary>The eight combos: first this, then that. A found one is lit.</summary>
+        static void DrawCombos(Rect w)
+        {
+            Kit.Mid.normal.textColor = Kit.Soft; UiText.Label(new Rect(w.x, w.y + 72, w.width, 24), "Do the first thing, then the second within three seconds. The combo wakes by itself and costs nothing.", Kit.Mid);
+            for (int i = 0; i < Combos.All.Length; i++)
+            {
+                var c = Combos.All[i]; bool known = Combos.Known(c.Id); var col = HeroPower.Glow(c.Elem); var r = new Rect(w.x + 40 + i % 2 * 566, w.y + 108 + i / 2 * 144, 554, 134); Kit.Fill(r, new Color(0.035f, 0.026f, 0.022f, 0.75f)); if (known) UiArt.Draw(r, Kit.Glow, new Color(col.r, col.g, col.b, 0.16f)); Kit.Fill(new Rect(r.x, r.y, 3, r.height), known ? col : new Color(0.32f, 0.27f, 0.21f));
+                var ic = new Rect(r.x + 16, r.y + 16, 76, 76); UiArt.Draw(ic, Kit.Well, Color.white); var pic = BackpackUi.Icon(c.Icon); if (pic != null) UiArt.Draw(new Rect(ic.x + 7, ic.y + 7, 62, 62), pic, known ? Color.white : new Color(0.6f, 0.58f, 0.55f, 0.75f)); int f = Kit.Head.fontSize; Kit.Head.fontSize = 25; UiText.Label(new Rect(r.x + 108, r.y + 10, 330, 30), c.Name, Kit.Head); Kit.Head.fontSize = f; Kit.Right.normal.textColor = known ? new Color(0.55f, 0.85f, 0.5f) : Kit.Soft; UiText.Label(new Rect(r.xMax - 130, r.y + 12, 116, 22), known ? "found" : "not found yet", Kit.Right); Kit.Right.normal.textColor = Kit.Bone; UiText.Label(new Rect(r.x + 108, r.y + 46, 430, 76), c.Text, Kit.Dim);
+            }
+        }
         /// <summary>Returns true when the window should close.</summary>
         public static bool Draw(PlayerController pc)
         {
-            var keep = Kit.Begin(0.72f, new Rect(200, 60, 1200, 780)); var t = pc.Tree; var w = new Rect(200, 60, 1200, 780); Kit.Window(w, "Warden skills"); int free = pc.Progress.SkillPoints; Kit.Mid.normal.textColor = free > 0 ? Kit.Gold : Kit.Soft; UiText.Label(new Rect(w.x, w.y + 74, w.width, 24), $"Points to spend: {free}     spent: {t.Spent}", Kit.Mid); Kit.Mid.normal.textColor = Kit.Soft; bool close = false;
+            var keep = Kit.Begin(0.72f, new Rect(200, 60, 1200, 780)); var t = pc.Tree; var w = new Rect(200, 60, 1200, 780); Kit.Window(w, Tab == 2 ? "Combos" : Tab == 1 ? "Farmin skills" : "Warden skills"); Tabs(w); if (Tab != 0) { if (Tab == 1) FarmSkills.Draw(w); else DrawCombos(w); bool bye = Kit.Button(new Rect(w.xMax - 240, w.yMax - 62, 200, 40), Pad.Active ? "Close  (B)" : "Close  (K)"); Kit.End(keep); return bye; } int free = pc.Progress.SkillPoints; Kit.Mid.normal.textColor = free > 0 ? Kit.Gold : Kit.Soft; UiText.Label(new Rect(w.x, w.y + 74, w.width, 24), $"Points to spend: {free}     spent: {t.Spent}", Kit.Mid); Kit.Mid.normal.textColor = Kit.Soft; bool close = false;
             for (int tier = 0; tier < 3; tier++)
             {
                 var row = t.Nodes.FindAll(n => n.Tier == tier); float y = w.y + 112 + tier * 190; bool open = t.Spent >= tier * SkillTree.PointsPerTier; Kit.Head.normal.textColor = open ? Kit.Gold : new Color(0.55f, 0.48f, 0.38f); UiText.Label(new Rect(w.x + 40, y, 600, 32), Rows[tier] + (open ? "" : $"   (spend {tier * SkillTree.PointsPerTier - t.Spent} more points)"), Kit.Head); Kit.Head.normal.textColor = Kit.Gold;

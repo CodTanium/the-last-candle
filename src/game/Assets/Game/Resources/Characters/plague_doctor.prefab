@@ -474,9 +474,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fa05b8ef879d2c74aa1abfc3f6c786cf, type: 2}
-  - {fileID: 2100000, guid: a5f5ef0e84a26d643a24cda8f0d6778b, type: 2}
-  - {fileID: 2100000, guid: 590603748254daf44be64af12c780d1a, type: 2}
+  - {fileID: 2100000, guid: 9d21fd1b6e69f824bad2df88325c5a57, type: 2}
+  - {fileID: 2100000, guid: 8f3c29e51a3080a448b48259d8f1d76c, type: 2}
+  - {fileID: 2100000, guid: be74e140e82271741b6ccd9c2cdbe103, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -503,7 +503,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 8497377109172291030, guid: 864f203432cc9c3418a4ec9690aa71ce, type: 3}
+  m_Mesh: {fileID: 8497377109172291030, guid: 23a34d2353fe5634fae2b9ffb4a56124, type: 3}
   m_Bones:
   - {fileID: 4840841405991500333}
   - {fileID: 8794363797937153913}
@@ -529,8 +529,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 4840841405991500333}
   m_AABB:
-    m_Center: {x: 0.0046533346, y: -0.076981485, z: 0.11549759}
-    m_Extent: {x: 1.5749367, y: 1.391363, z: 1.2049595}
+    m_Center: {x: 0.0025942922, y: -0.07642409, z: 0.11590803}
+    m_Extent: {x: 1.5726398, y: 1.3973688, z: 1.2010313}
   m_DirtyAABB: 0
 --- !u!1 &5137820968939289288
 GameObject:
@@ -830,7 +830,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8734075751408025217}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 864f203432cc9c3418a4ec9690aa71ce, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 23a34d2353fe5634fae2b9ffb4a56124, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -857,18 +857,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.35948262
-  Run: 1.9397557
+  Source: tools/remodel/rich.py
+  Walk: 0.37904894
+  Run: 2.4106774
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.3806851
-  - 0.38720635
-  - 1.1888938
-  - 1.7514902
-  - 2.4210832
+  - 0.37904894
+  - 0.3855416
+  - 1.1837838
+  - 1.743962
+  - 2.4106774
   Pin: 
+  OwnArmour: 0
 --- !u!1 &9088103295090355993
 GameObject:
   m_ObjectHideFlags: 0

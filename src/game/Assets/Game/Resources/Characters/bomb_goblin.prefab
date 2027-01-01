@@ -665,9 +665,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7c199034765463248815972bac65980e, type: 2}
-  - {fileID: 2100000, guid: f10427f304118244cb054a8d3d1a852b, type: 2}
-  - {fileID: 2100000, guid: 03219f95e4e51e847aa3a38af2805207, type: 2}
+  - {fileID: 2100000, guid: db1cdc2bf4a5f8c4db10c4155d9b7c1b, type: 2}
+  - {fileID: 2100000, guid: 2121716d03eabe74db93d31ff81af63d, type: 2}
+  - {fileID: 2100000, guid: 1b82522b8c91c53478c494b83785fc81, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -694,7 +694,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -5808580952714467280, guid: e80b48c37b1810c4da936ae47413b15e, type: 3}
+  m_Mesh: {fileID: -5808580952714467280, guid: fb7ff5065b992214bbfadd1b7dae89f4, type: 3}
   m_Bones:
   - {fileID: 7013442920637222653}
   - {fileID: 8483244441103587635}
@@ -720,8 +720,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 7013442920637222653}
   m_AABB:
-    m_Center: {x: 0.00017851591, y: 0.018609792, z: 0.14739704}
-    m_Extent: {x: 1.3397038, y: 1.1181335, z: 0.42100596}
+    m_Center: {x: -0.000019609928, y: 0.01583159, z: 0.15715945}
+    m_Extent: {x: 1.3403456, y: 1.1208743, z: 0.43173534}
   m_DirtyAABB: 0
 --- !u!1 &7028126071702456156
 GameObject:
@@ -799,7 +799,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7603836801219660121}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: e80b48c37b1810c4da936ae47413b15e, type: 3}
+  m_Avatar: {fileID: 9000000, guid: fb7ff5065b992214bbfadd1b7dae89f4, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -826,18 +826,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.2775466
-  Run: 1.5203507
+  Source: tools/remodel/rich.py
+  Walk: 0.3021008
+  Run: 2.1284962
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.30282936
-  - 0.34756443
-  - 0.7536694
-  - 1.5688252
-  - 2.1337128
+  - 0.3021008
+  - 0.34671506
+  - 0.7518276
+  - 1.5649889
+  - 2.1284962
   Pin: 
+  OwnArmour: 0
 --- !u!1 &8357583378423887497
 GameObject:
   m_ObjectHideFlags: 0

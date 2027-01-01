@@ -1,0 +1,8 @@
+using UnityEngine; using UnityEditor; using System.Linq; using System.IO;
+/// Compares the finer house and fortress pieces with their first versions: size, triangles, materials. Use: ng.sh run PieceCheck PieceCheck.Go
+public static class PieceCheck {
+  static Bounds B(GameObject g)=>g.GetComponentsInChildren<Renderer>().Select(r=>r.bounds).Aggregate((p,q)=>{p.Encapsulate(q);return p;}); static int T(GameObject g)=>g.GetComponentsInChildren<MeshFilter>().Sum(m=>Enumerable.Range(0,m.sharedMesh.subMeshCount).Sum(i=>(int)m.sharedMesh.GetIndexCount(i)))/3;
+  static string M(GameObject g)=>string.Join(",",g.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).Select(m=>m.name.Split('.')[0]).Distinct().OrderBy(x=>x));
+  public static string Go(){ string s=""; int n=0; long ta=0,tb=0; foreach(var f in Directory.GetFiles("Assets/Game/Models/Remodel/Pieces","*.fbx")){ string id=Path.GetFileNameWithoutExtension(f); var a=new[]{"Ruins","Portals","Fortress","Home"}.Select(d=>AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Models/{d}/{id}.fbx")).FirstOrDefault(x=>x!=null); var b=AssetDatabase.LoadAssetAtPath<GameObject>(f.Replace('\\','/')); if(a==null||b==null){ s+=id+" missing\n"; continue; } n++;
+      var x=B(a); var y=B(b); int t=T(a),u=T(b); ta+=t; tb+=u; float d=Mathf.Max((x.min-y.min).magnitude,(x.max-y.max).magnitude); if(d>.04f+.02f*x.size.magnitude||M(a)!=M(b)||u>t*3+4000) s+=$"{id}: {x.min:F2}..{x.max:F2} -> {y.min:F2}..{y.max:F2} tris {t}->{u} {(M(a)!=M(b)?M(a)+" -> "+M(b):"")}\n"; }
+    return $"piece check: {n}, triangles {ta/1000}k -> {tb/1000}k\n"+s; } }

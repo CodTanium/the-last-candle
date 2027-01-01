@@ -1,0 +1,7 @@
+*
+!homepage/client
+homepage/client/node_modules
+homepage/client/dist
+!homepage/nginx/nginx.conf
+!website
+website/Build.cs

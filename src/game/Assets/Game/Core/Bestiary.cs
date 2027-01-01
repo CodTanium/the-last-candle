@@ -46,7 +46,7 @@ namespace TypeO.Core
                 'B' => new EnemyDef { Role = EnemyRole.Brute, Health = 175f, Armor = 45f, Poise = 105f, Mass = 5f, MoveSpeed = 2.5f, AttackRange = 2.8f, Damage = 23f, Windup = 1.05f, Force = 10f, Xp = 40f, Height = 2.8f, Fallback = "ghoul" },
                 _ => new EnemyDef { Role = EnemyRole.Melee, Health = 44f, Armor = 14f, Poise = 22f, MoveSpeed = 3.5f, Damage = 10f, Xp = 11f, Height = 1.9f, Fallback = "husk" },
             };
-            d.Id = id; d.Name = name; d.Health = (float)Math.Round(d.Health * Vary(0)); d.Damage = (float)Math.Round(d.Damage * Vary(4), 1); d.MoveSpeed = (float)Math.Round(d.MoveSpeed * Vary(8), 2); d.Height *= 0.94f + ((h >> 12) & 7) / 7f * 0.12f;
+            d.Id = id; d.Name = name; d.Weapon = weapon; d.Health = (float)Math.Round(d.Health * Vary(0)); d.Damage = (float)Math.Round(d.Damage * Vary(4), 1); d.MoveSpeed = (float)Math.Round(d.MoveSpeed * Vary(8), 2); d.Height *= 0.94f + ((h >> 12) & 7) / 7f * 0.12f;
             if (build == "tall") d.Height *= 1.12f; if (build == "hulk") { d.Height *= 1.1f; d.Health = (float)Math.Round(d.Health * 1.15f); } if (build == "thin") { d.MoveSpeed *= 1.1f; d.Health = (float)Math.Round(d.Health * 0.88f); }
             if (weapon is "spear" or "scythe" && role != 'R') d.AttackRange += 0.5f; if (weapon is "dagger") d.AttackCooldown *= 0.85f; if (weapon == "hammer") d.Force *= 1.3f;
             switch (element) { case "fire": d.HitType = DamageType.Fire; d.HitBurnDps = 3f; break; case "cold": d.HitType = DamageType.Cold; d.HitChill = 0.35f; break; case "poison": d.HitType = DamageType.Poison; d.HitPoisonDps = 3f; break; }

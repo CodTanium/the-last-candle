@@ -28,7 +28,7 @@ namespace TypeO
             float target = scale * 1.8f, hgt = Height(go);
             go.transform.localScale = Vector3.one * (hgt > 0.2f && hgt < 50f ? target / hgt : scale);
             var v = go.AddComponent<CharacterVisual>();
-            v._size = target; v.Animator = go.GetComponentInChildren<Animator>();
+            v._size = target; v.Animator = go.GetComponentInChildren<Animator>(); if (v.Animator != null && v.Animator.isHuman && v.Animator.GetBoneTransform(HumanBodyBones.LeftHand) is { } lh) v._handRest = lh.localRotation; HandGrip.For(v.Animator);   // reads the open hand before the first frame moves it
             if (v.Animator != null) { v.Animator.applyRootMotion = false; v.Animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms; }
             if (v.Animator != null && v.Animator.isHuman && ModelForwardDot(v.Animator, body) < 0f) { go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); Flipped++; Debug.Log("[game] model " + id + " faced backwards: turned 180"); }   // model faced backwards
             var info = go.GetComponent<ModelInfo>();
@@ -49,10 +49,10 @@ namespace TypeO
             {
                 var hand = v.Animator.GetBoneTransform(HumanBodyBones.RightHand);
                 if (hand != null) v.Trail = Grip(v.Animator, hand, Instantiate(weapon), 1.1f);
-                Armour(v.Animator, id);
+                if (info == null || !info.OwnArmour) Armour(v.Animator, id);
             }
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;   // layer 2: also lit by the character-only light (PostFx)
-            FootLock.Add(v, body.parent != null ? body.parent : body, target); return v;
+            FootLock.Add(v, body.parent != null ? body.parent : body, target); BodyGait.On(v); return v;
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace TypeO
         /// blade axis = across the fingers towards the thumb; flat of the blade faces the fingers; handle end in the palm.
         /// The model's own longest axis is the blade; the end farther from the pivot is the tip. Scaled to 'length' metres.
         /// </summary>
-        public static TrailRenderer Grip(Animator a, Transform hand, GameObject w, float length)
+        public static TrailRenderer Grip(Animator a, Transform hand, GameObject w, float length, float at = 0.12f, float thick = 0.0155f, float other = 0f)
         {
             var mid = a.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
             var thumb = a.GetBoneTransform(HumanBodyBones.RightThumbProximal);
@@ -96,10 +96,10 @@ namespace TypeO
             w.transform.localScale = Vector3.one * scale;
             // slide so the handle (lo end + 12% of the length) sits in the palm centre
             var palm = hand.position + fingers * (mid != null ? Vector3.Distance(mid.position, hand.position) * 0.55f : 0.05f);
-            var grip = w.transform.TransformPoint(axis * (lo + (hi - lo) * 0.12f));
+            var grip = w.transform.TransformPoint(axis * (lo + (hi - lo) * at));
             w.transform.position += palm - grip;
             w.transform.SetParent(hand, true);
-            GripApplied = true;
+            GripApplied = true; HandGrip.For(a)?.Hold(w.transform, blade, thick, (other > 0f ? other - at : 0f) * length);
             // swing trail: a short ribbon from the blade's middle to its tip, only drawn while a swing runs
             var tip = new GameObject("Trail").transform; tip.SetParent(w.transform, false);
             tip.localPosition = axis * (lo + (hi - lo) * 0.92f);
@@ -189,18 +189,32 @@ namespace TypeO
             if (_walk < 0f) { Speed(v); return; }
             float real = v; v /= Pace; float blend, rate; if (v < 0.12f) { blend = 0f; rate = 1f; } else if (v <= _walk) { blend = _walkAt; rate = v / _walk; } else if (v < _run) { float m = (v - _walk) / (_run - _walk); if (_steps != null) for (int k = 1; k < _steps.Length; k++) if (v <= _steps[k]) { m = (k - 1 + (v - _steps[k - 1]) / (_steps[k] - _steps[k - 1])) / (_steps.Length - 1); break; } blend = Mathf.Lerp(_walkAt, _runAt, m); rate = 1f; } else { blend = _runAt; rate = v / _run; }
             rate = Mathf.Clamp(rate * Pace, 0.45f, 5f); float shorter = 1f;
-            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = Mathf.Max(Mathf.Lerp(1.05f, Quick, Mathf.InverseLerp(2.6f, 6f, real)), real / _run); shorter = Mathf.Clamp(real / (_run * rate), 0.45f, 1f); }   // the hero runs with the pure run clip: quick steps, each a little shorter
-            if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
+            if (Pace > 1f && real > 2.6f) { blend = _runAt; rate = BodyRules.On ? BodyRules.At(real).Cadence / 120f * RunClip : real < 6f ? Mathf.Lerp(0.8f, Quick, Mathf.InverseLerp(2.6f, 6f, real)) : Quick * Mathf.Min(1.35f, real / 6f); shorter = Mathf.Clamp(real / (6.5f * rate), 0.5f, 1f); }   // the hero runs with his own run clip (Animation/HeroRun): full steps at the pace of a runner
+            if (_feet == null) _feet = GetComponent<FootLock>(); if (_feet != null) _feet.Short = Mathf.MoveTowards(_feet.Short, shorter, 4f * Time.deltaTime); if (Pace > 1f) { if (_gait == null) _gait = GetComponent<BodyGait>(); if (_gait != null && _gait.Back && v > 0.12f) rate = -rate; } else if (v > 0.12f && Vector3.Dot(velocity, transform.parent != null ? transform.parent.forward : transform.forward) < -0.3f * real) rate = -rate;
             Legs(real); Animator.SetFloat(SpeedId, blend, Pace > 1f ? 0.035f : 0.06f, Time.deltaTime); _rate = Mathf.MoveTowards(_rate, rate, 14f * Time.deltaTime); Animator.SetFloat(MoveRateId, _rate);
         }
-        /// <summary>Above 1: shorter and quicker steps at the same speed over the ground (the hero), so running looks like running and not like gliding.</summary>
-        public float Pace = 1f; public static float Quick = 1.42f; FootLock _feet;
+        /// <summary>Above 1 = the hero: from a jog upwards he uses the run clip only; Quick = its pace at 6 m/s.</summary>
+        public float Pace = 1f; public static float Quick = 0.96f; /// <summary>Seconds of one stride in Animation/HeroRun.</summary>
+        const float RunClip = 0.6667f; FootLock _feet; BodyGait _gait;
         /// <summary>The legs keep running while the arms strike, cast or drink: a second layer that only moves the legs (AgentScripts/Kit.cs Legs).</summary>
         void Legs(float v)
         {
             if (_legs == -2) _legs = Animator.GetLayerIndex("Legs"); if (_legs < 1) return; bool on = v > 0.6f && !Whole(Animator.GetCurrentAnimatorStateInfo(0)) && !(Animator.IsInTransition(0) && Whole(Animator.GetNextAnimatorStateInfo(0)));
-            LegWeight = Mathf.MoveTowards(LegWeight, on ? 1f : 0f, Time.deltaTime * 9f); Animator.SetLayerWeight(_legs, LegWeight);
+            LegWeight = Mathf.MoveTowards(LegWeight, on ? 1f : 0f, Time.deltaTime * 9f); Animator.SetLayerWeight(_legs, LegWeight); Together();
         }
+        /// <summary>False: the old way, for the test before / after.</summary>
+        public static bool InStep = true; bool _ran = true; static readonly int LocoId = Animator.StringToHash("Locomotion");
+        /// <summary>After a blow the trunk and the arms start their run clip again from its beginning, but the legs never stopped. So the trunk comes in at the place of the stride where the legs are; or left arm and left leg would swing together until the next blow.</summary>
+        void Together()
+        {
+            bool turning = Animator.IsInTransition(0), runs = (turning ? Animator.GetNextAnimatorStateInfo(0) : Animator.GetCurrentAnimatorStateInfo(0)).shortNameHash == LocoId; if (runs && !_ran && InStep)
+            {
+                float at = Mathf.Repeat(Animator.GetCurrentAnimatorStateInfo(_legs).normalizedTime, 1f); if (turning) { float len = Mathf.Max(0.1f, Animator.GetCurrentAnimatorStateInfo(0).length); Animator.CrossFade(LocoId, Mathf.Clamp(0.16f / len, 0.02f, 1f), 0, at); } else Animator.Play(LocoId, 0, at);
+            }
+            _ran = runs;
+        }
+        /// <summary>How far arms and legs are out of step: 0 = together, 0.5 = the wrong arm swings with the leg.</summary>
+        public float OutOfStep { get { if (_legs < 1) return 0f; float d = Mathf.Repeat(Animator.GetCurrentAnimatorStateInfo(0).normalizedTime - Animator.GetCurrentAnimatorStateInfo(_legs).normalizedTime, 1f); return Mathf.Min(d, 1f - d); } }
         int _legs = -2; public float LegWeight { get; private set; }
         static readonly int[] _whole = { Animator.StringToHash("Dodge"), Animator.StringToHash("Leap"), Animator.StringToHash("Death"), Animator.StringToHash("Hit") };
         static bool Whole(AnimatorStateInfo s) => System.Array.IndexOf(_whole, s.shortNameHash) >= 0;
@@ -222,13 +236,13 @@ namespace TypeO
         /// <summary>Attack states play at (impact time / windup): the clip's impact frame lands exactly on the gameplay hit frame.</summary>
         void Rate(float windup) { if (Has(RateId)) Animator.SetFloat(RateId, 1f / Mathf.Max(0.05f, windup)); }
         static readonly int RateId = Animator.StringToHash("AttackRate");
-        public void Dodge(float duration = 0.3f) { Rate(duration); Trig(DodgeId); }
+        public void Dodge(float duration = 0.3f) { FreeHand(duration); Rate(duration); Trig(DodgeId); }
         public void Hit() => Trig(HitId);
         /// <summary>Extra moves (AgentScripts/Kit.cs adds them to the Warden controller): trigger Act + number ActIndex.</summary>
-        public enum Move { Chop, Block, Throw, Cast, Thrust, Bash, Rise }
+        public enum Move { Chop, Block, Throw, Cast, Thrust, Bash, Rise, Combo, Knock, HitHead, ShieldDash, Broken, Jab, Cross, Jump }
         static readonly int ActId = Animator.StringToHash("Act"), ActIndexId = Animator.StringToHash("ActIndex");
         public void Swing(int i, float hitAt) { Rate(hitAt); if (Has(IndexId)) Animator.SetInteger(IndexId, i); Trig(AttackId); }
-        public void Act(Move m, float hitAt) { if (!Has(ActId)) { Heavy(hitAt); return; } Rate(hitAt); Animator.SetInteger(ActIndexId, (int)m); Trig(ActId); }
+        public void Act(Move m, float hitAt) { if (!Has(ActId)) { Heavy(hitAt); return; } Rate(hitAt); if (m is Move.Throw or Move.Cast or Move.Bash or Move.Block or Move.Jab or Move.ShieldDash) FreeHand(0.8f); Animator.SetInteger(ActIndexId, (int)m); Trig(ActId); }
         float _spin, _spinTime = 1f, _spinWait; Quaternion _rest;
         /// <summary>One full turn of the body, starting just before the blow lands.</summary>
         public void Spin(float hitAt, float time) { if (_spin <= 0f) _rest = transform.localRotation; _spin = _spinTime = time; _spinWait = Mathf.Max(0f, hitAt - time * 0.4f); }
@@ -239,17 +253,44 @@ namespace TypeO
             if (_pin != null) { var d = transform.InverseTransformPoint(_pin.position) - _pinRest; d.y = 0f; _pin.position -= transform.TransformVector(d); }
             if (_spin <= 0f) return; if ((_spinWait -= Time.deltaTime) > 0f) return; _spin -= Time.deltaTime; float k = 1f - Mathf.Clamp01(_spin / _spinTime); transform.localRotation = _spin <= 0f ? _rest : _rest * Quaternion.Euler(0f, -360f * Mathf.SmoothStep(0f, 1f, k), 0f); }
 
+        /// <summary>How long the weapon in the hand is, in metres (length and item reach): the picture and the real range of the blow both use it.</summary>
+        public static float WeaponLength(string kind, float reach) => (kind switch { "dagger" or "claw" => 0.62f, "spear" or "lance" or "polearm" => 2.1f, "axe" => 1.15f, "" or null => 0.1f, _ => 1.1f }) * Mathf.Clamp(reach / 76f, 0.85f, 1.25f);
+        /// <summary>How a class is held: place of the right hand on the weapon (part of its length), thickness of the handle in metres, place of the left hand (0 = it is free). A shield keeps the left hand busy.</summary>
+        static (float, float, float) Holding(string kind, bool shield) => kind switch { "spear" or "lance" or "polearm" => (0.3f, 0.017f, shield ? 0f : 0.52f), "axe" => shield ? (0.14f, 0.017f, 0f) : (0.27f, 0.017f, 0.11f), "hammer" => shield ? (0.24f, 0.017f, 0f) : (0.26f, 0.017f, 0.07f), "club" or "mace" => shield ? (0.14f, 0.019f, 0f) : (0.34f, 0.019f, 0.09f), "greatsword" or "katana" => shield ? (0.17f, 0.0155f, 0f) : (0.18f, 0.0155f, 0.06f), "staff" => (0.36f, 0.015f, 0f), "dagger" or "claw" => (0.16f, 0.014f, 0f), "lg_wyrm" => (0.18f, 0.0155f, shield ? 0f : 0.06f), "lg_eventide" or "lg_anchor" => shield ? (0.14f, 0.017f, 0f) : (0.27f, 0.017f, 0.11f), "lg_bell" => shield ? (0.14f, 0.019f, 0f) : (0.34f, 0.019f, 0.09f), "lg_crown" => (0.36f, 0.015f, 0f), "lg_fang" or "lg_fang_left" => (0.16f, 0.014f, 0f), "lg_reed" => (0.5f, 0.0165f, 0f), _ => (0.12f, 0.0155f, 0f) };
+        public bool Shielded; GameObject _shield; Quaternion _handRest = Quaternion.identity;   // the wrist as it was built: a shield is always fitted to it, not to the pose of the moment
+        /// <summary>The worn shield on the left forearm, face outwards; wood, iron or gilded by rarity.</summary>
+        public void Shield(TypeO.Core.ItemDef d)
+        {
+            if (_shield != null) Destroy(_shield); _shield = null; Shielded = false; if (Animator != null && Animator.isHuman) ShieldArm.Put(Animator, null, 0f, false); if (d == null || Animator == null || !Animator.isHuman) return; var pf = Resources.Load<GameObject>("Characters/W_" + (d.id.StartsWith("lg_") ? d.id : "shield" + (d.rarity >= 2 ? "2" : "1"))); var arm = Animator.GetBoneTransform(HumanBodyBones.LeftLowerArm); var hand = Animator.GetBoneTransform(HumanBodyBones.LeftHand); var mid = Animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal); var idx = Animator.GetBoneTransform(HumanBodyBones.LeftIndexProximal); var lit = Animator.GetBoneTransform(HumanBodyBones.LeftLittleProximal); if (pf == null || arm == null || hand == null || mid == null || idx == null || lit == null) return;
+            var poseNow = hand.localRotation; hand.localRotation = _handRest;
+            var f = (hand.position - arm.position).normalized; var ff = (mid.position - hand.position).normalized; var t = idx.position - lit.position; t = (t - Vector3.Dot(t, ff) * ff).normalized; var back = Vector3.Cross(ff, t); back = (back - Vector3.Dot(back, f) * f).normalized;   // out of the back of the hand
+            _shield = Instantiate(pf); float size = Mathf.Lerp(0.62f, 0.8f, d.rarity / 4f), len = (hand.position - arm.position).magnitude; _shield.transform.SetPositionAndRotation(arm.position + f * len * 0.64f + back * len * 0.27f, Quaternion.LookRotation(back, Vector3.Cross(back, f))); _shield.transform.localScale = Vector3.one * size; { var mid2 = Vector3.zero; float most = 0f; foreach (var mf in _shield.GetComponentsInChildren<MeshFilter>()) { var bb = mf.sharedMesh.bounds; if (bb.size.magnitude > most) { most = bb.size.magnitude; mid2 = mf.transform.TransformPoint(bb.center); } } var off = mid2 - _shield.transform.position; _shield.transform.position -= off - Vector3.Project(off, _shield.transform.forward); }   // the forearm lies behind the middle of the shield (its weight), not behind the rim
+            _shield.transform.SetParent(arm, true); foreach (var r in _shield.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u; Shielded = true; ShieldArm.Put(Animator, _shield, ShieldArm.WeightOf(d), d.rarity >= 2 || d.id.StartsWith("lg_")); hand.localRotation = poseNow;
+        }
+        /// <summary>Which model shows this weapon: a class has more than one (sword: straight, greatsword, flame, curved, katana; club: mace, hammer, sceptre).</summary>
+        public static string ModelOf(TypeO.Core.ItemDef d)
+        {
+            if (d == null) return null; if (d.id.StartsWith("lg_")) return d.id; bool Has(params string[] w) { foreach (var x in w) if (d.id.Contains(x)) return true; return false; }
+            if (d.@class == "sword") return Has("greatsword", "giants", "kingsblade", "longblade", "holy_blade") ? "greatsword" : Has("ember", "sunfire", "abyssal", "nightfall") ? "flame" : Has("sabre", "serpent", "falchion") ? "curved" : Has("rapier", "plasma", "storm") ? "katana" : "sword";
+            if (d.@class == "club") return Has("hammer", "maul", "crusher", "stonefist") ? "hammer" : Has("scepter") ? "staff" : "club"; return d.@class;
+        }
         /// <summary>The weapon in the hand follows the backpack: sword, axe, club, dagger or spear, glowing with its element.</summary>
-        public void Wield(string kind, Color glow, int rarity, float reach)
+        public void Wield(string kind, Color glow, int rarity, float reach, string model = null)
         {
             if (Animator == null || !Animator.isHuman) return; var hand = Animator.GetBoneTransform(HumanBodyBones.RightHand); if (hand == null) return;
-            if (Trail != null) { var old = Trail.transform; while (old.parent != hand && old.parent != null) old = old.parent; Destroy(old.gameObject); Trail = null; } if (kind == null) return;
-            var pf = Resources.Load<GameObject>("Characters/W_" + kind); if (pf == null) pf = Resources.Load<GameObject>("Characters/Warden_Weapon"); if (pf == null) return;
-            var pose = hand.rotation; float len = kind switch { "dagger" => 0.62f, "spear" => 2.1f, "axe" => 1.15f, "club" => 1.1f, _ => 1.1f } * Mathf.Clamp(reach / 76f, 0.85f, 1.25f); var go = Instantiate(pf); Trail = Grip(Animator, hand, go, len); if (Trail != null) { var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.Lerp(glow, Color.white, 0.4f), 0f), new GradientColorKey(glow, 1f) }, new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0f, 1f) }); Trail.colorGradient = g; }
-            var b = new MaterialPropertyBlock(); foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask |= 2u; r.GetPropertyBlock(b); b.SetColor("_EmissionColor", glow * (rarity >= 2 ? 0.12f + 0.12f * rarity : 0f)); r.SetPropertyBlock(b); }
-            if (rarity >= 3 && Trail != null) { var l = Trail.gameObject.AddComponent<Light>(); l.type = LightType.Point; l.color = glow; l.range = 2.5f; l.intensity = 1.5f * rarity; }
+            if (Trail != null) { var old = Trail.transform; while (old.parent != hand && old.parent != null) old = old.parent; Destroy(old.gameObject); Trail = null; } if (kind == null) { HandGrip.For(Animator)?.Drop(); return; }
+            var pf = Resources.Load<GameObject>("Characters/W_" + (model ?? kind)); if (pf == null) pf = Resources.Load<GameObject>("Characters/Warden_Weapon"); if (pf == null) return;
+            var pose = hand.rotation; float len = WeaponLength(kind, reach); var go = Instantiate(pf); var (at, thick, other) = Holding(model ?? kind, Shielded); Trail = Grip(Animator, hand, go, len * 0.88f / (1f - at), at, thick, other); if (HandGrip.For(Animator) is { } hold) hold.Stance = other > 0f && kind is not ("spear" or "lance" or "polearm") ? HandGrip.Stand.Guard : other > 0f ? HandGrip.Stand.Clip : HandGrip.Stand.Side; if (Trail != null) { var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.Lerp(glow, Color.white, 0.4f), 0f), new GradientColorKey(glow, 1f) }, new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0f, 1f) }); Trail.colorGradient = g; if (rarity >= 4) { Trail.time = 0.16f; Trail.widthMultiplier = 2.2f; } }
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.renderingLayerMask |= 2u; var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) { if (ms[i] != null && ms[i].name.StartsWith("Glow")) { go.AddComponent<BladePulse>().Set(r, i, ms[i].GetColor("_EmissionColor")); continue; } var b = new MaterialPropertyBlock(); b.SetColor("_EmissionColor", glow * (rarity == 2 || rarity == 3 ? 0.06f * rarity : 0f)); r.SetPropertyBlock(b, i); } }
+            if (rarity >= 3 && Trail != null) { var l = Trail.gameObject.AddComponent<Light>(); l.type = LightType.Point; l.color = glow; l.range = 2.5f; l.intensity = 0.6f * rarity; }
         }
-        public void Potion() => Trig(PotionId);
+        /// <summary>Weapon and shield are put away while the hands are needed for work.</summary>
+        public void Bare(bool bare) { if (Animator == null || !Animator.isHuman) return; var hand = Animator.GetBoneTransform(HumanBodyBones.RightHand); if (Trail != null && hand != null) { var w = Trail.transform; while (w.parent != hand && w.parent != null) w = w.parent; if (w.parent == hand) w.gameObject.SetActive(!bare); } if (_shield != null) _shield.SetActive(!bare); if (Animator.GetComponent<ShieldArm>() is { } sa && sa.Kg > 0f) sa.Show(!bare); FreeHand(bare ? 9999f : 0f); }
+        /// <summary>A blow landed on the shield: the arm gives way.</summary>
+        public void ShieldBump(Vector3 dir, float power) { if (Animator != null && Animator.GetComponent<ShieldArm>() is { } s) s.Bump(dir, power); }
+        public void Potion() { FreeHand(1.2f); Trig(PotionId); }
+        /// <summary>The left hand lets go of a long weapon for a moment.</summary>
+        void FreeHand(float t) { if (HandGrip.For(Animator) is { } h) h.Free = t; }
         public void Dead(bool d) { if (Has(DeadId)) Animator.SetBool(DeadId, d); }
         /// <summary>Animation speed follows hit-stop automatically (Animator uses scaled time); attack speed scales swings.</summary>
         public void AttackSpeed(float s) { if (Animator != null) Animator.speed = Mathf.Clamp(s, 0.5f, 2f); }

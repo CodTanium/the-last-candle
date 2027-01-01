@@ -13,6 +13,8 @@ namespace TypeO
             if (!_all.TryGetValue(name, out var a) || a == null) _all[name] = a = Resources.Load<EffekseerEffectAsset>("Effekseer/" + name); if (a == null || !EffekseerSystem.IsValid) return default;
             var h = EffekseerSystem.PlayEffect(a, at); h.SetScale(Vector3.one * size); h.speed = speed; if (tint.HasValue) h.SetAllColor(tint.Value); Played++; if (_clock == null) _clock = new GameObject("Efk clock").AddComponent<Clock>(); _clock.All.Add((h, Time.time + life)); return h;
         }
+        /// <summary>Reads an effect from the disk before it is needed.</summary>
+        public static void Load(string name) { if (!_all.TryGetValue(name, out var a) || a == null) _all[name] = Resources.Load<EffekseerEffectAsset>("Effekseer/" + name); }
         static Clock _clock;
         /// <summary>Some effects run for ever: this lets every one of them fade out in time.</summary>
         sealed class Clock : MonoBehaviour { public readonly List<(EffekseerHandle h, float end)> All = new List<(EffekseerHandle, float)>(); void Update() { for (int i = All.Count - 1; i >= 0; i--) { var (h, end) = All[i]; if (Time.time < end) continue; if (h.exists) { if (Time.time > end + 3f) h.Stop(); else { h.StopRoot(); continue; } } All.RemoveAt(i); } } void OnDestroy() { foreach (var (h, _) in All) h.Stop(); } }

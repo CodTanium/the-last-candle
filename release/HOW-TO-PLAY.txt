@@ -29,10 +29,55 @@ CONTROLS             Keyboard + mouse          Xbox controller
   Talk, use          E                         B
   Backpack           I                         View
   Skills             K                         Menu, Skills
-  Map                M                         Press right stick
+  Map and quests     M                         Press right stick
+  Autorun            G                         (any key stops it)
+  News of the realm  J
+  Chat (online)      Enter                     (keyboard only)
   Scroll of Passage  T                         Press left stick
+  Scroll of Home     H
+  Day / night        N  (in the village)
   Pause, save        Esc  (F6 save, F9 load)   Menu
+  Stuck somewhere?   Esc, Unstuck              (still stuck: use it again)
   Zoom               Mouse wheel               Pause, Settings
 
+PICTURE
+  Esc -> Settings -> Screen. Picture: Fast, High or Ultra. Sharpness: a slider.
+  Does the game run slowly? Choose Fast.
+
+PLAY ONLINE
+  1. Make a free account: https://the-last-candle-r3el.onrender.com
+  2. Start the game, choose "Play online" and log in with the same name and password.
+  3. Make a hero. You meet the others when you stand in the same place.
+  The server sleeps when nobody plays. The first login can take a minute.
+  Another server? Write its address in server.txt beside TheLastCandle.exe, or in
+  the field Server on the login page. How to run your own: homepage/README.md on GitHub.
+
+THE FOUR PORTALS
+  They stand round the great candle. Two are open from the start:
+  - The Gate of Embers leads to Cinderhold, the fortress of the dragon.
+  - The Gate of Tides, the green one, leads to the jungle. In its river lies a rusted
+    submarine: go in through the hole in its side.
+  The other two sleep. Lay one candle coin on each of the two stones beside a portal (E)
+  to wake it. The dragon gives you two coins when you talk to it, and Odile the
+  Chandler sells them.
+  Do not hit the dragon.
+
+THE FARMLAND
+  Walk over the rock bridge on the right side of the village. Buy seeds at the chest in the
+  great barn, click a bed and choose "Auto farmin": the hero does all the work.
+  Any key stops it. "Continue farmin" on the left side goes on at the same step.
+  Farm things have their own bag (I, Farmin) and their own page in every stash.
+  The stash shows what you can make now. Sell what is left on a stand on the square.
+
+THE AIRSHIP
+  Behind the station a long wooden bridge leads to the royal airship. It flies to every
+  landing place you have walked to once.
+
+ITEMS
+  Click a thing on the ground to pick it up. Esc -> Auto loot picks things up for you.
+  Drag a thing out of the backpack to drop it.
+  To sell: talk, Trade, then right-click a thing or drag it to the left window.
+  Buy back gives you the last 8 things you sold, for the same price.
+
 THIS IS A DEMO
-  The four coloured portals in the village are not open yet.
+  Some things are not finished: villagers can look wrong in bed and at the table.

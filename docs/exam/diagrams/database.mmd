@@ -1,0 +1,72 @@
+erDiagram
+  users ||--o{ characters : owns
+  users ||--o{ game_tokens : "logs in with"
+  users ||--o{ chat : writes
+  characters ||--o{ character_items : carries
+  characters ||--o{ character_quests : follows
+  characters ||--o{ character_skills : learns
+  characters ||--o{ character_homes : rents
+  users {
+    uuid id PK
+    text name_key UK
+    text email UK
+    text password_hash
+    text role "player or admin"
+    boolean banned
+    boolean muted
+    integer login_version
+  }
+  characters {
+    uuid id PK
+    uuid user_id FK
+    text name_key UK
+    text calling
+    text look
+    integer level
+    real xp
+    text map
+    text save
+    text flag
+  }
+  character_items {
+    uuid character_id PK,FK
+    text box PK
+    text slot PK
+    text item_id
+    integer count
+    jsonb mods
+  }
+  character_quests {
+    uuid character_id PK,FK
+    text quest_id PK
+    integer state
+    integer_array progress
+  }
+  character_skills {
+    uuid character_id PK,FK
+    text kind PK
+    text skill_id PK
+    integer rank
+  }
+  character_homes {
+    uuid character_id PK,FK
+    text home_id PK
+    integer things
+  }
+  game_tokens {
+    text token_hash PK
+    uuid user_id FK
+    timestamptz expires_at
+  }
+  chat {
+    bigint id PK
+    uuid user_id FK
+    text place "web or game"
+    text text
+  }
+  admin_log {
+    bigint id PK
+    text admin
+    text action
+    text target
+  }

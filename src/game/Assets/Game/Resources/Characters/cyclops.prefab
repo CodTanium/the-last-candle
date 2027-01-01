@@ -139,7 +139,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1403997882572391325}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: c5df59bde85fe9545872b39842ea8c13, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 04e07d0e522326245ae5ff944231551c, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -166,13 +166,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.28804287
-  Run: 1.3943838
+  Source: tools/remodel/rich.py
+  Walk: 0.2868289
+  Run: 1.6329014
   WalkAt: 1.5
   RunAt: 4.5
-  Steps: []
+  Steps:
+  - 0.2868289
+  - 0.29055566
+  - 0.95181197
+  - 1.3298447
+  - 1.6329014
   Pin: 
+  OwnArmour: 0
 --- !u!1 &1972612700007370162
 GameObject:
   m_ObjectHideFlags: 0
@@ -296,8 +302,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2fb422006d48f4345830196606ed8fa7, type: 2}
-  - {fileID: 2100000, guid: f0473dabe742540479f0cac995117909, type: 2}
+  - {fileID: 2100000, guid: 6c922036d01c4ef42a6f135fe2048134, type: 2}
+  - {fileID: 2100000, guid: a59860e8d87a7af42b8b212e6c329a7f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -324,7 +330,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 8863610202730196228, guid: c5df59bde85fe9545872b39842ea8c13, type: 3}
+  m_Mesh: {fileID: 8863610202730196228, guid: 04e07d0e522326245ae5ff944231551c, type: 3}
   m_Bones:
   - {fileID: 3675430534306569114}
   - {fileID: 5869337648084183425}
@@ -350,8 +356,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3675430534306569114}
   m_AABB:
-    m_Center: {x: 0, y: 0.16418225, z: 0.19178681}
-    m_Extent: {x: 1.8342696, y: 1.4874616, z: 0.7546639}
+    m_Center: {x: -0.00020623207, y: 0.16166997, z: 0.19098167}
+    m_Extent: {x: 1.8341205, y: 1.4896499, z: 0.7570001}
   m_DirtyAABB: 0
 --- !u!1 &3082427832041540165
 GameObject:

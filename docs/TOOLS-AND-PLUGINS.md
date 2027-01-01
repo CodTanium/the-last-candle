@@ -70,10 +70,20 @@ Run the first group in Git Bash from `~/TheLastCandle`, one at a time (there is 
 | `bash AgentScripts/ng.sh village` / `build` | Makes the village / dungeon scenes again |
 | `... ng.sh check`, `trip`, `quests`, `bot`, `pad`, `ui`, `houses`, `slots`, `orbs`, `air`, `friends` | Tests |
 | `... ng.sh run Face Face.Go 60` | Finds models that look backwards |
-| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls` | Pictures and data for the website |
+| `... ng.sh wiki village`, `DEPTH=2 ... wiki halls`, `... wiki fortress` | Pictures and data for the website and the library (also `wiki jungle`, `wiki wreck`) |
+| `... ng.sh jungle` / `wreck` / `fortress` | Makes these maps again and checks that every place can be reached |
+| `... ng.sh run MeshLod MeshLod.Go` | Lighter far copies for new models; repeat until it says `0 left` |
+| `... ng.sh maps`, then `python tools/library/library.py` | Maps from above, then the numbered library in `docs/library/README.md` |
 | `bash AgentScripts/forge-import.sh monsters` / `things` | Brings new Blender models into Unity |
 | `... ng.sh dist`, then `exe` | Builds the Windows game and tests it |
+| `bash tools/make-exe.sh` (from the repo folder) | The same in one step: code, build and self-test |
+| `powershell -File src/game/AgentScripts/pack.ps1 2.1.0` | Packs the built game as a zip in `dist`. GitHub takes at most 2 GB for one file |
+| `tools/blender/castle.py`, `railway.py`, `jungle_kit.py`, `jungle.py`, `submarine.py`, `litter.py`, `weapons.py` | Make the castle, train, jungle, its monsters, submarine, small ground things and weapons (run with `blender -b -P`) |
+| `python tools/make-sounds.py` | Makes our own sounds (train, bells, camels, lute, water) |
 | `bash tools/blender/bake-all.sh`, `bake-objects.sh` | Makes missing models in Blender |
 | `cd website && dotnet run Build.cs` | Builds the wiki; then open `website/index.html` |
 
 With 16 GB memory, do not run Blender while Unity imports models: Unity stopped once for lack of memory.
+
+## 6. A new version
+The number stands in three places: `VERSION`, `bundleVersion` in the Unity player settings (the title screen shows it) and `CHANGELOG.md`. The website reads it from `website/data/game.json`. The git tag is `v` + the number.

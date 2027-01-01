@@ -25,7 +25,7 @@ namespace TypeO
         {
             float t = Time.time; if (Full && Coin != null) { _drop = Mathf.Min(1f, _drop + Time.deltaTime * 1.3f); float fall = 1f - _drop; Coin.localPosition = _rest + Vector3.up * (fall * fall * 1.6f + 0.05f + 0.03f * Mathf.Sin(t * 1.7f + Side)); Coin.localRotation = Quaternion.Euler(0f, t * 40f + fall * 900f, 0f); if (_drop >= 1f && fall < 1f && !_rang) { _rang = true; } }
             float k = Full ? 1f : Near ? 0.35f + 0.2f * Mathf.Sin(t * 5f) : 0.1f; if (Glow != null) Glow.intensity = 5f * k * (0.9f + 0.1f * Mathf.Sin(t * 7f)); var c = Portal.Glow * k; c.a = 1f; foreach (var r in Neon) if (r != null) { _b.SetColor("_Glow", c); r.SetPropertyBlock(_b); }
-            var kb = UnityEngine.InputSystem.Keyboard.current; if (Near && !Hud.PanelOpen && !PauseMenu.Open && Npc.Talking == null && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use)) Offer();
+            var kb = Pad.Keys; if (Near && !Hud.PanelOpen && !PauseMenu.Open && Npc.Talking == null && ((kb != null && kb.eKey.wasPressedThisFrame) || Pad.Use)) Offer();
         }
         bool _rang;
     }

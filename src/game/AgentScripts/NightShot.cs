@@ -1,0 +1,8 @@
+using System.Collections.Generic; using UnityEditor; using UnityEngine; using TypeO;
+/// <summary>The village square at night and by day, one picture each.  t.sh NightShot 12 Village -> Temp/shots/ns_*.png</summary>
+public static class NightShot { static IEnumerator<float> _r; static float _t;
+  public static string Go(){ var P=PlayerController.Instance; if(!Application.isPlaying||P==null||P.Visual==null||Time.timeSinceLevelLoad<3f) return "wait"; Session.NoFiles=true; Hud.Help(false); _r=Run(); EditorApplication.update+=Tick; SessionState.SetString("ns","running"); return "ns on"; }
+  static void Tick(){ if(Time.realtimeSinceStartup<_t) return; bool m=Application.isPlaying&&_r.MoveNext(); if(!m){ EditorApplication.update-=Tick; SessionState.SetString("ns","done"); return; } _t=Time.realtimeSinceStartup+_r.Current; }
+  public static string Read(int n=0)=>SessionState.GetString("ns","");
+  static void Clean(string n){ var c=Camera.main; var rt=RenderTexture.GetTemporary(1920,1080,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB); c.targetTexture=rt; c.Render(); c.Render(); c.targetTexture=null; RenderTexture.active=rt; var t=new Texture2D(1920,1080,TextureFormat.RGB24,false); t.ReadPixels(new Rect(0,0,1920,1080),0,0); RenderTexture.active=null; System.IO.File.WriteAllBytes($"Temp/shots/p_clean_{n}.jpg",t.EncodeToJPG(86)); RenderTexture.ReleaseTemporary(rt); }
+  static IEnumerator<float> Run(){ PlayerController.Instance.Teleport(new Vector3(4,0,4)); CameraRig.SetZoomNow(1.35f); CameraRig.Snap(); foreach(var (n,h) in new[]{("night",22.5f),("day",11f),("dusk",18.6f)}){ Ambience.Set(h,Ambience.Sky.Clear,true); yield return 3f; ScreenCapture.CaptureScreenshot($"Temp/shots/ns_{n}.png",1); yield return .4f; Clean(n); yield return .2f; } } }

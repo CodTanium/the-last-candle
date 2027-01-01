@@ -1,57 +1,98 @@
 <div align="center">
 
-# 🕯️ The Last Candle
+# The Last Candle Online
 
-**One village still has light. Under it, five halls do not.**
+**Degree project by Masoud Dehdar · Systemutvecklare, Medieinstitutet**
 
-An open source 3D action RPG, seen from above, made with Unity 6.
+A full stack website where players of my own 3D game make an account, build a hero and see everything the hero carries.
 
-[**⬇ Download for Windows**](https://github.com/CodTanium/the-last-candle/releases/latest) · [How to play](release/HOW-TO-PLAY.txt) · [Help to build it](CONTRIBUTING.md)
+[**Open the live website**](https://the-last-candle-r3el.onrender.com) · [Project plan](docs/exam/PLAN.md) · [Final report](docs/exam/REPORT.md) · [Tests](docs/exam/TESTING.md)
 
-![licence](https://img.shields.io/badge/licence-MIT-22d3ee?style=for-the-badge)
-![engine](https://img.shields.io/badge/Unity-6000.3.29f1-0b1020?style=for-the-badge&logo=unity)
-![status](https://img.shields.io/badge/status-demo-f59e0b?style=for-the-badge)
+[![web](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml)
+![React 19](https://img.shields.io/badge/React-19-0b1020?logo=react)
+![Express 5](https://img.shields.io/badge/Express-5-0b1020?logo=express)
+![nginx](https://img.shields.io/badge/nginx-1.31-0b1020?logo=nginx)
+![Docker](https://img.shields.io/badge/Docker-Compose-0b1020?logo=docker)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-0b1020?logo=postgresql&logoColor=white)
 
-<img src="docs/images/village.jpg" width="100%" alt="The village of Candlepeak by night, around the great candle">
+<img src="docs/exam/images/hero-item.jpg" width="100%" alt="The page of a hero, with gear, picture and numbers. A card shows the details of a hammer">
 
 </div>
 
-## What is in it
-- **Candlepeak**, a mountain village with day, night and weather, and seven houses you can walk into, from the basement to the third floor.
-- **Five worlds** below it, by depth: crypt, frost, elder wood, rift and brass.
-- **More than 100 kinds of monsters and 20 bosses**, all with their own bodies.
-- **Five starting heroes**, spells, kill chains, 259 items, traders, an anvil and quests.
-- **Hard Run:** endless waves.
-- **Play together** on one network. You see each other; monsters and loot are not shared yet.
-- Keyboard and mouse, or an Xbox controller.
+The live website is on a free host and sleeps when nobody uses it. The first visit can take a minute.
 
-<img src="docs/images/bosses.jpg" width="100%" alt="The 20 bosses">
+## In short
 
-## Play
-Download the zip from [Releases](https://github.com/CodTanium/the-last-candle/releases/latest), unzip the whole folder and start `TheLastCandle.exe`. You need Windows 10 or 11 (64-bit) and a graphics card made for games.
-
-The game is not signed, so Windows may warn you. Click **More info**, then **Run anyway**.
-
-## Build it yourself
-```powershell
-git config --global core.longpaths true
-git clone https://github.com/CodTanium/the-last-candle.git "$HOME\Documents\the-last-candle"
-New-Item -ItemType Junction -Path "$HOME\TheLastCandle" -Target "$HOME\Documents\the-last-candle\src\game"
-```
-1. Install Unity **6000.3.29f1** with Windows Build Support.
-2. Open `TheLastCandle` in your home folder. The short path matters: Unity cannot read very long ones. The first start is slow.
-3. Open `Assets/Game/Generated/Village.unity` and press Play.
-
-All tools, plugins and commands: [docs/TOOLS-AND-PLUGINS.md](docs/TOOLS-AND-PLUGINS.md).
-
-## Where things are
-| Folder | What |
+| | |
 |---|---|
-| `src/game/Assets/Game` | Our code, scenes, models and data |
-| `src/game/AgentScripts` | Tests and helpers (`ng.sh`) |
-| `tools/blender` | The scripts that make the monsters and objects |
-| `website` | The wiki: open `website/index.html` |
-| `docs` | Tools, plan and next steps |
+| **What** | Accounts, heroes, chat, a hall of heroes, an admin page and a wiki. The website and the game share one database |
+| **Why** | To build and run a whole web system with data from a real program |
+| **My part** | Interface, API, database, proxy, containers, tests and hosting, with Claude Code as AI assistant |
+| **Result** | Online, with automated tests on two databases and no findings in the automatic accessibility check |
 
-## Licence
-The code and our own art are free under the [MIT licence](LICENSE). Art, sound and fonts by others keep their own licence: see [CREDITS.md](CREDITS.md).
+## Screenshots
+
+| Home | Create account: the text says what is wrong |
+|---|---|
+| <img src="docs/exam/images/home.jpg" alt="The home page with a picture of the village and a button to create an account"> | <img src="docs/exam/images/register-errors.jpg" alt="The form with an error text under each field"> |
+| **New hero** | **My heroes** |
+| <img src="docs/exam/images/new-hero.jpg" alt="Choose name, class and look"> | <img src="docs/exam/images/heroes.jpg" alt="Two heroes as cards"> |
+| **Chat, shared with the game** | **Admin** |
+| <img src="docs/exam/images/chat.jpg" alt="Four people write in the chat"> | <img src="docs/exam/images/admin.jpg" alt="Players with role, silence, close and delete"> |
+
+<details>
+<summary>On a phone, and the hall of heroes</summary>
+
+| Home | Hero | Hall of heroes |
+|---|---|---|
+| <img src="docs/exam/images/mobile-home.jpg" width="240" alt="The home page on a phone"> | <img src="docs/exam/images/mobile-hero.jpg" width="240" alt="A hero on a phone"> | <img src="docs/exam/images/ladder.jpg" alt="A table with the best heroes"> |
+
+</details>
+
+The people in the screenshots are example data.
+
+## How it works
+![nginx in front of the API and the game server, with the database behind](docs/exam/diagrams/architecture.png)
+
+nginx is the only open door. It gives out the React website and sends API calls and the live line of the game on to Node.
+
+| Part | Technology | Code |
+|---|---|---|
+| Website | React 19, React Router, Vite | [`homepage/client`](homepage/client/src) |
+| Components | `Field`, `Form`, `Item`, hook `useLoad` | [`components`](homepage/client/src/components), [`lib`](homepage/client/src/lib) |
+| API | Node, Express 5 | [`homepage/server`](homepage/server/src) |
+| Game server | Node, WebSocket | [`hub.js`](homepage/server/src/hub.js) |
+| Database | PostgreSQL, or MongoDB with one setting | [`db`](homepage/server/src/db) |
+| Proxy | nginx | [`homepage/nginx`](homepage/nginx) |
+| Containers | Docker Compose | [`docker-compose.yml`](homepage/docker-compose.yml) |
+| Pipeline | GitHub Actions | [`web.yml`](.github/workflows/web.yml) |
+
+**Worth a look:** passwords with scrypt, CSRF protection and rate limits, checks for false save files, read-only containers, and an API where a hero of somebody else answers like a hero that does not exist. The list is in the [guide of the server](homepage/README.md#safe-by-design).
+
+## Start it yourself
+You need Docker and Node 22 or newer. The game files are large, so this gets only the web part:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/CodTanium/the-last-candle.git
+cd the-last-candle
+git sparse-checkout set homepage website
+cd homepage
+node setup.mjs                  # makes .env with new random secrets
+docker compose up -d --build    # website, API, game server, database
+```
+
+Open **http://localhost:8090**. More commands, MongoDB and hosting: [homepage/README.md](homepage/README.md).
+
+## Documents and assets
+
+| | |
+|---|---|
+| **Exam** | [Plan](docs/exam/PLAN.md) ([PDF](docs/exam/PLAN.pdf)) · [Report](docs/exam/REPORT.md) ([PDF](docs/exam/REPORT.pdf)) · [Tests](docs/exam/TESTING.md) · [Diagrams](docs/exam/diagrams) · [Screenshots](docs/exam/images) |
+| **Game** | [About the game](docs/GAME.md) · [Library with every map, monster and item](docs/library/README.md) · [Download for Windows](https://github.com/CodTanium/the-last-candle/releases/latest) |
+| **Assets** | [Pictures](docs/images) · [Icons and pictures of the website](website/img) · [3D models](src/game/Assets/Game/Models) · [Scripts that make the 3D models](tools/blender) |
+| **Rights** | [Sources and licences of all assets](CREDITS.md) · [MIT licence](LICENSE) |
+
+## The game behind it
+The Last Candle is my open source 3D action RPG, made with Unity. It is the second part of this repository: it gives the website its players, heroes and items. [Read more about the game](docs/GAME.md).
+
+<img src="docs/images/village.jpg" width="100%" alt="The village of Candlepeak by night, around the great candle">

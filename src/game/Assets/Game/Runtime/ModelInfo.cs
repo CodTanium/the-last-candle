@@ -18,5 +18,7 @@ namespace TypeO
         public float[] Steps = new float[0];
         /// <summary>Hip bone to hold over the body when the clips carry it away (empty = clips stay in place).</summary>
         public string Pin = "";
+        /// <summary>The model already wears its armour: do not put the loose helmet and shoulder pieces on top (set by Editor/RemodelBuilder.cs).</summary>
+        public bool OwnArmour;
     }
 }

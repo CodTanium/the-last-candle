@@ -21,6 +21,10 @@ namespace TypeO
         public static bool Menu => PauseMenu.Open || Hud.PanelOpen || Npc.Talking != null;
         /// <summary>Game buttons are off: a menu is open, or the button that closed it is still down.</summary>
         public static bool Block => Active && (Menu || _wasMenu || _hold);
+        /// <summary>The player writes in a text field: letters are no shortcuts now.</summary>
+        public static bool Typing;
+        /// <summary>The keyboard of the game. Null while the player writes in the chat, so no letter is a shortcut. Every script asks here and not Keyboard.current.</summary>
+        public static Keyboard Keys => Talk.On ? null : Keyboard.current;
         static Gamepad G => Gamepad.current;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -35,6 +35,8 @@ namespace TypeO
             _map.Enable();
         }
 
+        /// <summary>No key and no mouse for the hero (he stands while you write).</summary>
+        public void Hold(bool on) { if (on) _map.Disable(); else _map.Enable(); }
         public void Dispose() { _map.Disable(); _map.Dispose(); }
 
         public Vector2 MoveVector => SimMove ?? (Pad.Block && Pad.Menu ? Vector2.zero : Vector2.ClampMagnitude(Move.ReadValue<Vector2>(), 1f));

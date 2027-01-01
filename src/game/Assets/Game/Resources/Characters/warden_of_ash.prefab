@@ -238,8 +238,8 @@ MonoBehaviour:
   TintStrength: 0.75
   YawFix: 0
   Source: Male_Ranger
-  Walk: 0.5605167
-  Run: 2.7967713
+  Walk: 0.5710563
+  Run: 3.3807025
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
@@ -249,6 +249,7 @@ MonoBehaviour:
   - 2.4582164
   - 3.3807025
   Pin: 
+  OwnArmour: 0
 --- !u!1 &224459790532601299
 GameObject:
   m_ObjectHideFlags: 0

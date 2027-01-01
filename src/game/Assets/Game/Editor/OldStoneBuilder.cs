@@ -40,16 +40,18 @@ namespace TypeO.EditorTools
                 default: if (!Look(n, m)) Debug.LogWarning("[old] no surface " + n); break;
                 case "Glass": Set(null, C(0.75f, 0.3f, 0.06f), C(1f, 0.72f, 0.3f), 1f, 0f, 0f, 0f); m.SetColor("_Glow", new Color(1.25f, 1.25f, 1.25f, 0.4f)); break;
             }
-            return _old[n] = Overwrite(m, $"{VArt}/Old {n}.mat");
+            Closer(n, m); return _old[n] = Overwrite(m, $"{VArt}/Old {n}.mat");
         }
 
+        /// <summary>A place may dress the same surfaces in its own stone and cloth (the colosseum: sunlit marble without moss).</summary>
+        static Dictionary<string, string> _dress; static string Dressed(string n) => _dress != null && _dress.TryGetValue(n, out var o) ? o : n;
         /// <summary>Puts one piece down. Front of the piece = the way it looks at yaw. solid: 0 = nothing, 1 = its own shape stops the hero, 2 = only a trunk.</summary>
         static GameObject Old(string id, Vector3 at, float yaw, float size = 1f, int solid = 1, float room = -1f)
         {
-            string path = Piece(id); var mi = AssetImporter.GetAtPath(path) as ModelImporter; if (mi == null) { Debug.LogWarning("[village] no piece " + id); return null; }
+            if (!_castling && InCastle(at.x, at.z, 1f)) return null; string path = Piece(id); var mi = AssetImporter.GetAtPath(path) as ModelImporter; if (mi == null) { Debug.LogWarning("[village] no piece " + id); return null; }
             if (!mi.isReadable || mi.importAnimation || mi.animationType != ModelImporterAnimationType.None) { mi.isReadable = true; mi.importAnimation = mi.importCameras = mi.importLights = false; mi.animationType = ModelImporterAnimationType.None; mi.importTangents = ModelImporterTangents.None; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab; mi.SaveAndReimport(); }
             var g = Model(path, _lv.transform, at, yaw, size); if (g == null) return null; g.name = "Old " + id;
-            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterials = r.sharedMaterials.Select(m => Kind(m.name.Split('.', ' ')[0])).ToArray(); r.shadowCastingMode = id == "slabs" || id == "plaza" || id == "pebbles" || id == "broadleaf" || id == "vines" ? ShadowCastingMode.Off : ShadowCastingMode.On; if (solid == 1) r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh; }
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterials = r.sharedMaterials.Select(m => Kind(Dressed(m.name.Split('.', ' ')[0]))).ToArray(); r.shadowCastingMode = id == "slabs" || id == "plaza" || id == "pebbles" || id == "broadleaf" || id == "vines" ? ShadowCastingMode.Off : ShadowCastingMode.On; if (solid == 1) r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh; }
             if (solid == 2) { var c = g.AddComponent<CapsuleCollider>(); c.radius = 0.35f; c.height = 4f; c.center = Vector3.up * 2f; } if (room > 0) Take(at.x, at.z, room); if (id == "fern" || id == "pebbles" || id == "broadleaf" || id == "slabs") { var lod = g.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(0.035f, g.GetComponentsInChildren<Renderer>()) }); lod.RecalculateBounds(); } return g;
         }
 
@@ -84,7 +86,8 @@ namespace TypeO.EditorTools
         {
             Old("broken_arches", new Vector3(19.5f, 0, 6.1f), 90, 1f, 0); for (int i = -1; i <= 1; i++) Solid(_lv, "Pier", new Vector3(19.5f, 2.5f, 6.1f + i * 6.4f), new Vector3(3.1f, 5f, 2.75f)); foreach (var z in new[] { 12.4f, 6f, -0.2f }) Old("vines", new Vector3(18.1f, 1.7f, z), 270, 1.15f, 0);
             bool Put(string id, float x, float z, float reach, float room, float yaw, float size, int solid) { for (int i = 0; i < 70; i++) { float a = i * 137.5f * Mathf.Deg2Rad, r = reach * Mathf.Sqrt(i / 70f), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (Free(px, pz, room)) { Old(id, new Vector3(px, 0, pz), yaw, size, solid, room); return true; } } return false; }
-            foreach (var (x, z) in new[] { (-6.5f, 10.5f), (6.5f, 10.5f), (13f, -1.5f), (-13f, -2f), (-4f, 19f), (24f, 1f), (20f, 22f), (12f, 14.5f), (-2f, -16f), (7f, -21f), (-11f, -13.5f), (28f, -9f) }) { for (int i = 0; i < 40; i++) { float a = i * 137.5f * Mathf.Deg2Rad, r = 0.8f * Mathf.Sqrt(i), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (Free(px, pz, 0.6f)) { Fire(px, pz); break; } } }
+            foreach (var (x, z) in new[] { (-4f, 19f), (24f, 1f), (7f, -21f) })   // few and far apart: each one is a place, not a lamp in a row
+            { for (int i = 0; i < 40; i++) { float a = i * 137.5f * Mathf.Deg2Rad, r = 0.8f * Mathf.Sqrt(i), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (Free(px, pz, 0.6f)) { Fire(px, pz); break; } } }
             foreach (var (id, x, z, room, yaw) in new[] { ("pillar_tall", 11.5f, 4.6f, 0.9f, 0f), ("pillar_tall", 11.5f, -1.8f, 0.9f, 0f), ("pillar_tall", -11.5f, 3.8f, 0.9f, 0f), ("pillar_tall", -4f, -12f, 0.9f, 0f), ("column_broken", 15.5f, -11f, 1.3f, 40f), ("column_broken", -6f, 14f, 1.3f, 120f), ("column_broken", 22f, 18f, 1.3f, 75f), ("column_broken", -20f, 9f, 1.3f, 10f), ("wall_broken", 16f, 12f, 2f, 45f), ("wall_broken", -14f, 10f, 2f, 200f), ("wall_broken", 9f, -17f, 2f, -30f), ("wall_broken", -20f, -3f, 2f, 95f), ("wall_low", 22f, -11f, 2f, 45f), ("wall_low", 5f, 15f, 2f, 45f), ("wall_low", -10f, -20f, 2f, 45f), ("wall_broken", 24f, 14f, 2f, 0f), ("post_round", 8f, 12f, 0.8f, 0f), ("post_round", 16f, 0f, 0.8f, 0f) }) Put(id, x, z, 5f, room, yaw, 1f, 1);
             for (int i = 0; i < 26; i++) { float a = R(0, 6.28f), r = R(11f, 36f), x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r; if (NearLand(x, z) && !InHome(x, z, 1f) && Line(Brook, x, z) > 5.5f && (V2(x, z) - V2(-10, 35)).magnitude > 10) Old("slabs", new Vector3(x, 0.02f, z), R(0, 360), R(0.8f, 1.15f), 0); }
         }

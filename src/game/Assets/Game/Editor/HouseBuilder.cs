@@ -12,15 +12,18 @@ namespace TypeO.EditorTools
     public static partial class CryptBuilder
     {
         const float HS = 1.2f, HW = 8f, HF = 0.3f, StA = -1.8f, StB = 1.8f, StX = 2.3f; static bool _dry;
-        static readonly string[] HouseNames = { "The Warm Kettle", "Weaver's house", "House of the old guard", "The bakery", "Hunter's house", "Healer's house", "Miner's house" };
+        static readonly string[] HouseNames = { "The Warm Kettle", "Weaver's house", "House of the old guard", "The bakery", "Hunter's house", "Healer's house", "Miner's house", "The farmhouse", "The smithy" };
+        static int KidsIn(int house) => Citizens.All.Count(c => c.Child && c.House == HouseNames[house]);
+        /// <summary>The old guard and the bakery gave their place to the castle (CastleBuilder.cs); their people live there now.</summary>
+        static bool Gone(int house) => house == 2 || house == 3;
         /// <summary>Inside a house, or closer to it than grow (metres).</summary>
         static bool InHome(float x, float z, float grow)
-        { foreach (var h in Homes) { var l = Quaternion.Euler(0, -h.yaw, 0) * new Vector3(x - h.x, 0, z - h.z); if (Mathf.Abs(l.x) < HW / 2 * HS + grow && Mathf.Abs(l.z) < h.depth / 2f * HS + grow) return true; } return false; }
+        { for (int i = 0; i < Homes.Length; i++) { if (Gone(i)) continue; var h = Homes[i]; var l = Quaternion.Euler(0, -h.yaw, 0) * new Vector3(x - h.x, 0, z - h.z); if (Mathf.Abs(l.x) < HW / 2 * HS + grow && Mathf.Abs(l.z) < h.depth / 2f * HS + grow) return true; } return false; }
 
         /// <summary>The flat floor without the houses (their basements go through it): cuts each house out of each triangle.</summary>
         static List<Vector3[]> CutHomes(List<Vector3[]> polys)
         {
-            foreach (var h in Homes)
+            foreach (var h in Homes.Where((_, i) => !Gone(i)))
             {
                 var q = Quaternion.Euler(0, h.yaw, 0); var c = new Vector3(h.x, 0, h.z); var next = new List<Vector3[]>();
                 foreach (var p in polys)
@@ -30,11 +33,12 @@ namespace TypeO.EditorTools
                 }
                 polys = next;
             }
-            return polys;
+            return CutStair(polys);
         }
         static Vector3[] Half(Vector3[] p, System.Func<Vector3, float> f)
         { var o = new List<Vector3>(); for (int i = 0; i < p.Length; i++) { var a = p[i]; var b = p[(i + 1) % p.Length]; float x = f(a), y = f(b); if (x >= 0) o.Add(a); if (x > 0 && y < 0 || x < 0 && y > 0) o.Add(Vector3.Lerp(a, b, x / (x - y))); } return o.ToArray(); }
 
+        static Material WindowGlow() { var m = new Material(Shader.Find("NewGame/WindowGlow")) { name = "VillageWindow", enableInstancing = true }; m.SetColor("_BaseColor", new Color(1.35f, 0.8f, 0.34f)); return Overwrite(m, $"{VArt}/VillageWindow.mat"); }
         static void House(int index)
         {
             var (hx, hz, yaw, seed, D) = Homes[index]; { var t = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MK + "Wall_Plaster_Straight.fbx")); t.transform.position = Vector3.zero; _kk = 2f / Measure(t).size.x; Object.DestroyImmediate(t); }
@@ -51,7 +55,7 @@ namespace TypeO.EditorTools
             var pl = new Mesher(); foreach (var s in new[] { -1, 1 }) { pl.Block(new Vector3(s * (W / 2 + 0.55f), -0.12f, 0), new Vector3(1.1f, 0.36f, D + 2.2f), 0.04f); pl.Block(new Vector3(0, -0.12f, s * (dz + 0.55f)), new Vector3(W, 0.36f, 1.1f), 0.04f); pl.Block(new Vector3(s * (W / 2 + 0.06f), 0.1f, 0), new Vector3(0.3f, 0.4f, D + 0.42f), 0.03f); } pl.Block(new Vector3(0, 0.1f, -dz - 0.06f), new Vector3(W, 0.4f, 0.3f), 0.03f); pl.Block(new Vector3(-3f - 0.0f, 0.1f, dz + 0.06f), new Vector3(2f, 0.4f, 0.3f), 0.03f); pl.Block(new Vector3(2f, 0.1f, dz + 0.06f), new Vector3(4f, 0.4f, 0.3f), 0.03f);
             pl.Block(new Vector3(doorX, 0.1f, dz + 0.3f), new Vector3(2f, 0.4f, 0.7f), 0.04f); pl.Block(new Vector3(doorX, 0.02f, dz + 0.85f), new Vector3(2.3f, 0.3f, 0.7f), 0.04f); Put(pl, "plinth", _trimM, h); { float a = Mathf.Atan2(HF, 1.2f) * Mathf.Rad2Deg, len = Mathf.Sqrt(HF * HF + 1.44f); var q = Quaternion.Euler(a, 0, 0); Box(1, new Vector3(doorX, HF / 2, dz + 1.0f) - q * Vector3.up * 0.1f, new Vector3(2.2f, 0.2f, len), Vector3.zero, q); Box(1, new Vector3(doorX, HF - 0.1f, dz + 0.2f), new Vector3(2.2f, 0.2f, 0.46f), Vector3.zero); }
 
-            var glow = _vm.TryGetValue("Window glow", out var gm) && gm != null ? gm : _vm["Window glow"] = Glow("VillageWindow", null, new Color(1.9f, 1.15f, 0.5f), false);
+            var glow = _vm.TryGetValue("Window glow", out var gm) && gm != null ? gm : _vm["Window glow"] = WindowGlow();
             var sides = new[] { (Vector3.forward, 0f, (int)W / 2, dz, Vector3.right), (Vector3.back, 180f, (int)W / 2, dz, Vector3.left), (Vector3.right, 90f, D / 2, W * .5f, Vector3.back), (Vector3.left, -90f, D / 2, W * .5f, Vector3.forward) };
             for (int i = 0; i < 4; i++)
             {
@@ -72,7 +76,7 @@ namespace TypeO.EditorTools
                     {
                         var (n, yw, segs, half, along) = sides[s]; var c = n * half + along * ((j - (segs - 1) * .5f) * 2f) + Vector3.up * y; bool door = k == 0 && s == 0 && j == doorAt, window = !door && (j + s + k + seed) % 2 == 0; var wall = Kit(door ? (brick ? "Wall_UnevenBrick_Door_Round" : "Wall_Plaster_Door_Round") : window ? win : plain, h, c, yw); Wall(i, wall, n);
                         if (door) { var dr = Kit("Door_1_Round", h, c, yw); if (dr != null && wall != null) { var mv = Measure(wall).center - Measure(dr).center; mv.y = 0; dr.transform.position += mv; dr.transform.RotateAround(h.TransformPoint(new Vector3(doorX + 0.6f, 0, dz)), Vector3.up, -108f); Wall(i, dr, n); } Wall(i, Kit("DoorFrame_Round_WoodDark", h, c, yw), n); }
-                        else if (window) { Wall(i, Kit(wide ? "Window_Wide_Round1" : "Window_Thin_Round1", h, c, yw), n); if ((j + seed) % 3 == 0) Wall(i, Kit(wide ? "WindowShutters_Wide_Round_Open" : "WindowShutters_Thin_Round_Open", h, c, yw), n); if ((j + s + seed) % 3 != 2) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(q.GetComponent<Collider>()); q.name = "Window light"; q.transform.SetParent(h, false); var wr = Quaternion.Euler(0, yw, 0); q.transform.localPosition = c + wr * new Vector3(0, 1.85f, -0.12f); q.transform.localRotation = wr; q.transform.localScale = new Vector3(wide ? 1.25f : 0.8f, 1.6f, 0.04f); q.GetComponent<Renderer>().sharedMaterial = glow; Wall(i, q, n); } }
+                        else if (window) { Wall(i, Kit(wide ? "Window_Wide_Round1" : "Window_Thin_Round1", h, c, yw), n); if ((j + seed) % 3 == 0) Wall(i, Kit(wide ? "WindowShutters_Wide_Round_Open" : "WindowShutters_Thin_Round_Open", h, c, yw), n); if ((j + s + k + seed / 2) % 4 == 0) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(q.GetComponent<Collider>()); q.name = "Window light"; q.transform.SetParent(h, false); var wr = Quaternion.Euler(0, yw, 0); q.transform.localPosition = c + wr * new Vector3(0, 1.85f, -0.12f); q.transform.localRotation = wr; q.transform.localScale = new Vector3(wide ? 1.25f : 0.8f, 1.6f, 0.04f); q.GetComponent<Renderer>().sharedMaterial = glow; Wall(i, q, n); } }
                         if (k == 0 && !door && !window && (j + s) % 2 == 1) { var vi = Kit("Prop_Vine" + new[] { 1, 2, 4, 5, 6 }[(j + s + seed) % 5], h, c + n * 0.05f, yw); if (vi != null) leaves.AddRange(vi.GetComponentsInChildren<Renderer>()); }
                     }
                     foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Wall(i, Kit(brick && k == 0 ? "Corner_Exterior_Brick" : "Corner_Exterior_Wood", h, new Vector3(sx * W * .5f, y, sz * dz), sx > 0 ? (sz > 0 ? 0 : 90) : (sz > 0 ? -90 : 180)), new Vector3(sx, 0, sz).normalized);
@@ -91,11 +95,11 @@ namespace TypeO.EditorTools
                     Box(i, new Vector3(StX - 0.05f, y + 1.2f, 0), new Vector3(0.1f, 2.4f, StB - StA), Vector3.up); Box(i, new Vector3(sx0, y + 1.2f, StA - 0.05f), new Vector3(sw, 2.4f, 0.1f), Vector3.up);
                 }
                 if (up) Put(st, "stairs " + k, planks, lv.In.transform); Put(ra, "rail " + k, beam, lv.In.transform);
-                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); walls[i].AddRange(_hung);
+                Furnish(index, k, h, lv, y, dz); Decor(index, k, h, lv, y, dz); HomeClutter(index, k, h, lv, y, dz); if (k < 0) Cellar(index, h, lv, y, dz); walls[i].AddRange(_hung);
             }
             // roof, chimney, smoke
             float top = HF + 9f; foreach (var g in new[] { Kit($"Roof_RoundTiles_{HW:0}x{D}", h, new Vector3(0, top, 0), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, dz), 0), Kit($"Roof_Front_Brick{HW:0}", h, new Vector3(0, top, -dz), 180), Kit(seed % 2 == 0 ? "Prop_Chimney" : "Prop_Chimney2", h, new Vector3(W * .5f - 1.1f, top - .3f, -D * .25f), 0) }) if (g != null) roof.AddRange(g.GetComponentsInChildren<Renderer>()); else Debug.LogWarning("[village] roof piece missing " + D);
-            var sm = new GameObject("Chimney smoke"); sm.transform.SetParent(h); sm.transform.position = h.TransformPoint(new Vector3(W * .5f - 1.1f, top + 2.6f, -D * .25f)); sm.AddComponent<Air>().Kind = Air.What.Smoke; Point(_lv, "Door lamp", h.TransformPoint(new Vector3(doorX + 1.3f, 2.7f, dz + 0.7f)), new Color(1f, 0.7f, 0.38f), 3f, 7f, false, 0f);
+            var sm = new GameObject("Chimney smoke"); sm.transform.SetParent(h); sm.transform.position = h.TransformPoint(new Vector3(W * .5f - 1.1f, top + 2.6f, -D * .25f)); sm.AddComponent<Air>().Kind = Air.What.Smoke; Point(_lv, "Door lamp", h.TransformPoint(new Vector3(doorX + 1.3f, 2.7f, dz + 0.7f)), new Color(1f, 0.7f, 0.38f), 2.4f, 6f, false, 0f); Outside(index, h, Wall, roof, leaves);
             for (int i = 0; i < 4; i++) { var l = house.Levels[i]; l.Walls = walls[i].Select(w => w.r).ToArray(); l.Out = walls[i].Select(w => w.o).ToArray(); l.Floor = floors[i].ToArray(); l.Solid = solids[i].Select(w => w.c).ToArray(); l.SolidOut = solids[i].Select(w => w.o).ToArray(); } house.Roof = roof.ToArray(); house.Leaves = leaves.ToArray(); house.Smoke = sm;
         }
 
@@ -122,16 +126,16 @@ namespace TypeO.EditorTools
         static void Furnish(int index, int k, Transform h, House.Level lv, float y, float dz)
         {
             _dry = true; var rnd = new System.Random(index * 10 + k + 3); float yaw0 = h.eulerAngles.y; float V(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            GameObject P(string id, float x, float z, float yaw, float height, bool solid = true, float up = 0f, Color? tint = null) { var w = h.TransformPoint(new Vector3(x, y + up, z)); var g = Prp(id, w.x, w.z, yaw0 + yaw, height * HS, solid, w.y, tint); if (g != null) g.transform.SetParent(lv.In.transform, true); return g; }
+            GameObject P(string id, float x, float z, float yaw, float height, bool solid = true, float up = 0f, Color? tint = null) { var w = h.TransformPoint(new Vector3(x, y + up, z)); var g = Prp(id, w.x, w.z, yaw0 + yaw, height * HS, solid, w.y, tint); if (g != null) { if (id == "Workbench_Drawers") { var off = w - Measure(g).center; off.y = 0; g.transform.position += off; } g.transform.SetParent(lv.In.transform, true); } return g; }
             void L(float x, float z, float up, Color c, float power, float range) { var l = Point(_lv, "Lamp", h.TransformPoint(new Vector3(x, y + up, z)), c, power, range, false, 0f); l.transform.SetParent(lv.In.transform, true); }
             var warm = new Color(1f, 0.68f, 0.36f); var cloth = Color.HSVToRGB((index * 0.17f) % 1f, 0.45f, 1f); float back = -dz + 0.55f, left = -3.45f;
             if (k == 0)
             {
-                switch (index) { case 0: P("Barrel_Apples", 1.9f, dz - 1.9f, 0, 0.95f); break; case 1: P("Bag", -2.6f, dz - 0.7f, 0, 0.6f, true, 0, cloth); break; case 2: P("Shield_Wooden", 1.2f, back, 0, 0.8f, false); P("Dummy", -2.8f, dz - 0.8f, 160, 1.7f); break; case 3: P("Bag", 2.2f, dz - 1.4f, 20, 0.6f); break; case 4: P("Workbench", -2.7f, dz - 0.6f, 180, 1f); break; case 5: P("Shelf_Arch", -2.7f, dz - 0.5f, 180, 1.8f); break; default: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("Crate_Metal", 2.3f, dz - 1.5f, 0, 0.6f); break; }
+                switch (index) { case 0: P("Barrel_Apples", 1.9f, dz - 1.9f, 0, 0.95f); break; case 1: P("Bag", -2.6f, dz - 0.7f, 0, 0.6f, true, 0, cloth); break; case 2: P("Shield_Wooden", 1.2f, back, 0, 0.8f, false); P("Dummy", -2.8f, dz - 0.8f, 160, 1.7f); break; case 3: P("Bag", 2.2f, dz - 1.4f, 20, 0.6f); break; case 4: P("Workbench", -2.7f, dz - 0.6f, 180, 1f); break; case 5: P("Shelf_Arch", -2.7f, dz - 0.5f, 180, 1.8f); break; case 7: P("FarmCrate_Carrot", -2.7f, dz - 0.7f, 180, 0.5f); P("Bag", 2.2f, dz - 1.4f, 20, 0.7f); P("FarmCrate_Apple", -3.3f, dz - 1.7f, 90, 0.5f); break; case 8: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("WeaponStand", 0.7f, dz - 0.7f, 180, 1.2f); break; default: P("Anvil_Log", -2.7f, dz - 1f, 0, 0.95f); P("Crate_Metal", 2.3f, dz - 1.5f, 0, 0.6f); break; }
             }
             else if (k == 1)
             {
-                P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f);
+                if (KidsIn(index) > 1) P("Peg_Rack", 0.9f, dz - 0.25f, 180, 0.35f, false, 1.4f); P("Nightstand_Shelf", -1.75f, back, 0, 0.6f); P("Chest_Wood", left + 0.1f, 0.2f, 90, 0.6f); P("Bookcase_2", -0.4f, dz - 0.5f, 180, 1.9f);
             }
             else if (k == 2)
             {
@@ -140,9 +144,7 @@ namespace TypeO.EditorTools
             }
             else
             {
-                P("Barrel", -0.8f, back + 0.1f, 0, 1f); P("Barrel", 0.1f, back + 0.2f, 40, 1f); P("Crate_Wooden", left + 0.15f, -1.4f, 10, 0.8f); P("Crate_Wooden", left + 0.1f, -0.4f, -8, 0.8f); P("Crate_Wooden", left + 0.1f, -0.9f, 4, 0.7f, false, 0.82f); P("Shelf_Arch", left, 1.6f, 90, 1.7f); P("Bag", -2.9f, dz - 0.7f, V(0, 90), 0.6f); P("Bag", -2.1f, dz - 0.6f, V(0, 90), 0.6f); P("Chain_Coil", 1.4f, back + 0.7f, 0, 0.2f, false); P("Lantern_Wall", -0.4f, dz - 0.3f, 180, 0.5f, false, 1.6f);
-                if (index % 2 == 0) P("SmallBottles_1", -3.4f, 1.6f, 0, 0.25f, false, 1.75f); if (index % 2 == 0 || index == 3) { var w = h.TransformPoint(new Vector3(1.2f, y, dz - 0.9f)); Chest(w, yaw0 + 180, index == 6); var c = _lv.transform.GetChild(_lv.transform.childCount - 1); c.GetComponent<LootChest>().Key = "home_" + index; c.SetParent(lv.In.transform, true); }
-                L(-1.2f, back + 0.8f, 2f, warm, 5f, 8f); L(-0.6f, dz - 1.0f, 1.9f, warm, 4f, 7f); L(3.1f, -3.2f, 2f, new Color(1f, 0.55f, 0.28f), 3f, 6f);
+                // the cellar: CellarBuilder.cs, called after the walls
             }
             _dry = false; foreach (var r in Residents) if (r.house == index && r.floor == k) { var n = Who(r.id, r.name, r.look, 0, 0, yaw0 + r.yaw, r.idle, role: r.id == "ottilie" ? "healer" : r.house == 2 ? "guard" : "folk"); n.transform.position = h.TransformPoint(new Vector3(r.x, y, r.z)); n.transform.SetParent(lv.Folk.transform, true); }
         }

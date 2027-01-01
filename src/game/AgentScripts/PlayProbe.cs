@@ -1,0 +1,7 @@
+using UnityEngine; using UnityEngine.AI; using System.Linq; using System.Text; using TypeO;
+/// <summary>HideProbe while the game runs, with everything that closes the way near that place.  t.sh PlayProbe 20</summary>
+public static class PlayProbe { public static string Go()=>PlayerController.Instance==null||Time.timeSinceLevelLoad<8f?"wait":"probe on";
+  public static string Read(){ var s=new StringBuilder(); var w=Object.FindObjectsByType<WorkSpot>(FindObjectsSortMode.None).First(x=>x.Job=="hides"&&x.Step==0); s.AppendLine(w.transform.position+" slots"); NavMesh.SamplePosition(w.transform.position,out var hit,1.2f,-1); s.AppendLine("nearest "+hit.position);
+    foreach(var ob in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None)) if((ob.transform.position-w.transform.position).magnitude<6) s.AppendLine($"OBST {ob.name} {ob.transform.position} carve {ob.carving} size {ob.size} r {ob.radius}");
+    foreach(var a in Object.FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None)) if((a.transform.position-w.transform.position).magnitude<4) s.AppendLine($"AGENT {a.name} {a.transform.position}");
+    foreach(var from in new[]{new Vector3(-5.5f,0,-8),new Vector3(-5.5f,0,-7),new Vector3(5,0,-20),new Vector3(14,0,-39)}){ NavMesh.SamplePosition(from,out var o,1.2f,-1); var p=new NavMeshPath(); NavMesh.CalculatePath(o.position,hit.position,-1,p); s.AppendLine($"from {o.position}: {p.status} corners {p.corners.Length} ends {(p.corners.Length>0?p.corners[^1]:Vector3.zero)}"); } return s.ToString(); } }

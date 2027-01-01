@@ -1,0 +1,12 @@
+*
+!homepage/client
+homepage/client/node_modules
+homepage/client/dist
+!homepage/server
+homepage/server/node_modules
+homepage/server/test
+!homepage/nginx/nginx.conf
+!homepage/nginx/front/render.conf
+!homepage/render/start.mjs
+!website
+website/Build.cs

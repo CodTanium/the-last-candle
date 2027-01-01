@@ -10,6 +10,8 @@ namespace TypeO.Core
         public float Health { get; private set; }
         public float Poise { get; private set; }
         public bool Dead => Health <= 0f;
+        /// <summary>Stops at one point of life instead of dying (a boss that will rise again).</summary>
+        public bool Unyielding;
         public float InvulnerableTime;      // i-frames (dodge)
         public float StaggerTime { get; private set; }
         public const float StaggerDuration = 0.9f, PoiseRegenDelay = 2f;
@@ -28,7 +30,7 @@ namespace TypeO.Core
         public HitReaction Apply(in DamageResult r)
         {
             if (Dead || InvulnerableTime > 0f) return HitReaction.None;
-            Health = Math.Max(0f, Health - r.Amount);
+            Health = Math.Max(Unyielding ? 1f : 0f, Health - r.Amount);
             if (Dead) { Damaged?.Invoke(r, HitReaction.Dead); Died?.Invoke(); return HitReaction.Dead; }
             var reaction = HitReaction.Flinch;
             if (_stats[StatId.MaxPoise] > 0f && !Staggered)

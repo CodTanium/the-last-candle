@@ -13,7 +13,7 @@ namespace TypeO
         void Start() { for (int i = 0; i < 4; i++) { var o = new GameObject("spike"); o.transform.SetParent(transform, false); o.transform.localPosition = i == 0 ? Vector3.zero : Quaternion.Euler(0, i * 120 + Random.value * 40, 0) * Vector3.forward * 0.35f; o.transform.localRotation = Quaternion.Euler(Random.Range(-22f, 22f), Random.value * 360, Random.Range(-22f, 22f)); o.transform.localScale = Vector3.one * (i == 0 ? _s : _s * Random.Range(0.45f, 0.75f)); o.AddComponent<MeshFilter>().sharedMesh = Cone; o.AddComponent<MeshRenderer>().sharedMaterial = Resources.Load<Material>("Materials/FxStone"); } transform.localScale = new Vector3(1, 0.001f, 1); }
         void Update()
         {
-            _t += Time.deltaTime; if (_t < 0f) return; if (!_up) { _up = true; Strike.Ground(transform.position, 0.45f, _c); foreach (var a in Actor.Query(transform.position, Vector3.forward, 1f, 360f, Team.Player)) a.TakeHit(_h, _by, transform.position - Vector3.up); Physical.Push(transform.position, Vector3.forward, 1f, 360f, 4f, 1.2f); }
+            _t += Time.deltaTime; if (_t < 0f) return; if (!_up) { _up = true; Strike.Ground(transform.position, 0.45f, _c); if (_h.BaseDamage > 0f) foreach (var a in Actor.Query(transform.position, Vector3.forward, 1f, 360f, Team.Player)) a.TakeHit(_h, _by, transform.position - Vector3.up); Physical.Push(transform.position, Vector3.forward, 1f, 360f, 4f, 1.2f); }
             float k = _t < 0.09f ? _t / 0.09f : _t < 0.9f ? 1f : 1f - (_t - 0.9f) / 0.35f; if (_t > 1.25f) { Destroy(gameObject); return; } transform.localScale = new Vector3(1, Mathf.Max(0.001f, k), 1);
         }
     }

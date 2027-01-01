@@ -29,13 +29,26 @@ var props = Arr(Load("props-forge")).Concat(Arr(Load("props-village"))).Concat(A
 var realms = Arr(game["realms"]).ToList(); var quests = Arr(game["quests"]).ToList(); var tree = Arr(game["tree"]).ToList(); var houses = Arr(game["houses"]).Select(S).ToList();
 var rooms = new List<JsonNode>[2]; for (int i = 0; i < 2; i++) rooms[i] = File.Exists($"{W}/data/rooms{i + 1}.json") ? Arr(Load($"rooms{i + 1}")).ToList() : [];
 var version = S(game["version"]);
-string[] rarity = ["Common", "Uncommon", "Rare", "Epic", "Legendary"]; var rcol = Arr(game["rarity"]).Select(S).ToArray();
+string[] rarity = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Gold"]; var rcol = Arr(game["rarity"]).Select(S).ToArray();
 string[] roles = ["Melee", "Ranged", "Brute", "Swarm", "Boss"];
 var search = new List<(string name, string kind, string link, string img)>(); var pages = new List<string>(); var missing = new List<string>();
 void Find(string name, string kind, string link, string img) => search.Add((name, kind, link, "img/" + img));
 
+// ---------------------------------------------------------------- news.json: CHANGELOG.md for the page "What is new" of the website (homepage/client/src/pages/News.jsx)
+if (File.Exists($"{W}/../CHANGELOG.md"))
+{
+    var news = new JsonArray(); JsonObject? now = null;
+    foreach (var l in File.ReadAllLines($"{W}/../CHANGELOG.md").Select(l => l.TrimEnd()))
+    {
+        if (Regex.Match(l, @"^## (\S+) \(([^)]*)\):? ?(.*)$") is { Success: true } m) news.Add(now = new JsonObject { ["version"] = m.Groups[1].Value, ["date"] = m.Groups[2].Value, ["title"] = m.Groups[3].Value, ["text"] = new JsonArray(), ["points"] = new JsonArray() });
+        else if (l.StartsWith("## ")) now = null;
+        else if (now != null && l != "" && !l.StartsWith('#')) (l.StartsWith("- ") ? now["points"] : now["text"])!.AsArray().Add((JsonNode)(l.StartsWith("- ") ? l[2..] : l));
+    }
+    using (var f = File.Create($"{W}/data/news.json")) using (var pen = new System.Text.Json.Utf8JsonWriter(f, new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Indented = true, NewLine = "\n" })) news.WriteTo(pen); Console.WriteLine($"news.json: {news.Count} versions");
+}
+
 // ---------------------------------------------------------------- frame of every page
-(string link, string name)[] nav = [("world/index.html", "World"), ("people/index.html", "People"), ("monsters/index.html", "Monsters"), ("items/index.html", "Items"), ("skills.html", "Skills"), ("quests/index.html", "Quests"), ("drops.html", "Drops"), ("gallery.html", "Gallery"), ("play.html", "How to play")];
+(string link, string name)[] nav = [("world/index.html", "World"), ("people/index.html", "People"), ("monsters/index.html", "Monsters"), ("items/index.html", "Items"), ("skills.html", "Skills"), ("quests/index.html", "Quests"), ("drops.html", "Drops"), ("heroes.html", "Your hero"), ("more.html", "Things to do"), ("gallery.html", "Gallery"), ("play.html", "How to play")];
 void Page(string file, string title, string info, string body, string? hero = null, params (string link, string name)[] crumbs)
 {
     var root = string.Concat(Enumerable.Repeat("../", file.Count(c => c == '/')));
@@ -87,7 +100,7 @@ var world = new Dictionary<string, string> { [""] = "", ["frost"] = "The Frozen 
 string FolkCard(JsonNode p, string extra = "") => Card($"people/{S(p["id"])}.html", $"people/{S(p["id"])}-face.jpg", S(p["name"]), extra != "" ? extra : E(Work(p)));
 string Work(JsonNode p) => S(p["merchant"]) != "" ? "Merchant" : S(p["role"]) switch { "smith" => "Smith", "healer" => "Healer", "guard" => "Guard", "elder" => "Village elder", _ => "Villager" };
 string FoeCard(JsonNode f, string extra = "") => Card($"monsters/{S(f["Id"])}.html", $"monsters/{S(f["Id"])}.jpg", S(f["Name"]), extra != "" ? extra : roles[(int)N(f["Role"])], "f" + S(f["Role"]));
-(string file, string name, string info)[] spots = [("market", "The market", "Stalls, coloured lanterns and most of the merchants."), ("west-road", "The west road", "The old road in. Pilgrims came this way."), ("bridge", "The bridge", "Over the stream, to the dungeon door."), ("crypt-door", "The crypt door", "The way down to the halls. It is always a little open."), ("lookout", "The lookout", "The highest place in the village. A chest waits here."), ("south-homes", "The south homes", "Quiet houses with gardens, all open to visitors."), ("pool", "The pool", "Still water, reeds and fireflies.")];
+(string file, string name, string info)[] spots = [("market", "The market", "Stalls, coloured lanterns and most of the merchants."), ("west-road", "The west road", "The old road in. Pilgrims came this way."), ("bridge", "The bridge", "Over the stream, to the dungeon door."), ("crypt-door", "The crypt door", "The way down to the halls. It is always a little open."), ("station", "The station", "The night line stops here. Eventide stands ten minutes, whistles and drives on."), ("bazaar", "The caravan court", "Camels, tents and five traders. They come up the mountain road, stay eight minutes and leave."), ("castle-gate", "Highcandle Castle", "The gate. The castle runs south from the town in three steps."), ("castle-court", "The royal court", "The keep, and the great stair down to the garden."), ("castle-garden", "The garden of the guardians", "Round, quiet, and right over the valley."), ("south-homes", "The south homes", "Quiet houses with gardens, all open to visitors."), ("pool", "The pool", "Still water, reeds and fireflies.")];
 (string file, string name, string target)[] gates = [("gate-ember", "The Ember Throat", "gate_ember"), ("gate-frost", "The White Silence", "gate_frost"), ("gate-grove", "The Drowned Garden", "gate_grove"), ("gate-storm", "The Broken Sky", "gate_storm")];
 var affix = new Dictionary<string, (string info, string col)> { ["Swift"] = ("Moves 50 % faster and strikes 30 % faster.", "#33E6FF"), ["Brutal"] = ("Its blows hurt 60 % more.", "#FF331A"), ["Warded"] = ("Takes 35 % less damage and is hard to knock off balance.", "#E6E64D"), ["MoltenTrail"] = ("Leaves burning ground behind it.", "#FF7300"), ["Summoner"] = ("Calls more monsters while it sees you.", "#9933FF"), ["Vampiric"] = ("Heals itself when it hits you.", "#CC1A40"), ["Shielded"] = ("Stands behind a ward that must be broken first.", "#59A6FF"), ["Volatile"] = ("Explodes a moment after it dies. Step back.", "#FFBF1A"), ["Splitter"] = ("Two small ones climb out when it falls.", "#66FF59") };
 string AffixName(string a) => a == "MoltenTrail" ? "Molten Trail" : a;
@@ -104,6 +117,7 @@ bool GearDrop(JsonNode i) => gear.Contains(S(i["type"])) && N(i["value"]) > 0 &&
 var callings = Arr(game["callings"]).ToList(); string[] callInfo = ["Sword and fire. Balanced. The fifth cut throws a wave of light.", "Axe and thorn step. Slow and wide. The last cut keeps spinning.", "Dagger and shadow dash. Very fast, short reach. Ends with five thrown knives.", "Hammer and holy light. Heavy. Breaks the ground and stuns.", "Spear and grave thorns. Long reach, narrow. Pierces a whole line."];
 string[] callHero = ["sword", "axe", "dagger", "club", "spear"];
 string Special(string cls) => cls switch { "dagger" or "claw" => "28 % faster, and the fifth strike throws five knives", "axe" => "The third strike cleaves, the fifth keeps spinning", "club" or "hammer" or "mace" => "Slower and heavier. The third and fifth blows shake the ground", "spear" or "lance" or "polearm" => "Longer, narrower thrusts. The third and fifth pierce a whole line", _ => "The fifth strike throws a wave of light" };
+var setBonus = Arr(game["setsay"]).Where(q => Arr(q["steps"]).Any()).ToDictionary(q => S(q["id"]), q => string.Join("; ", Arr(q["steps"]).Select(t => $"{S(t["n"])} pieces give {E(S(t["say"]))}")));
 foreach (var i in items)
 {
     string id = S(i["id"]), name = S(i["name"]), t = S(i["type"]); int r = (int)N(i["rarity"]); var sellers = merchants.Where(m => Arr(m["sells"]).Any(x => S(x) == id)).ToList(); var buyers = merchants.Where(m => N(i["value"]) > 0 && Arr(m["buys"]).Any(b => S(b["what"]) == t || S(b["what"]) == id)).ToList();
@@ -111,7 +125,11 @@ foreach (var i in items)
     var ways = new List<string>();
     foreach (var c in start) ways.Add($"You begin with it as {(c == "Lancer" || true ? "a" : "")} {A("play.html#callings", c)}.");
     foreach (var m in sellers) { var who = people.FirstOrDefault(p => S(p["merchant"]) == S(m["name"])); ways.Add($"Buy it from {(who != null ? A($"people/{S(who["id"])}.html", S(m["name"])) : E(S(m["name"])))} for about {Num(Math.Ceiling(N(i["value"]) * N(m["markup"])))} gold."); }
-    if (GearDrop(i)) ways.Add($"{A("drops.html", "Drops")} from any monster or chest{(N(i["lvl"]) > 4 ? $" once you are level {Num(N(i["lvl"]) - 3)}" : "")}{(S(i["world"]) != "" ? $", but only in {A($"world/{S(i["world"])}.html", world[S(i["world"])])}" : "")}.");
+    string own = S(i["set"]); if (S(i["world"]) == "train") ways.Add("Sable sells it beside the train, for a lot of money. Some of her goods come only in their own season.");
+    else if (id.StartsWith("saga_")) ways.Add($"The reward of one part of a long quest line. {A($"items/set-{own}.html", "See the whole set")}.");
+    else if (own.StartsWith("start_")) ways.Add($"You can {A("heroes.html", "begin a new game")} with it.");
+    else if (own is "emberset" or "stormset" or "moonset" or "ravenset" or "sunset" or "angelset") ways.Add($"In the chests after every fifth wave of the {A("more.html", "Colosseum and the arena")}.");
+    else if (GearDrop(i)) ways.Add($"{A("drops.html", "Drops")} from any monster or chest{(N(i["lvl"]) > 4 ? $" once you are level {Num(N(i["lvl"]) - 3)}" : "")}{(S(i["world"]) != "" ? $", but only in {A($"world/{S(i["world"])}.html", world[S(i["world"])])}" : "")}.");
     if (CommonDrop(i)) ways.Add($"{A("drops.html", "Drops")} from monsters as a common item.");
     if (ways.Count == 0) ways.Add("It is in the game's books, but this demo has no way to get it yet.");
     var stats = Dl(("Kind", TypeName(i)), ("Rarity", $"<span style=\"color:{rcol[r]}\">{rarity[r]}</span>"), ("Item level", N(i["lvl"]) > 0 ? Num(N(i["lvl"])) : ""), ("Damage", N(i["dmg"]) > 0 ? "x" + Num(N(i["dmg"])) : ""), ("Element", Cap(S(i["elem"]))), ("Attack speed", N(i["spd"]) > 0 ? "x" + Num(N(i["spd"])) : ""), ("Reach", N(i["reach"]) > 0 ? Num(N(i["reach"])) : ""), ("Stagger", N(i["poise"]) > 0 ? "x" + Num(N(i["poise"])) : ""), ("Critical chance", N(i["crit"]) > 0 ? "+" + Pct(N(i["crit"])) : ""), ("Defence", N(i["def"]) > 0 ? "+" + Num(N(i["def"])) : ""), ("Health", N(i["hp"]) > 0 ? "+" + Num(N(i["hp"])) : ""), ("Stamina", N(i["stam"]) > 0 ? "+" + Num(N(i["stam"])) : ""), (t == "skill" ? "Mana cost" : "Mana", N(i["mana"]) > 0 ? (t == "skill" ? "" : "+") + Num(N(i["mana"])) : ""), ("Spell power", N(i["spellpow"]) > 0 ? "+" + Pct(N(i["spellpow"])) : ""), ("Heals", N(i["heal"]) > 0 ? Num(N(i["heal"])) : ""), ("Cooldown", N(i["cd"]) > 0 ? Num(N(i["cd"])) + " s" : ""), ("Lasts", N(i["dur"]) > 0 ? Num(N(i["dur"])) + " s" : ""), ("Stack", N(i["stack"]) > 1 ? Num(N(i["stack"])) : ""), ("Value", N(i["value"]) > 0 ? Num(N(i["value"])) + " gold" : ""));
@@ -120,7 +138,7 @@ foreach (var i in items)
         <h1>{E(name)}</h1><div class="sheet"><div><p class="quote">{E(S(i["desc"]))}</p>
         <h2>How to get it</h2><ul>{string.Concat(ways.Distinct().Select(x => $"<li>{x}</li>"))}</ul>
         {(t == "weapon" && S(i["class"]) != "" ? H2("How it fights", $"<p>{Special(S(i["class"]))}.</p>{(hero != "" ? $"<figure style=\"max-width:260px\">{Img($"hero/{hero}.jpg", "The hero with this kind of weapon")}<figcaption>The hero with this kind of weapon</figcaption></figure>" : "")}") : "")}
-        {(set != null ? H2("Part of a set", $"<p>{A($"items/set-{S(set["id"])}.html", S(set["name"]))}: wear all four pieces for {SetBonus(set)}.</p>{Grid(items.Where(x => S(x["set"]) == S(set["id"])).Select(x => ItemCard(x)), cls: "items")}") : "")}
+        {(set != null ? H2("Part of a set", $"<p>{A($"items/set-{S(set["id"])}.html", S(set["name"]))}: {(setBonus.TryGetValue(S(set["id"]), out var give) ? give : SetBonus(set))}.</p>{Grid(items.Where(x => S(x["set"]) == S(set["id"])).Select(x => ItemCard(x)), cls: "items")}") : "")}
         {(buyers.Count > 0 ? H2("Who buys it", string.Concat(buyers.Select(m => people.FirstOrDefault(p => S(p["merchant"]) == S(m["name"])) is { } w ? Chip($"people/{S(w["id"])}.html", $"people/{S(w["id"])}-face.jpg", S(m["name"])) : ""))) : "")}
         {H2("Things like it", Grid(like.Select(x => ItemCard(x)), cls: "items"))}</div>
         <div class="box" style="--c:{rcol[r]}">{Img($"items/{id}.png", name, "big")}{stats}</div></div>
@@ -128,12 +146,19 @@ foreach (var i in items)
     Find(name, $"{rarity[r]} {TypeName(i).ToLower()}", $"items/{id}.html", $"items/{id}.png");
 }
 string SetBonus(JsonNode s) => string.Join(", ", new[] { N(s["def"]) > 0 ? $"+{Num(N(s["def"]))} defence" : "", N(s["hp"]) > 0 ? $"+{Num(N(s["hp"]))} health" : "", N(s["dmg"]) > 0 ? $"+{Pct(N(s["dmg"]))} damage" : "", N(s["crit"]) > 0 ? $"+{Pct(N(s["crit"]))} critical chance" : "", N(s["spellpow"]) > 0 ? $"+{Pct(N(s["spellpow"]))} spell power" : "" }.Where(x => x != ""));
-foreach (var s in sets) { var parts = items.Where(x => S(x["set"]) == S(s["id"])).ToList(); Page($"items/set-{S(s["id"])}.html", S(s["name"]), $"The {S(s["name"])} armour set.", $"<h1>{E(S(s["name"]))}</h1><p class=\"lead\">Wear all {S(s["pieces"])} pieces for {SetBonus(s)}.</p>{Grid(parts.Select(x => ItemCard(x)), cls: "items")}{H2("Other sets", Sets(S(s["id"])))}", null, ("items/index.html", "Items")); if (parts.Count > 0) Find(S(s["name"]), "Armour set", $"items/set-{S(s["id"])}.html", $"items/{S(parts[0]["id"])}.png"); }
+var setSay = Arr(game["setsay"]).ToDictionary(q => S(q["id"]), q => Arr(q["steps"]).ToList());
+foreach (var s in sets)
+{
+    var parts = items.Where(x => S(x["set"]) == S(s["id"])).ToList(); var steps = setSay.TryGetValue(S(s["id"]), out var l) ? l : []; if (parts.Count == 0) continue; int r = parts.Max(x => (int)N(x["rarity"]));
+    Page($"items/set-{S(s["id"])}.html", S(s["name"]), $"The set {S(s["name"])}.", $"<h1>{E(S(s["name"]))}</h1><p class=\"lead\"><span style=\"color:{rcol[r]}\">{rarity[r]}</span> set, {parts.Count} pieces.</p><h2>What it gives</h2><ul>{string.Concat(steps.Select(q => $"<li><b>{S(q["n"])} pieces:</b> {E(S(q["say"]))}</li>"))}</ul><h2>The pieces</h2>{Grid(parts.Select(x => ItemCard(x)), cls: "items")}", null, ("items/index.html", "Items"), ("items/sets.html", "Sets"));
+    Find(S(s["name"]), "Set", $"items/set-{S(s["id"])}.html", $"items/{S((parts.FirstOrDefault(x => S(x["type"]) == "chest") ?? parts[0])["id"])}.png");
+}
+Page("items/sets.html", "Sets", "All sets and what they give.", $"<h1>Sets</h1><p class=\"lead\">Pieces that belong together. The more you wear, the more they give. A full epic, legendary or golden set wakes two powers that you can see on the hero.</p>{string.Concat(sets.Where(s => items.Any(x => S(x["set"]) == S(s["id"]))).GroupBy(s => items.Where(x => S(x["set"]) == S(s["id"])).Max(x => (int)N(x["rarity"]))).OrderByDescending(g => g.Key).Select(g => H2(rarity[g.Key] + " sets", Grid(g.Select(s => { var parts = items.Where(x => S(x["set"]) == S(s["id"])).ToList(); var last = setSay.TryGetValue(S(s["id"]), out var l) && l.Count > 0 ? S(l[^1]["say"]) : ""; return Card($"items/set-{S(s["id"])}.html", $"items/{S((parts.FirstOrDefault(x => S(x["type"]) == "chest") ?? parts[0])["id"])}.png", S(s["name"]), E(last), "", rcol[g.Key]); }), "230px"))))}", null, ("items/index.html", "Items"));
 string Sets(string not = "") => string.Concat(sets.Where(s => S(s["id"]) != not).Select(s => Chip($"items/set-{S(s["id"])}.html", $"items/{S((items.FirstOrDefault(x => S(x["set"]) == S(s["id"]) && S(x["type"]) == "chest") ?? items.First(x => S(x["set"]) == S(s["id"])))["id"])}.png", S(s["name"]))));
 Page("items/index.html", "Items", "Every weapon, armour, spell, potion and material.", $"""
     <h1>Items</h1><p class="lead">All {items.Count} of them. The colour shows how rare a thing is.</p>
     <div class="filters" role="group" aria-label="Show"><button data-f="*" aria-pressed="true">All</button>{string.Concat(kinds.Select(k => $"<button data-f=\"{k.key}\" aria-pressed=\"false\">{k.name}</button>"))}{string.Concat(rarity.Select((x, n) => $"<button data-f=\"r{n}\" aria-pressed=\"false\" style=\"border-color:{rcol[n]}\">{x}</button>"))}</div>
-    <section>{H2("Armour sets", Sets())}</section>
+    <section>{H2("Sets", $"<p>{A("items/sets.html", "All sets and what they give")}</p>" + Sets())}</section>
     {string.Concat(kinds.Select(k => { var l = items.Where(i => Kind(i) == k.key).OrderBy(i => S(i["type"])).ThenBy(i => S(i["class"])).ThenBy(i => N(i["rarity"])).ThenBy(i => N(i["value"])).ToList(); return $"<section data-k=\"{k.key} {string.Join(' ', l.Select(i => "r" + S(i["rarity"])).Distinct())}\">{H2(k.name, $"<p>{k.info}</p>" + Grid(l.Select(x => ItemCard(x)), cls: "items"))}</section>"; }))}
     """);
 
@@ -254,7 +279,7 @@ string VillageMap()
 {
     double k = 13, x0 = folk.Min(p => N(p["x"])) - 7, x1 = Math.Max(38, folk.Max(p => N(p["x"])) + 7), z0 = folk.Min(p => N(p["z"])) - 8, z1 = Math.Max(36, folk.Max(p => N(p["z"])) + 5); string X(double v) => Num((v - x0) * k); string Y(double v) => Num((z1 - v) * k); var s = new StringBuilder($"<svg class=\"map\" viewBox=\"0 0 {Num((x1 - x0) * k)} {Num((z1 - z0) * k)}\" role=\"img\" aria-label=\"Map of Candlepeak with everyone who lives there\"><circle cx=\"{X(0)}\" cy=\"{Y(0)}\" r=\"150\" fill=\"#ffa940\" fill-opacity=\".08\"/><circle cx=\"{X(0)}\" cy=\"{Y(0)}\" r=\"9\" fill=\"#ffd173\"/><text x=\"{X(0)}\" y=\"{Num((z1) * k + 28)}\" text-anchor=\"middle\">The great candle</text>");
     foreach (var h in houses) { var l = folk.Where(p => S(p["house"]) == h).ToList(); if (l.Count == 0) continue; double x = l.Average(p => N(p["x"])), z = l.Average(p => N(p["z"])); s.Append($"<a href=\"~world/{Slug(h)}.html\"><rect x=\"{Num((x - x0) * k - 48)}\" y=\"{Num((z1 - z) * k - 40)}\" width=\"96\" height=\"80\" rx=\"7\" fill=\"#c7944d\" fill-opacity=\".25\" stroke=\"#c7944d\" stroke-width=\"2\"/><text x=\"{X(x)}\" y=\"{Num((z1 - z) * k + 58)}\" text-anchor=\"middle\">{E(h)}</text></a>"); }
-    (string n, double x, double z, string id)[] marks = [("Market", 10, -7.5, "market"), ("West road", -23, -6, "west-road"), ("Bridge", -9, 19, "bridge"), ("Crypt door", -10, 31, "crypt-door"), ("Lookout", 28, 26, "lookout"), ("Pool", -20, 16, "pool"), ("Ember Throat", 24, 17, "gate-ember"), ("White Silence", 29.5, 7.5, "gate-frost"), ("Drowned Garden", 30, -3.5, "gate-grove"), ("Broken Sky", 26.5, -15, "gate-storm")];
+    (string n, double x, double z, string id)[] marks = [("Market", 10, -7.5, "market"), ("West road", -23, -6, "west-road"), ("Bridge", -9, 19, "bridge"), ("Crypt door", -10, 31, "crypt-door"), ("Pool", -20, 16, "pool"), ("Ember Throat", 24, 17, "gate-ember"), ("White Silence", 29.5, 7.5, "gate-frost"), ("Drowned Garden", 30, -3.5, "gate-grove"), ("Broken Sky", 26.5, -15, "gate-storm")];
     foreach (var m in marks) s.Append($"<a href=\"#{m.id}\"><circle cx=\"{X(m.x)}\" cy=\"{Y(m.z)}\" r=\"6\" fill=\"#58a8ff\"/><text x=\"{X(m.x)}\" y=\"{Num((z1 - m.z) * k - 12)}\" text-anchor=\"middle\">{m.n}</text></a>");
     foreach (var p in folk.Where(p => S(p["house"]) == "")) s.Append($"<a href=\"~people/{S(p["id"])}.html\"><title>{E(S(p["name"]))}</title><circle cx=\"{X(N(p["x"]))}\" cy=\"{Y(N(p["z"]))}\" r=\"7\" fill=\"#66d966\" fill-opacity=\".85\"/></a>");
     return s + "</svg><p>Orange boxes are houses, blue dots are places, green dots are people. Click any of them.</p>";
@@ -271,10 +296,24 @@ Page("world/candlepeak.html", "Candlepeak", "The village where the game begins."
     {H2("People", $"<p>{folk.Count} people live here. {A("people/index.html", "Meet all of them")}</p>" + Grid(folk.Where(p => S(p["house"]) == "").Select(p => FolkCard(p)), "150px"))}
     """, null, ("world/index.html", "World"));
 Find("Candlepeak", "Village", "world/candlepeak.html", "places/candlepeak-day.jpg"); foreach (var p in spots) Find(p.name, "Place in Candlepeak", $"world/candlepeak.html#{p.file}", $"places/{p.file}.jpg"); foreach (var g in gates) Find(g.name, "Sleeping door", $"world/candlepeak.html#{g.file}", $"places/{g.file}.jpg");
+(string file, string k, string name, string line, string from)[] wilds = [("cinderhold", "fort", "Cinderhold", "A fortress over a river of lava. A company came here forty years ago to kill the dragon. They are still here.", "The Gate of Embers"), ("jungle", "jungle", "The Drowned Green", "A hot, wet hunting ground. The clock decides who hunts whom: other beasts wake at night, and flowers begin to glow.", "The Gate of Tides"), ("wreck", "wreck", "The Iron Wreck", "A rusted submarine in the river of the jungle. Eight rooms, three flooded holds, and something below the keel.", "The Drowned Green")];
+wilds = wilds.Where(w => File.Exists($"{W}/data/rooms-{w.k}.json")).ToArray();
+foreach (var w in wilds)
+{
+    var wr = Arr(Load("rooms-" + w.k)).Where(z => S(z["title"]) != "").ToList(); var who = wr.SelectMany(z => Arr(z["packs"]).Select(p => S(p["id"]))).Distinct().ToList();
+    Page($"world/{w.file}.html", w.name, w.line, $"""
+        <h1>{E(w.name)}</h1><p class="lead">{E(w.line)}</p><p>The way in: {E(w.from)}.</p>
+        <h2>Places</h2><div class="shots">{string.Concat(wr.Select(z => $"<div id=\"{Slug(S(z["title"]))}\">{Fig($"places/{w.k}-{Slug(S(z["title"]))}.jpg", S(z["title"]))}</div>"))}</div>
+        {H2("Who hunts here", Grid(foes.Where(e => who.Contains(S(e["Id"]))).Select(e => Card($"monsters/{S(e["Id"])}.html", $"monsters/{S(e["Id"])}.jpg", S(e["Name"]), "")), "150px"))}
+        """, null, ("world/index.html", "World"));
+    Find(w.name, "Hunting ground", $"world/{w.file}.html", $"places/{w.k}-{Slug(S(wr[0]["title"]))}.jpg");
+}
+string WildCard((string file, string k, string name, string line, string from) w) => Card($"world/{w.file}.html", $"places/{w.k}-{Slug(S(Arr(Load("rooms-" + w.k)).First(z => S(z["title"]) != "")["title"]))}.jpg", w.name, w.line);
 Page("world/index.html", "World", "The village, its houses and the halls below.", $"""
     <h1>World</h1><p class="lead">One village in the light, and five halls in the dark under it.</p>
     <h2>The village</h2><div class="grid" style="--w:min(560px,100%);--r:16/9">{Card("world/candlepeak.html", "places/candlepeak-day.jpg", "Candlepeak", "Where you begin: houses, market, people and four sleeping doors")}{Card("world/candlepeak.html#market", "places/market.jpg", "The market", "Merchants and lanterns")}</div>
     {H2("The halls below", "<p>Each boss you beat opens the way to the next depth. After the fifth they begin again, harder.</p>" + Grid(Enumerable.Range(0, realms.Count).Select(RealmCard), "300px", "16/9"))}
+    {H2("Hunting grounds", Grid(wilds.Select(WildCard), "300px", "16/9"))}
     {H2("Houses", Grid(houses.Select(HouseCard), "240px", "16/9"))}
     {H2("Places in the village", Grid(spots.Select(p => Card($"world/candlepeak.html#{p.file}", $"places/{p.file}.jpg", p.name, p.info)).Concat(gates.Select(g => Card($"world/candlepeak.html#{g.file}", $"places/{g.file}.jpg", g.name, "Sleeping door"))), "240px", "16/9"))}
     """);
@@ -322,7 +361,7 @@ Page("drops.html", "Drops", "What monsters leave behind, and how often.", $"""
     <p>Gear can be up to three levels above you. In the deeper halls, 4 pieces in 10 come from that hall's own treasure.</p>
     {H2("Common items", "<p>A little more than half are materials or ore, the rest are supplies.</p>" + Grid(matDrops.Concat(useDrops).Select(x => ItemCard(byItem[x])), cls: "items"))}
     {string.Concat(realms.Where(r => items.Any(i => S(i["world"]) == RealmKey(r) && GearDrop(i))).Select(r => H2("Gear only in " + S(r["name"]), Grid(items.Where(i => S(i["world"]) == RealmKey(r) && GearDrop(i)).Select(x => ItemCard(x)), cls: "items"))))}
-    {H2("Legendary gear", Grid(items.Where(i => GearDrop(i) && N(i["rarity"]) == 4).Select(x => ItemCard(x)), cls: "items"))}
+    {H2("Legendary gear", Grid(items.Where(i => GearDrop(i) && N(i["rarity"]) >= 4).Select(x => ItemCard(x)), cls: "items"))}
     {H2("Epic gear", Grid(items.Where(i => GearDrop(i) && N(i["rarity"]) == 3).Select(x => ItemCard(x)), cls: "items"))}
     <p>Common, uncommon and rare gear is on the {A("items/index.html", "items page")}.</p>
     """);
@@ -335,7 +374,7 @@ Page("play.html", "How to play", "Start, controls and first steps.", $"""
     <h2>First steps</h2><ol><li>Talk to {A("people/maren.html", "Elder Maren")} by the great candle.</li><li>Look around {A("world/candlepeak.html", "Candlepeak")}. The {A("world/index.html#houses", "houses")} are open, from the basement up.</li><li>Buy a few potions from {A("people/nim.html", "Nim the Alchemist")}.</li><li>Cross the bridge to the north and go down to {A("world/crypt.html", "The Drowned Halls")}.</li><li>Break two seals, then face {A("monsters/boss-ashen_abbot.html", S(realms[0]["boss"]))}.</li></ol>
     <h2>Controls</h2><div class="scroll"><table><tr><th>Do this</th><th>Keyboard and mouse</th><th>Xbox controller</th></tr>{string.Concat(keys.Select(k => $"<tr><td>{k.what}</td><td><kbd>{k.kb}</kbd></td><td>{(k.pad != "" ? $"<kbd>{k.pad}</kbd>" : "")}</td></tr>"))}</table></div>
     <h2 id="modes">Two ways to play</h2><p>The story takes you from the village down through the halls. A hard run skips the village and sends wave after wave, with a boss every fifth wave.</p>
-    <h2>Good to know</h2><ul><li>Red shapes on the ground show where a heavy blow will land.</li><li>A parry just before the blow throws the enemy off balance.</li><li>The size of every part of the screen can be changed in Settings.</li><li>The game saves when you pause. The four coloured doors in the village are closed in this demo.</li></ul>
+    <h2>Good to know</h2><ul><li>Red shapes on the ground come only from bosses and show where the next blow lands. Normal monsters show it with their body: they lift the arm first.</li><li>The inventory (I) has tabs: gear, potions, scrolls, spells, parts, misc and farmin. The stash follows the same tab.</li><li>Is the picture slow or not sharp enough? Esc, Settings, Screen: three picture levels, a sharpness slider and one for motion blur.</li><li>A parry just before the blow throws the enemy off balance.</li><li>The size of every part of the screen can be changed in Settings.</li><li>The game saves when you pause. The four coloured doors in the village are closed in this demo.</li></ul>
     """);
 Find("How to play", "Controls and first steps", "play.html", "icons/emblem.png"); foreach (var (c, i) in callings.Select((c, i) => (c, i))) Find(S(c["name"]), "Calling", "play.html#callings", $"hero/{callHero[i]}.jpg");
 
@@ -357,6 +396,22 @@ foreach (var p in props) Find(S(p["name"]), "Asset", $"gallery.html#{S(p["file"]
 string Md(string s) => Regex.Replace(Regex.Replace(E(s), @"\[([^\]]+)\]\((https?://[^)]+)\)", "<a href=\"$2\">$1</a>"), "`([^`]+)`|\\*\\*([^*]+)\\*\\*", "$1$2"); var cred = File.ReadAllLines($"{W}/../release/CREDITS.md"); var table = new StringBuilder(); bool open = false;
 foreach (var l in cred.Skip(3)) { if (l.StartsWith('|')) { if (Regex.IsMatch(l, "^\\|[-| ]+\\|$")) continue; var cells = l.Trim('|').Split('|'); if (!open) table.Append("<div class=\"scroll\"><table>"); table.Append("<tr>" + string.Concat(cells.Select(c => open ? $"<td>{Md(c.Trim())}</td>" : $"<th>{Md(c.Trim())}</th>")) + "</tr>"); open = true; } else { if (open) table.Append("</table></div><br>"); open = false; if (l.Trim() != "") table.Append($"<p>{Md(l)}</p>"); } }
 if (open) table.Append("</table></div>");
+string Shot(string p, string text) => Has(p) ? $"<div class=\"shots\">{Fig(p, text)}</div>" : "";
+Page("heroes.html", "Your hero", "Classes, outfits and how to begin.", $"""
+    <h1>Your hero</h1><p class="lead">A new game begins with a class, a body, an outfit, hair and a name. The clothes you choose stay; armour that you find changes your numbers and your sign.</p>
+    {H2("Five classes", Grid(callings.Select((c, i) => $"<div class=\"card\">{Img($"hero/{callHero[i]}.jpg", S(c["name"]))}<div class=\"t\"><b>{E(S(c["name"]))}</b><small>{E(callInfo[i])}</small><small>{A($"items/set-start_{S(c["name"]).ToLowerInvariant()}.html", "Starting set")}</small></div></div>"), "200px", "3/4"))}
+    {H2("Ten outfits", Grid(Arr(game["outfits"]).SelectMany((o, i) => new[] { 0, 1 }.Select(w => $"<div class=\"card\">{Img($"looks/{i}-{w}.png", S(o["name"]))}<div class=\"t\"><b>{E(S(o["name"]))}</b><small>{E(S(o["text"]))}</small></div></div>")), "180px", "3/4"))}
+    """);
+Page("more.html", "Things to do", "Colosseum, arena, auction house, a home of your own, playing online.", $"""
+    <h1>Things to do</h1><p class="lead">When the halls can wait for an hour.</p>
+    {H2("Play online", "<p>Make an account on the website, choose \"Play online\" in the first menu and log in. Your heroes live on the server, you meet other players in the same places, and the website shows what your hero wears. Monsters, quests and treasure stay your own.</p>")}
+    {H2("The Colosseum", "<p>In the middle of the square a stair goes down into a cave. A dark bubble hangs there. Walk in, and you stand in an arena in the desert at night, with the whole of Rome on the seats: senators in white, soldiers, families, the poor at the top, and Caesar with his guards. Strike the gong for each of the 20 waves. The well heals you and fills your flask. After every fifth wave there is a chest with a part of an epic, legendary or golden set.</p>" + Shot("places/colosseum.jpg", "The arena before the first wave") + Shot("places/colosseum-low.jpg", "On the sand"))}
+    {H2("The arena behind the train", "<p>Talk to Ovid at the station. He sends you to a platform as big as a house floor, with another weather, another world and other monsters every time. After each wave Tolla comes to buy, sell and mend.</p>")}
+    {H2("The auction house", "<p>Lysander on the square sells for others and for you: starting bid, buyout, time, deposit and five in the hundred for the house. Prices follow what people really pay: sell too much of one thing and it gets cheap.</p>" + Shot("places/auction.jpg", "Lysander the auctioneer"))}
+    {H2("A home of your own", "<p>Hald the innkeeper has the keys. Rent an empty floor, choose floor, walls and light, and put more than fifty kinds of things where you like. The rent is paid by the month.</p>")}
+    {H2("The river and the royal submarine", "<p>In The Drowned Green the river is long now. On it floats a boat of one person: The Mayur, gold, peacocks and lotus flowers. Its owner is Maharaja Vyaghraj. He has something to tell, but not yet.</p>" + Shot("places/royal-sub.jpg", "The Mayur"))}
+    {H2("What a fight leaves behind", "<p>A heavy blow breaks the ground, and it stays broken. From level 50 a circle of light wakes under your great blows: five steps, by how great the blow is. In the town nothing breaks: it is a protected zone and nobody can fight there.</p>")}
+    """);
 Page("credits.html", "Credits", "Who made what, and under which licence.", $"<h1>Credits</h1><p class=\"lead\">Item icons by Ravenmore and spell icons by J. W. Bjerk (eleazzaar), CC-BY 3.0. Screen icons by Lorc, Delapouite and Felbrigg from game-icons.net, CC-BY 3.0.</p>{table}");
 
 string Door(string link, string img, string name, string small) => Card(link, img, name, small);

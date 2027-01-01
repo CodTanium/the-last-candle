@@ -28,8 +28,9 @@ namespace TypeO
         public const string BossId = "crypt_abbot";
         static readonly (string id, int n, bool elite)[][] Waves =
         {
-            new[] { ("thrall", 5, false), ("bone_crawler", 2, false) },
-            new[] { ("husk", 3, false), ("archer", 2, false), ("ghoul", 1, false) },
+            new[] { ("thrall", 6, false), ("bone_crawler", 3, false) },
+            new[] { ("husk", 4, false), ("archer", 2, false), ("ghoul", 2, false) },
+            new[] { ("bone_crawler", 6, false), ("imp", 3, false), ("bog_troll", 1, false) },
             new[] { ("ember_wraith", 2, false), ("thrall", 4, false), ("tome_horror", 1, true) },
         };
 
@@ -111,7 +112,7 @@ namespace TypeO
         public EnemyBrain Spawn(string id, Vector3 pos, bool elite)
         {
             if (NavMesh.SamplePosition(pos, out var hit, 3f, NavMesh.AllAreas)) pos = hit.position;
-            Fx.Ring(pos, 1.3f, new Color(1f, 0.35f, 0.1f, 0.8f)); Particles.Puff(pos, 1.5f);
+            Particles.Puff(pos, 1.5f);
             var e = Spawner.SpawnEnemy(id == BossId ? id : Realm.Who(id, Wave * 8 + _alive.Count % 3), pos, elite ? new[] { EliteAffix.Brutal } : new EliteAffix[0], null, Depth);
             _alive.Add(e); return e;
         }

@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 88710dbb298d3ed48950d770a03121b6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DirtR:
+        m_Texture: {fileID: 2800000, guid: aa6a61ed16c1080418df542c6893fb43, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Grass:
         m_Texture: {fileID: 2800000, guid: d5e085da6f3200840ba78c719f6adfae, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -43,6 +47,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: a9700ca03bb520b499e7a668e8b32898, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _PaveR:
+        m_Texture: {fileID: 2800000, guid: 3ace760fd114626419313717b5744114, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Rock:
         m_Texture: {fileID: 2800000, guid: b8a8550b2dab95a47b094645757a85cc, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -57,6 +65,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Lush: 0
     - _SnowAt: 38
     m_Colors: []
   m_BuildTextureStacks: []

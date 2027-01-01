@@ -1,0 +1,7 @@
+using System.Linq; using System.IO; using UnityEngine; using UnityEditor; using TypeO;
+/// <summary>What is drawn at a point of the picture? Temp/pixel.txt: x,z of the hero | u,v of the picture (0-1, from below).  t.sh Pixel 8 Village</summary>
+public static class Pixel { static float[] Q=>File.ReadAllText("Temp/pixel.txt").Split((char)124,(char)44).Select(F).ToArray();
+  static float F(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
+  public static string Go(){ if(!Application.isPlaying||PlayerController.Instance==null||Time.timeSinceLevelLoad<3f) return "wait"; Session.NoFiles=true; var _q=Q; var p=new Vector3(_q[0],0,_q[1]); if(UnityEngine.AI.NavMesh.SamplePosition(p,out var h,9f,-1)) p=h.position; PlayerController.Instance.Teleport(p); CameraRig.Snap(); SessionState.SetFloat("pix",Time.time+3); return " on"; }
+  public static string Read(int n=0){ if(Time.time<SessionState.GetFloat("pix",0)) return "running"; var _q=Q; var c=Camera.main; var ray=c.ViewportPointToRay(new Vector3(_q[2],_q[3],0));
+    return "cam "+c.transform.position+" "+string.Join("\n",Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r=>r.enabled&&r.bounds.IntersectRay(ray)).Select(r=>{ r.bounds.IntersectRay(ray,out var d); return (r,d); }).OrderBy(x=>x.d).Select(x=>$"{x.d:0} {x.r.transform.parent?.name}/{x.r.name} {x.r.GetType().Name} {x.r.sharedMaterial?.name} {x.r.bounds.size}").Take(30)); } }

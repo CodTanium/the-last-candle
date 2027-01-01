@@ -215,8 +215,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 7bf2824b26e4a8e489dfd80e4f99489e, type: 2}
-  - {fileID: 2100000, guid: 56f26b880d5abff47b9c1dd9c79f6b32, type: 2}
+  - {fileID: 2100000, guid: 0556f6fa1780f7a45bcd5d1069e57d92, type: 2}
+  - {fileID: 2100000, guid: f9bdc4a3563046545a9ff0c3ac50e724, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -243,7 +243,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 451127016400093499, guid: e1260ff488309564dbb7e8d652c28588, type: 3}
+  m_Mesh: {fileID: 451127016400093499, guid: 143ca664a93780f4e8f7ad756ccf2273, type: 3}
   m_Bones:
   - {fileID: 7516445339084704932}
   - {fileID: 8274200570239226502}
@@ -269,8 +269,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 7516445339084704932}
   m_AABB:
-    m_Center: {x: 0, y: -0.08568275, z: -0.046582013}
-    m_Extent: {x: 1.5685115, y: 1.4133414, z: 0.519302}
+    m_Center: {x: 0.0000641942, y: -0.08779335, z: -0.039324343}
+    m_Extent: {x: 1.5680212, y: 1.4184248, z: 0.5104737}
   m_DirtyAABB: 0
 --- !u!1 &2454089914832393653
 GameObject:
@@ -316,7 +316,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2454089914832393653}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: e1260ff488309564dbb7e8d652c28588, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 143ca664a93780f4e8f7ad756ccf2273, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -343,18 +343,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.36427116
-  Run: 2.0635777
+  Source: tools/remodel/rich.py
+  Walk: 0.38257205
+  Run: 2.4270186
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.38394806
-  - 0.39051357
-  - 1.1944598
-  - 1.7503388
-  - 2.4357471
+  - 0.38257205
+  - 0.38911346
+  - 1.1898795
+  - 1.7440659
+  - 2.4270186
   Pin: 
+  OwnArmour: 0
 --- !u!1 &2859792858095516558
 GameObject:
   m_ObjectHideFlags: 0

@@ -32,11 +32,11 @@ namespace TypeO
             string here = SceneManager.GetActiveScene().name; if (here.StartsWith("Dungeon") && here != Realm.Scene && Application.CanStreamedLevelBeLoaded(Realm.Scene)) { SceneManager.LoadScene(Realm.Scene); enabled = false; return; }   // a save or a portal of another floor plan
             var start = FindFirstObjectByType<PlayerStart>();
             Player = Spawner.SpawnPlayer(start != null ? start.transform.position : Vector3.zero);
-            if (DungeonRun.Current != null || Village.Current != null || Fortress.Current != null) QuestBook.EnsureDungeon();   // before the save is applied: it fills the new log, not the old one
+            if (DungeonRun.Current != null || Village.Current != null || Fortress.Current != null || Outland.Current != null) QuestBook.EnsureDungeon();   // before the save is applied: it fills the new log, not the old one
             if (Session.Carry != null) { Player.ApplySave(Session.Carry); Session.Carry = null; }
             if (DungeonRun.Current != null) RealmDresser.Dress();
             if (HardRun.On) Player.Teleport(HardRun.Start); Title.Ensure();
-            CameraRig.Create(Player.transform);
+            CameraRig.Create(Player.transform); gameObject.AddComponent<AutoRun>(); if (QuestBook.Log != null && FindFirstObjectByType<DungeonMap>() == null && FindFirstObjectByType<Minimap>() == null) gameObject.AddComponent<DungeonMap>(); gameObject.AddComponent<Ways>(); gameObject.AddComponent<Unstuck>(); if (QuestBook.Log != null) Atlas.Ensure();
             MusicDirector.Ensure(); PostFx.Ensure();
             if (FindFirstObjectByType<Hud>() == null) new GameObject("Hud").AddComponent<Hud>();
             Hud.Boss = null;
@@ -65,10 +65,10 @@ namespace TypeO
 
         void Update()
         {
-            var kb = Keyboard.current;
+            var kb = Pad.Keys;
             bool rise = (kb != null && kb.rKey.wasPressedThisFrame) || Pad.Rise;
             if (rise && Player != null && !Player.Actor.Alive && HardRun.On) { Title.Back(); return; }
-            if (rise && Player != null && !Player.Actor.Alive) { Player.Actor.Health.Revive(1f); int lost = Player.Progress.Level >= 5 ? Player.Bag.Ashes / 10 : 0; Player.Bag.Ashes -= lost; if (Village.Current == null && (Hud.Boss == null || !Hud.Boss.Actor.Alive)) Player.Teleport(Fortress.Current != null ? FindFirstObjectByType<PlayerStart>().transform.position : Passage.Refuge); Hud.Toast(lost > 0 ? $"You rise again. {lost} ashes are gone." : "You rise again."); }
+            if (rise && Player != null && !Player.Actor.Alive) { Player.Actor.Health.Revive(1f); int lost = Player.Progress.Level >= 5 ? Player.Bag.Ashes / 10 : 0; Player.Bag.Ashes -= lost; if (Village.Current == null && (Hud.Boss == null || !Hud.Boss.Actor.Alive)) Player.Teleport(Fortress.Current != null || Outland.Current != null ? FindFirstObjectByType<PlayerStart>().transform.position : Passage.Refuge); Hud.Toast(lost > 0 ? $"You rise again. {lost} ashes are gone." : "You rise again."); }
             if (kb != null) {
             if (kb.f5Key.wasPressedThisFrame) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             if (kb.f6Key.wasPressedThisFrame && !HardRun.On && !Title.Open) Session.Save();
@@ -76,7 +76,7 @@ namespace TypeO
             if (kb.f8Key.wasPressedThisFrame) { Session.DungeonSeed = Random.Range(1, 100000); Session.Travel("Dungeon"); } }
             // boss arena zoom: wider view when the boss is close
             if (Hud.Boss != null && Hud.Boss.Actor.Alive && Player != null)
-                CameraRig.Focus(Vector3.Distance(Hud.Boss.transform.position, Player.transform.position) < 20f ? 1.65f : 1f);
+                CameraRig.Focus(Vector3.Distance(Hud.Boss.transform.position, Player.transform.position) < 24f ? 1.4f : 1f);
             else CameraRig.Focus(1f);
         }
     }

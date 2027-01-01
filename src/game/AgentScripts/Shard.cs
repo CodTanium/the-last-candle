@@ -1,0 +1,3 @@
+using System.Linq; using UnityEngine; using UnityEditor;
+/// <summary>What is drawn near a place: ng.sh run Shard Shard.Go (Temp/shard.txt: x y z radius)</summary>
+public static class Shard { public static string Go(){ var q=System.IO.File.ReadAllText("Temp/shard.txt").Trim().Split(' ').Select(x=>float.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray(); var c=new Vector3(q[0],q[1],q[2]); return string.Join("\n",Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r=>(r.bounds.center-c).magnitude<q[3]&&r.enabled).OrderBy(r=>r.bounds.size.magnitude).Select(r=>$"{r.name}<{r.transform.parent?.name} {r.bounds.center} {r.bounds.size} {r.sharedMaterial?.name}").Take(80)); } }

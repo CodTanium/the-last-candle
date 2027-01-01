@@ -14,41 +14,43 @@ namespace TypeO
         public enum Sky { Clear, Mist, Rain, Storm, Snow }
         public static Ambience Current { get; private set; }
         /// <summary>0..24. Kept while the hero is in the dungeon. A whole day lasts DayMinutes.</summary>
-        public static float Hour = 15.2f; public const float DayMinutes = 12f;
+        public static float Hour = 15.2f; public const float DayMinutes = 10f;
         public static Sky Now { get; private set; } = Sky.Clear;
         /// <summary>Tests and pictures: hour and weather stand still.</summary>
         public static bool Frozen;
         public static int Signs, Crystals, Flashes;
         public float Night { get; private set; } public float Wet { get; private set; } public float Snow { get; private set; }
+        /// <summary>How hard it rains, snows or how thick the mist is right now, 0..1 (Atmosphere draws it).</summary>
+        public float Raindrops => _rain; public float Snowfall => _snowing; public float Misty => _mist;
 
         static readonly int NNight = Shader.PropertyToID("_NGNight"), NWet = Shader.PropertyToID("_NGWet"), NRain = Shader.PropertyToID("_NGRain"), NSnow = Shader.PropertyToID("_NGSnow");
-        static float _left = 110f; static bool _first = true;
+        static float _left = 110f;
         struct Mood { public Color Sun, Sky, Side, Ground, Fog, Top, Mid, Rim, Disc, Cloud, Shade; public float Power; }
         Mood _day; Light _sun, _flash; Quaternion _sunAt; Material _sky; float _cover, _dull, _rain, _mist, _snowing, _bolt = 6f, _flashT = 9f, _thunder = -1f, _fogFar, _mirror; Transform _stuff;
         ParticleSystem _flies, _low, _drops; readonly List<(Flame f, float i)> _lamps = new List<(Flame, float)>(); readonly List<(Light l, float i)> _glow = new List<(Light, float)>(); readonly List<(Transform t, float y)> _bob = new List<(Transform, float)>();
 
         static Color C(float r, float g, float b) => new Color(r, g, b);
-        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.55f, 0.27f), Power = 2.5f, Sky = C(0.3f, 0.33f, 0.45f), Side = C(0.36f, 0.28f, 0.25f), Ground = C(0.18f, 0.14f, 0.11f), Fog = C(0.5f, 0.38f, 0.32f), Top = C(0.12f, 0.19f, 0.34f), Mid = C(0.5f, 0.4f, 0.4f), Rim = C(1f, 0.55f, 0.27f), Disc = C(1f, 0.64f, 0.34f), Cloud = C(0.95f, 0.68f, 0.52f), Shade = C(0.34f, 0.29f, 0.36f) };
-        static readonly Mood Dark = new Mood { Sun = C(0.56f, 0.7f, 0.95f), Power = 0.95f, Sky = C(0.13f, 0.18f, 0.29f), Side = C(0.11f, 0.13f, 0.18f), Ground = C(0.07f, 0.07f, 0.08f), Fog = C(0.06f, 0.09f, 0.13f), Top = C(0.008f, 0.016f, 0.04f), Mid = C(0.03f, 0.05f, 0.1f), Rim = C(0.09f, 0.12f, 0.18f), Disc = C(0.7f, 0.8f, 0.95f), Cloud = C(0.14f, 0.17f, 0.23f), Shade = C(0.04f, 0.05f, 0.08f) };
+        static readonly Mood Dusk = new Mood { Sun = C(1f, 0.56f, 0.42f), Power = 2.3f, Sky = C(0.34f, 0.32f, 0.56f), Side = C(0.36f, 0.26f, 0.40f), Ground = C(0.16f, 0.13f, 0.19f), Fog = C(0.46f, 0.34f, 0.48f), Top = C(0.10f, 0.14f, 0.40f), Mid = C(0.52f, 0.32f, 0.56f), Rim = C(1f, 0.48f, 0.42f), Disc = C(1f, 0.66f, 0.50f), Cloud = C(0.98f, 0.58f, 0.62f), Shade = C(0.32f, 0.24f, 0.46f) };
+        static readonly Mood Dark = new Mood { Sun = C(0.52f, 0.70f, 1f), Power = 1.1f, Sky = C(0.15f, 0.19f, 0.36f), Side = C(0.15f, 0.13f, 0.25f), Ground = C(0.07f, 0.07f, 0.08f), Fog = C(0.06f, 0.09f, 0.13f), Top = C(0.008f, 0.016f, 0.04f), Mid = C(0.03f, 0.05f, 0.1f), Rim = C(0.09f, 0.12f, 0.18f), Disc = C(0.7f, 0.8f, 0.95f), Cloud = C(0.14f, 0.17f, 0.23f), Shade = C(0.04f, 0.05f, 0.08f) };
 
         /// <summary>Is it night (by the clock)?</summary>
         public static bool IsNight { get { float h = _to >= 0f ? _to : Hour; return h > 19.4f || h < 5.3f; } } static float _to = -1f;
         /// <summary>The sky runs forward to this hour within a few seconds.</summary>
         public static void Turn(float hour) => _to = hour;
         public static void Set(float hour, Sky sky, bool freeze) { Hour = hour; _to = -1f; Now = sky; Frozen = freeze; if (Current != null) Current.Jump(); }
-        void Jump() { _rain = Raining; _mist = Now == Sky.Mist ? 1f : 0f; _snowing = Now == Sky.Snow ? 1f : 0f; _dull = Dull; Wet = _rain; Snow = _snowing; }
+        void Jump() { _rain = Raining; _mist = Now == Sky.Mist ? 1f : 0f; _snowing = Now == Sky.Snow ? 1f : 0f; _dull = Dull; Wet = _rain; Snow = _snowing; Year.Look(-1f); }
         /// <summary>How hard it rains, 0..1.</summary>
         public static float Force => Current != null ? Mathf.Max(0.35f, Current._rain) : 1f;
         static float Raining => Now == Sky.Storm ? 1f : Now == Sky.Rain ? 0.65f : 0f; static float Dull => Now == Sky.Storm ? 1f : Now == Sky.Rain ? 0.7f : Now == Sky.Snow ? 0.55f : Now == Sky.Mist ? 0.45f : 0f;
         /// <summary>What Weather has to let fall here.</summary>
         public static Weather.Kind Falls => Now == Sky.Rain || Now == Sky.Storm ? Weather.Kind.Rain : Now == Sky.Snow ? Weather.Kind.Snow : Weather.Kind.Clear;
 
-        void Awake() { Current = this; }
-        void OnDestroy() { if (Current == this) Current = null; foreach (var n in new[] { NNight, NWet, NRain, NSnow }) Shader.SetGlobalFloat(n, 0f); }
+        void Awake() { Current = this; Year.Load(); }
+        void OnDestroy() { if (Current == this) Current = null; foreach (var n in new[] { NNight, NWet, NRain, NSnow }) Shader.SetGlobalFloat(n, 0f); Year.Clear(); }
 
         void Start()
         {
-            _sun = Village.Current.Sun; _sunAt = _sun.transform.rotation; _sky = new Material(RenderSettings.skybox); RenderSettings.skybox = _sky; _cover = _sky.GetFloat("_Cover"); _fogFar = RenderSettings.fogEndDistance; _mirror = RenderSettings.reflectionIntensity;
+            _sun = RenderSettings.sun; _sunAt = _sun.transform.rotation; _sky = new Material(RenderSettings.skybox); RenderSettings.skybox = _sky; _cover = _sky.GetFloat("_Cover"); _fogFar = RenderSettings.fogEndDistance; _mirror = RenderSettings.reflectionIntensity;
             _day = new Mood { Sun = _sun.color, Power = _sun.intensity, Sky = RenderSettings.ambientSkyColor, Side = RenderSettings.ambientEquatorColor, Ground = RenderSettings.ambientGroundColor, Fog = RenderSettings.fogColor, Top = _sky.GetColor("_Top"), Mid = _sky.GetColor("_Mid"), Rim = _sky.GetColor("_Rim"), Disc = _sky.GetColor("_Sun"), Cloud = _sky.GetColor("_Cloud"), Shade = _sky.GetColor("_Shade") };
             foreach (var f in FindObjectsByType<Flame>(FindObjectsSortMode.None)) _lamps.Add((f, f.Intensity));
             _stuff = new GameObject("Neon").transform; _stuff.SetParent(transform, false); if (GetComponent<Weather>() == null) gameObject.AddComponent<Weather>().FadeSeconds = 6f;
@@ -67,9 +69,9 @@ namespace TypeO
         // ------------------------------------------------------------------ every frame
         void Update()
         {
-            var pc = PlayerController.Instance; if (pc == null || _sky == null) return; float dt = Time.deltaTime, amount = Settings.WeatherAmount;
+            var pc = PlayerController.Instance; if (pc == null || _sky == null) return; float dt = Time.deltaTime, amount = Settings.WeatherAmount, was = Hour;
             if (_to >= 0f) { float left = Mathf.Repeat(_to - Hour, 24f), step = Mathf.Max(3f, left * 1.1f) * dt; if (step >= left) { Hour = _to; _to = -1f; } else Hour = Mathf.Repeat(Hour + step, 24f); }
-            else if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); }
+            else if (!Frozen) { Hour = Mathf.Repeat(Hour + dt * 24f / (DayMinutes * 60f), 24f); if ((_left -= dt) <= 0f) Next(); } if (was > 18f && Hour < 6f && !Outland.Jungle && !Outland.Wreck) Year.Pass(); Year.Look(dt);
             _rain = Mathf.MoveTowards(_rain, Raining, dt / 7f); _mist = Mathf.MoveTowards(_mist, Now == Sky.Mist ? 1f : 0f, dt / 9f); _snowing = Mathf.MoveTowards(_snowing, Now == Sky.Snow ? 1f : 0f, dt / 7f); _dull = Mathf.MoveTowards(_dull, Dull, dt / 9f); Wet = Mathf.MoveTowards(Wet, _rain > 0.3f ? 1f : 0f, dt * (_rain > 0.3f ? 0.07f : 0.018f)); Snow = Mathf.MoveTowards(Snow, _snowing > 0.5f ? 1f : 0f, dt * (_snowing > 0.5f ? 0.045f : 0.03f));
 
             // the hour: how much night, how much sunset; the rest is day
@@ -81,17 +83,20 @@ namespace TypeO
             _sky.SetColor("_Top", Gray(M(_day.Top, Dusk.Top, Dark.Top), dull) * dim); _sky.SetColor("_Mid", Gray(M(_day.Mid, Dusk.Mid, Dark.Mid), dull) * dim); _sky.SetColor("_Rim", Color.Lerp(M(_day.Rim, Dusk.Rim, Dark.Rim), fog, dull)); _sky.SetColor("_Sun", M(_day.Disc, Dusk.Disc, Dark.Disc) * (1f - 0.85f * dull)); _sky.SetColor("_Cloud", Gray(M(_day.Cloud, Dusk.Cloud, Dark.Cloud), dull) * (1f - 0.4f * dull) + white); _sky.SetColor("_Shade", Gray(M(_day.Shade, Dusk.Shade, Dark.Shade), dull) * (1f - 0.45f * dull)); _sky.SetFloat("_Cover", Mathf.Lerp(_cover, 0.12f, dull));
 
             // neon also wakes under dark clouds
-            float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Snow * Mathf.Min(1f, amount));
-            foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.8f, 1.9f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
-            PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(-10f, -4f, Night) - 8f * dull, Color.Lerp(new Color(1f, 0.985f, 0.96f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
+            float neon = Mathf.Clamp01(Night + dusk * 0.45f + dull * 0.35f); Shader.SetGlobalFloat(NNight, Night * (1f - 0.8f * dull)); Shader.SetGlobalFloat("_NGNeon", neon); Shader.SetGlobalFloat(NWet, Wet * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NRain, _rain * Mathf.Min(1f, amount)); Shader.SetGlobalFloat(NSnow, Mathf.Max(Snow, Year.Snow) * Mathf.Min(1f, amount));
+            foreach (var (f, i) in _lamps) if (f != null) f.Intensity = i * Mathf.Lerp(0.3f, 1.5f, neon); foreach (var (l, i) in _glow) l.intensity = i * neon * (0.92f + 0.08f * Mathf.Sin(Time.time * 2.3f + l.transform.position.x)); foreach (var (t, y) in _bob) { var q = t.position; q.y = y + 0.07f * Mathf.Sin(Time.time * 1.4f + q.x); t.position = q; }
+            PostFx.Mood(Mathf.Lerp(0.42f, 0.8f, Night) - 0.05f * dull, Mathf.Lerp(3f, 6f, Night) - 7f * dull, Color.Lerp(new Color(0.985f, 0.995f, 1.01f), new Color(0.9f, 0.94f, 1.06f), Mathf.Max(Night, dull * 0.6f)), Mathf.Lerp(0.4f, 0.65f, neon), neon);
             var p = pc.transform.position; Rate(_flies, p + Vector3.up * 1.4f, 26f * Night * (1f - _rain) * (1f - _snowing)); Rate(_low, p + Vector3.up * 0.5f, amount * (15f * _mist + 3f * Night + 2.5f * _rain)); Rate(_drops, p + Vector3.up * 0.06f, 1300f * _rain * amount);
         }
         static void Rate(ParticleSystem ps, Vector3 at, float rate) { ps.transform.position = at; var e = ps.emission; e.rateOverTime = rate; }
 
         void Next()
         {
-            var was = Now; if (_first) { _first = false; Now = Sky.Rain; } else if (was != Sky.Clear && Random.value < 0.7f) Now = Sky.Clear; else { float r = Random.value; Now = r < 0.3f ? Sky.Rain : r < 0.52f ? Sky.Storm : r < 0.78f ? Sky.Mist : Sky.Snow; if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
+            var was = Now; if (Outland.Jungle) { Now = Tropic(Hour); _left = Random.Range(30f, 50f); return; } if (was != Sky.Clear && Random.value < 0.6f) Now = Sky.Clear; else { Now = Year.Next(); if (Now == was) Now = Sky.Clear; } _left = Now == Sky.Clear ? Random.Range(70f, 130f) : Random.Range(55f, 95f);
         }
+
+        /// <summary>The day of a rain forest: mist in the morning, clear at noon, the great rain in the afternoon, a washed evening, mist again at night.</summary>
+        static Sky Tropic(float h) => h > 4.5f && h < 8.5f ? Sky.Mist : h > 13.2f && h < 14.6f ? Sky.Rain : h >= 14.6f && h < 16.6f ? Sky.Storm : (h > 21f || h < 3f) && Random.value < 0.4f ? Sky.Mist : Sky.Clear;
 
         /// <summary>Storm: two soft blinks, then thunder from far away. Never faster than every six seconds.</summary>
         float Lightning(PlayerController pc, float dt, float amount)
@@ -108,9 +113,9 @@ namespace TypeO
         void Neon()
         {
             Signs = Crystals = 0; var sh = Resources.Load<Shader>("Shaders/Neon"); if (sh == null || !sh.isSupported) return; if (_tube == null) _tube = new Material(sh) { hideFlags = HideFlags.DontSave };
-            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); c = Color.Lerp(c, C(0.8f, 0.6f, 0.4f), 0.35f) * 0.5f; Glow(g.transform.position + g.transform.forward * 3.4f + Vector3.up, c, 5f, 6f); var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
+            foreach (var g in WorldGate.All) { if (g.Key == "crypt") continue; var c = g.Key == "ember" ? C(1f, 0.28f, 0.03f) : g.Key == "frost" ? C(0.05f, 0.45f, 1f) : g.Key == "grove" ? C(0.12f, 1f, 0.2f) : C(0.5f, 0.12f, 1f); c = Color.Lerp(c, C(0.8f, 0.6f, 0.4f), 0.35f) * 0.26f; var r = new Pen(); r.Ring(3.35f, 64); r.Ring(3.95f, 64); for (int i = 0; i < 16; i++) r.Rune(i * 3 + g.Key.Length, i * 22.5f, 3.65f, 0.34f); Tube("Gate circle", r.Build(0.11f), g.transform.position + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f), c, 0.12f); }
             foreach (var f in _lamps) if (f.f.ShowFire) Crystals++;   // fire bowls took the place of the crystals
-            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), C(1f, 0.72f, 0.36f) * 0.6f, 0f); t.localScale = Vector3.one * 0.34f; _bob.Add((t, at.y)); Signs++; }
+            foreach (var p in Npc.All) { var s = Sign(p.Id); if (s.pen == null) continue; var at = p.transform.position + new Vector3(0f, 3.75f, 0f); var t = Tube("Sign " + p.Id, s.pen.Build(0.2f), at, Quaternion.Euler(18f, 45f, 0f), C(1f, 0.72f, 0.36f) * 0.4f, 0f); t.localScale = Vector3.one * 0.34f; _bob.Add((t, at.y)); Signs++; }
         }
 
         static (Pen pen, Color c, Color rim) Sign(string id)

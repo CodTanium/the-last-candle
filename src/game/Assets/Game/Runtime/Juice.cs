@@ -53,7 +53,7 @@ namespace TypeO
         /// <summary>A column of light that opens and closes.</summary>
         public static void Pillar(Vector3 at, Color c, float width, float height, float life)
         {
-            Made++; var root = new GameObject("pillar"); root.transform.position = at; for (int i = 0; i < 3; i++) { var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>()); q.transform.SetParent(root.transform, false); q.transform.localRotation = Quaternion.Euler(0, 45 + i * 60f, 0); q.transform.localPosition = Vector3.up * height * 0.42f; q.transform.localScale = new Vector3(width * 1.6f, height * 1.5f, 1f); var r = q.GetComponent<MeshRenderer>(); r.sharedMaterial = Soft; r.shadowCastingMode = ShadowCastingMode.Off; q.AddComponent<FxDrive>().Set(r, life, c * 1.1f, 0f, 0f); } Destroy(root, life + 0.1f);
+            Made++; var root = new GameObject("pillar"); root.transform.position = at; for (int i = 0; i < 3; i++) { var d = FxPool.Drive("pillar", FxPool.Quad, Soft); var q = d.gameObject; q.transform.SetParent(root.transform, false); q.transform.localRotation = Quaternion.Euler(0, 45 + i * 60f, 0); q.transform.localPosition = Vector3.up * height * 0.42f; q.transform.localScale = new Vector3(width * 1.6f, height * 1.5f, 1f); d.Set(d.Body, life, c * 1.1f, 0f, 0f); } Destroy(root, life + 0.4f);
         }
         static Material _soft; static Material Soft => _soft != null ? _soft : _soft = Weather.SoftMaterial(Color.white);
 
@@ -66,9 +66,9 @@ namespace TypeO
             if (!mine) return;
             if (r.Crit)
             {
-                Crits++; Punch(0.55f + 0.45f * r.Weight); Rays(at, Gold, 22, 11f, 0.085f); Strike.Shock(at, 1.7f + r.Weight, new Color(1f, 0.7f, 0.25f, 0.55f), 0.05f, 0.32f, true); Strike.Star4(at, 2.3f + r.Weight, Gold); FlashLight.At(at, Gold, 16f, 7f, 0.2f); CameraRig.Kick(dir, 0.35f);
+                float share = FxPool.Share(); Crits++; Punch(0.55f + 0.45f * r.Weight); Rays(at, Gold, (int)(18 * share), 11f, 0.085f); if (share > 0.5f) Strike.Shock(at, 1.7f + r.Weight, new Color(1f, 0.7f, 0.25f, 0.55f), 0.05f, 0.32f, true); Strike.Star4(at, 2.3f + r.Weight, Gold); FlashLight.At(at, Gold, 16f, 7f, 0.2f); CameraRig.Kick(dir, 0.35f);
             }
-            else if (r.Weight >= 0.6f) { Rays(at, c, 10, 8f); Punch(0.3f * r.Weight); }
+            else if (r.Weight >= 0.6f) { Rays(at, c, (int)(8 * FxPool.Share(0.5f)), 8f); Punch(0.3f * r.Weight); }
             if (re == HitReaction.Stagger) { Strike.Shock(at, 1.5f, new Color(0.8f, 0.9f, 1f, 0.5f), 0.04f, 0.3f, true); for (int i = 0; i < 5; i++) { float a = i * 1.257f; One(Mote, who.transform.position + new Vector3(Mathf.Cos(a) * 0.4f, who.Radius * 2f + 1.3f, Mathf.Sin(a) * 0.4f), new Vector3(-Mathf.Sin(a), 0.1f, Mathf.Cos(a)) * 1.2f, new Color(1f, 0.95f, 0.5f), 0.16f, 0.8f); } }
         }
         /// <summary>The lens takes a blow.</summary>
@@ -77,8 +77,7 @@ namespace TypeO
         static void Fallen(EnemyBrain e)
         {
             if (e == null || _i == null || _i._pc == null || (e.transform.position - _i._pc.transform.position).sqrMagnitude > 900f) return; var p = e.transform.position; bool big = e.IsBoss, el = e.IsElite; var c = big ? Gold : el ? new Color(0.8f, 0.45f, 1f) : new Color(0.55f, 0.85f, 1f);
-            Rise(p, c, big ? 90 : el ? 34 : 12, big ? 2.2f : 0.7f, big ? 3.2f : 1.8f); Rays(p + Vector3.up, c, big ? 60 : el ? 26 : 9, big ? 14f : 8f); if (el || big) { Pillar(p, c, big ? 2.4f : 1.1f, big ? 14f : 7f, big ? 2.2f : 1.1f); Coins(p + Vector3.up * 0.6f, big ? 70 : 20); Strike.Shock(p, big ? 7f : 3f, new Color(c.r, c.g, c.b, 0.7f), 0.05f, big ? 1f : 0.6f); Punch(big ? 1f : 0.5f); FlashLight.At(p + Vector3.up * 2f, c, big ? 70f : 26f, big ? 16f : 8f, big ? 1.2f : 0.5f); }
-            else Strike.Shock(p, 1.5f, new Color(c.r, c.g, c.b, 0.4f), 0.03f, 0.4f);
+            Rise(p, c, big ? 90 : el ? 34 : 5, big ? 2.2f : 0.7f, big ? 3.2f : 1.8f); if (el || big) Rays(p + Vector3.up, c, big ? 60 : 26, big ? 14f : 8f); if (el || big) { Pillar(p, c, big ? 2.4f : 1.1f, big ? 14f : 7f, big ? 2.2f : 1.1f); Coins(p + Vector3.up * 0.6f, big ? 70 : 20); Strike.Shock(p, big ? 7f : 3f, new Color(c.r, c.g, c.b, 0.7f), 0.05f, big ? 1f : 0.6f); Punch(big ? 1f : 0.5f); FlashLight.At(p + Vector3.up * 2f, c, big ? 70f : 26f, big ? 16f : 8f, big ? 1.2f : 0.5f); }
         }
 
         // ------------------------------------------------------------------ gifts
@@ -95,7 +94,7 @@ namespace TypeO
         void Update()
         {
             float u = Time.unscaledDeltaTime, dt = Time.deltaTime; _punchW = Mathf.MoveTowards(_punchW, 0f, u * 4.5f); _hurtW = Mathf.MoveTowards(_hurtW, 0f, u * 1.9f);
-            var pc = PlayerController.Instance; if (pc != _pc) { _pc = pc; _hp = -1f; _level = -1; _hurtW = 0f; } if (pc == null || pc.Actor == null || pc.Actor.Health == null) { _hurt.weight = _punch.weight = 0f; return; }
+            var pc = PlayerController.Instance; if (pc != _pc) { _pc = pc; if (pc != null) FxPool.Warm(); _hp = -1f; _level = -1; _hurtW = 0f; } if (pc == null || pc.Actor == null || pc.Actor.Health == null) { _hurt.weight = _punch.weight = 0f; return; }
             var h = pc.Actor.Health; var p = pc.transform.position; float low = pc.Actor.Alive ? Mathf.Clamp01((0.35f - h.Fraction) / 0.25f) : 0f;
             if (low > 0f && dt > 0f) { _beat += dt * (1.1f + 0.7f * low); if (_beat >= 1f) { _beat -= 1f; Sfx.Play("hit_heavy", p, 0.16f + 0.16f * low, 0.45f); } } else _beat = 0f; float pulse = low * (0.42f + 0.38f * Mathf.Exp(-_beat * 5f)); _hurt.weight = Title.Open ? 0f : Mathf.Max(_hurtW * _hurtW * (3f - 2f * _hurtW), pulse); _punch.weight = _punchW * _punchW;
             // healing: small ones add up, big ones show at once

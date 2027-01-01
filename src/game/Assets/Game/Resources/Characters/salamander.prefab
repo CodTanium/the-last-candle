@@ -44,7 +44,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 612330101922426173}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 32530b6374bcb6440ae92841f7261435, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 689f11a5c184008429e5c3ee648bc3f2, type: 3}
   m_Controller: {fileID: 9100000, guid: d49918365cfd51f4fa909fdb99f8d0c6, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -71,18 +71,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.34251785
-  Run: 1.8425051
+  Source: tools/remodel/rich.py
+  Walk: 0.36829337
+  Run: 2.354024
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.368744
-  - 0.3808861
-  - 1.1706189
-  - 1.7212231
-  - 2.356903
+  - 0.36829337
+  - 0.3804212
+  - 1.1691884
+  - 1.7191194
+  - 2.354024
   Pin: 
+  OwnArmour: 0
 --- !u!1 &828609117672574712
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,8 +430,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d0a9f73b2638f7745a0a8f2aa19b11a1, type: 2}
-  - {fileID: 2100000, guid: a86412b3ec32ec549a1c9392ecee8503, type: 2}
+  - {fileID: 2100000, guid: 4d6f8b45635eaf744bbde67a96c23834, type: 2}
+  - {fileID: 2100000, guid: 21b378855b4c1b142943cf28e3541305, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -457,7 +458,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -2705415592312460879, guid: 32530b6374bcb6440ae92841f7261435, type: 3}
+  m_Mesh: {fileID: -2705415592312460879, guid: 689f11a5c184008429e5c3ee648bc3f2, type: 3}
   m_Bones:
   - {fileID: 3438767667064207295}
   - {fileID: 2010398120823589564}
@@ -483,8 +484,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3438767667064207295}
   m_AABB:
-    m_Center: {x: -0.000041484833, y: -0.057562083, z: 0.08123356}
-    m_Extent: {x: 1.4159894, y: 1.3191606, z: 1.1238977}
+    m_Center: {x: -0.0001925826, y: -0.059488147, z: 0.081944734}
+    m_Extent: {x: 1.416509, y: 1.3207746, z: 1.1213212}
   m_DirtyAABB: 0
 --- !u!1 &2948059857057143902
 GameObject:

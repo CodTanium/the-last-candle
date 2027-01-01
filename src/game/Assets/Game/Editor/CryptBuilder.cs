@@ -79,7 +79,7 @@ namespace TypeO.EditorTools
                 float z = -HZ + (i + 0.5f) * (HZ * 2 / 6f);
                 t.Arch(new Vector3(HX - 0.05f, 0, z), Vector3.back, Vector3.left, 3.4f, 5.2f, 0.3f, 0.35f);
                 if (i % 2 == 1) Banner(level, cloth, new Vector3(HX - 0.25f, 4.4f, z));
-                else if (i != 4) Prop(level, "wooden_bookshelf_worn", new Vector3(HX - 0.75f, 0, z), -90f, 2.4f, true);
+                else if (i != 4) Bookcase(new Vector3(HX - 0.75f, 0, z), -90f, level);
             }
 
             // free pillars: tall ones on the far side, broken ones near the camera
@@ -135,8 +135,8 @@ namespace TypeO.EditorTools
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor;
             cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 32f; cam.transform.rotation = Quaternion.Euler(50f, 45f, 0f); cam.transform.position = new Vector3(0, 1, -10) - cam.transform.forward * 18f;
 
-            var surface = level.AddComponent<NavMeshSurface>(); surface.collectObjects = CollectObjects.Children; surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
-            surface.BuildNavMesh(); Overwrite(surface.navMeshData, $"{Art}/NavMesh{(MapB ? "2" : "")}.asset", d => surface.navMeshData = d);
+            Relics(MapB ? "DungeonB" : "DungeonA"); var surface = level.AddComponent<NavMeshSurface>(); surface.collectObjects = CollectObjects.Children; surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh(); SolidFit.Fit(surface); Strew(level, 1.5f, null, 60f, HallLitter); Overwrite(surface.navMeshData, $"{Art}/NavMesh{(MapB ? "2" : "")}.asset", d => surface.navMeshData = d);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Scenes();
@@ -149,11 +149,11 @@ namespace TypeO.EditorTools
         static void Lighting(GameObject level)
         {
             var moon = new GameObject("Moon").AddComponent<Light>(); moon.transform.SetParent(level.transform);
-            moon.type = LightType.Directional; moon.color = new Color(1f, 0.8f, 0.56f); moon.intensity = 0.9f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
+            moon.type = LightType.Directional; moon.color = new Color(0.62f, 0.78f, 1f); moon.intensity = 1.05f; moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.9f;
             moon.transform.rotation = Quaternion.Euler(40f, 68f, 0f);   // low sun over the broken west walls, as in the village above
             RenderSettings.sun = moon;
             RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.17f, 0.2f, 0.28f);
-            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.135f, 0.16f); RenderSettings.ambientGroundColor = new Color(0.09f, 0.07f, 0.06f);
+            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.14f, 0.19f); RenderSettings.ambientGroundColor = new Color(0.08f, 0.07f, 0.10f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(0.012f, 0.016f, 0.024f);
             RenderSettings.fogStartDistance = 22f; RenderSettings.fogEndDistance = 62f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = 0f;
@@ -248,10 +248,16 @@ namespace TypeO.EditorTools
         }
 
         // -------------------------------------------------------------------- materials and textures
+        /// <summary>Puts a new shape into a mesh that is already saved. Copying it the usual way leaves the old shape on the graphics card.</summary>
+        static void Refill(Mesh a, Mesh b)
+        {
+            b.Clear(false); b.indexFormat = a.indexFormat; b.vertices = a.vertices; if (a.normals.Length > 0) b.normals = a.normals; if (a.tangents.Length > 0) b.tangents = a.tangents; if (a.colors.Length > 0) b.colors = a.colors; var uv = new List<Vector4>(); for (int i = 0; i < 4; i++) { a.GetUVs(i, uv); if (uv.Count == 0) continue; int d = a.GetVertexAttributeDimension((UnityEngine.Rendering.VertexAttribute)((int)UnityEngine.Rendering.VertexAttribute.TexCoord0 + i)); if (d == 2) b.SetUVs(i, uv.ConvertAll(u => new Vector2(u.x, u.y))); else if (d == 3) b.SetUVs(i, uv.ConvertAll(u => new Vector3(u.x, u.y, u.z))); else b.SetUVs(i, uv); }
+            if (a.bindposes.Length > 0) { b.boneWeights = a.boneWeights; b.bindposes = a.bindposes; } b.subMeshCount = a.subMeshCount; for (int i = 0; i < a.subMeshCount; i++) b.SetIndices(a.GetIndices(i), a.GetTopology(i), i, false); b.bounds = a.bounds; b.UploadMeshData(false);
+        }
         static T Overwrite<T>(T obj, string path, System.Action<T> use = null) where T : Object
         {
             var old = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (old == null) AssetDatabase.CreateAsset(obj, path); else { EditorUtility.CopySerialized(obj, old); old.name = Path.GetFileNameWithoutExtension(path); obj = old; EditorUtility.SetDirty(old); }
+            if (old == null) AssetDatabase.CreateAsset(obj, path); else { if (obj is Mesh from && old is Mesh to && from.isReadable && from.blendShapeCount == 0) Refill(from, to); else EditorUtility.CopySerialized(obj, old); old.name = Path.GetFileNameWithoutExtension(path); obj = old; EditorUtility.SetDirty(old); }   // without the upload the picture keeps the old shape
             use?.Invoke(obj); return obj;
         }
 

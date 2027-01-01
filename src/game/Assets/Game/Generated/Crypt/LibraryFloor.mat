@@ -31,8 +31,16 @@ Material:
         m_Texture: {fileID: 2800000, guid: 58187b591bc71564699b4e0257fa4a69, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Rgh:
+        m_Texture: {fileID: 2800000, guid: 07ebd153dae0c254c800f904918f8c11, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Edge: 0
+    - _Fade: 0
+    - _FadeY: 0
+    - _Local: 0
     - _Metal: 0
     - _Moss: 0
     - _Relief: 1.4
@@ -43,8 +51,8 @@ Material:
     - _Window: 0
     m_Colors:
     - _Glow: {r: 0, g: 0, b: 0, a: 0}
-    - _Tint: {r: 0.474012, g: 0.351747, b: 0.251636, a: 1}
-    - _Tint2: {r: 0.75411004, g: 0.5595975, b: 0.40033, a: 1}
+    - _Tint: {r: 0.35270002, g: 0.29134598, b: 0.2543279, a: 1}
+    - _Tint2: {r: 0.5611137, g: 0.463505, b: 0.40461257, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3086927922249540333

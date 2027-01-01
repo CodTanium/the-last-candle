@@ -16,6 +16,7 @@ Bones and poses (degrees; Blender bone axes, right-hand turn). 'jaw_open' and 'e
 import bpy, sys, os, math, random, time
 import numpy as np
 from mathutils import Vector as V, Matrix
+from mathutils.kdtree import KDTree
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); GAME = os.path.join(ROOT, 'src', 'game')
 OUT = os.path.join(GAME, 'Assets', 'Game', 'Models', 'Dragon'); PICS = os.path.join(GAME, 'Temp', 'dragon')
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; DRAFT = '--draft' in ARGS; FINAL = '--final' in ARGS
@@ -257,20 +258,22 @@ def seeds(f, v, q):
             if P and np.min(np.linalg.norm(np.array(P) - p, axis=1) - .55 * np.array(S)) < .30 * s: continue
             P.append(p); S.append(s); K.append((th, ke, po, asp, 1)); alive &= np.linalg.norm(c - p, axis=1) > .80 * (s + cs)
     m = len(P); c, cn, cs = c[alive], cn[alive], cs[alive]; free = np.ones(len(c), bool); order = np.argsort(-cs + .25 * rng.random(len(c)))
-    c, cs = c[order].astype(F32), cs[order].astype(F32); new = []; i = 0
-    while i < len(c):   # throw darts: keep a point, remove all that are too near
-        keep = np.ones(len(c), bool); d = c[i + 1:] - c[i]; keep[i + 1:] = (d * d).sum(1) > (.76 * (cs[i] + cs[i + 1:])) ** 2; c, cs = c[keep], cs[keep]; i += 1
+    c, cs = c[order].astype(F32), cs[order].astype(F32); live = np.ones(len(c), bool); far = float(cs.max()) if len(c) else 0; tree = KDTree(len(c)); [tree.insert(x, i) for i, x in enumerate(c.tolist())]; tree.balance()
+    for i, x in enumerate(c.tolist()):   # throw darts: keep a point, remove all later ones that are too near
+        if not live[i]: continue
+        for _, j, d in tree.find_range(x, .76 * (float(cs[i]) + far)):
+            if j > i and d <= .76 * (cs[i] + cs[j]): live[j] = False
+    c, cs = c[live], cs[live]
     P = np.vstack([np.array(P), c]); S = np.concatenate([S, cs]); K = np.vstack([np.array(K), np.zeros((len(c), 5))])
     for _ in range(4):   # let the small ones settle, so they lie in order like real scales
-        own = np.empty(len(ALL), np.int32); Pf, Sf = P.astype(F32), S.astype(F32)
-        for a in range(0, len(ALL), 3000): d = ALL[a:a + 3000, None] - Pf[None]; own[a:a + 3000] = np.argmin(np.sqrt((d * d).sum(2)) / Sf[None], 1)
+        tree = KDTree(len(P)); [tree.insert(x, i) for i, x in enumerate(P.tolist())]; tree.balance(); near = [tree.find_n(x, 6) for x in ALL.tolist()]; ix = np.array([[q[1] for q in n] for n in near]); own = ix[np.arange(len(ALL)), np.argmin(np.array([[q[2] for q in n] for n in near]) / S[ix], 1)]
         cnt = np.bincount(own, minlength=len(P)); ce = np.stack([np.bincount(own, ALL[:, i], len(P)) for i in range(3)], 1) / np.maximum(cnt, 1)[:, None]; mv = cnt > 3; mv[:m] = False; P[mv] = f.snap(ce[mv], 2)
     return P, S, K, m
 
 def dress(f, v, q):
     """grows the scales: every outline is cut by its neighbours, the back edge lies over the next scale"""
     P, S, K, m = seeds(f, v, q); P = f.snap(P, 2); N = f.normal(P); D = flow(P, N); B = np.cross(N, D); n = len(P); e = eye_d(P); nd = nose_d(P)
-    hollow = (e < 1.30) & (f.at(P + N * .0) < 9) & (np.linalg.norm(np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], 1) - EYE['c'] - EYE['look'] * .5 * EYE['r'], axis=1) < 1.0 * EYE['r']); ghost = hollow | (nd < .47) | (inside(P) > .3) | (np.abs(P[:, 2] - lip(P[:, 1])) < .07) & (P[:, 1] < CORNER) | (P[:, 1] > 19.7) | (P[:, 2] < -.2)
+    hollow = (e < 1.30) & (f.at(P + N * .0) < 9) & (np.linalg.norm(np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], 1) - EYE['c'] - EYE['look'] * .5 * EYE['r'], axis=1) < 1.0 * EYE['r']); ghost = hollow | (nd < .47) | (inside(P) > .3) | (np.abs(P[:, 2] - lip(P[:, 1])) < .07) & (P[:, 1] < CORNER) | (P[:, 1] > YMAX) | (P[:, 2] < -.2)
     rnd = rng.random((n, 4)); free = K[:, 4] == 0; up = sm(.3, .9, N[:, 2]); K[free, 0] = (.15 + .05 * rnd[:, 0])[free]; K[free, 1] = (.20 + .25 * rnd[:, 1] * sm(1, 6, P[:, 1]))[free]; K[free, 2] = (.18 + .22 * sm(1.0, 7, P[:, 1]))[free]; K[free, 3] = 1.16 + .08 * rnd[free, 2]
     sc = scar(P); K[:, 0] *= 1 - .6 * sc; asp = K[:, 3]; NB = 16; th = np.arange(64) * TAU / 64; Rr = np.empty((n, 64))
     for a in range(0, n, 400):
@@ -283,6 +286,8 @@ def dress(f, v, q):
         ix = np.nonzero(grp)[0]
         for pile, na, rho in ((HI, ah, np.concatenate([np.linspace(0, 1, rh) ** .72, [1.0, 1.02]])), (LO, al, np.array(rl + (1.0,)))):
             if pile is LO and not FINAL: continue
+            if pile is LO and LOW_MIN: ix = ix[S[ix] > LOW_MIN]
+            if not len(ix): continue
             plate(f, pile, ix, na, rho, P, S, K, N, D, B, Rr, rnd, sc, asp, tone, W, pile is HI)
 
 def plate(f, pile, ix, na, rho, P, S, K, N, D, B, Rr, rnd, sc, asp, tone, W, hi):
@@ -361,29 +366,34 @@ def horns(f):
     return out
 
 def teeth(f):
-    def one(b, d, bend, L, w, wd, broken=False, seed=0, gold=False):
+    def one(b, d, bend, L, w, wd, broken=False, seed=0, gold=False, root=None):
         q = [b - d * L * .28, b + d * L * .25, b + d * L * .65 + bend * L * .5, b + d * L + bend * L]; r = [w * .92, w, w * .62, w * .06]
         if broken: q = q[:3]; r = [w * .92, w, w * .72]
+        if root is not None: q[0] = b - d * L * .10 + root; r[0] = w * .7
         def sh(t, a): z = np.stack([t * 5, np.cos(a), np.sin(a)], -1); return .05 * noise3(z, 1.7, seed) + .02 * np.sin(a * 7 + seed) - .14 * sm(.42, .6, noise3(z, 1.5, seed + 2)) * (t > .4)
         def cl(t, a, g): z = np.stack([t * 6, np.cos(a), np.sin(a)], -1); return (mixc(mixc(np.broadcast_to(TOOTH, (len(t), 3)), A(.30, .17, .075), np.clip(sm(.55, .18, t) + .35 * noise3(z, 2, seed), 0, 1)), A(.12, .06, .03), .7 * sm(.35, .6, noise3(z * A(.4, 3, 3), 1.6, seed + 6)))) if not gold else np.broadcast_to(GOLD, (len(t), 3))
-        tube(q, r, sh, cl, .28, wd, (9, 8), (44, 28), metal=1.0 if gold else 0.0, moss=0, st=(1, 3)); g = np.linspace(0, TAU, 9)[:-1]; e = unit(np.cross(d, A(0, 1, .1))); h = np.cross(d, e); c = b - d * .09
+        tube(q, r, sh, cl, .28, wd, (9, 8), (44, 28), metal=1.0 if gold else 0.0, moss=0, st=(1, 3)); g = np.linspace(0, TAU, 9)[:-1]; e = unit(np.cross(d, A(0, 1, .1))); h = np.cross(d, e); c = b - d * .09 if root is None else b + root * .9 - d * .02
         tube([c + (e * math.cos(x) + h * math.sin(x)) * w * 1.02 for x in np.append(g, g[0])], w * .32, lambda t, a: .15 * np.sin(t * TAU * 3 + seed), lambda t, a, g: np.broadcast_to(GUM, (len(t), 3)), .22, wd, (9, 4), (40, 14), moss=0)
+    def rooted(b, L, w):   # how far a point over an upper tooth must go inwards until it is under the lip: the fang stays outside, its root bends in
+        k = 0.
+        while k < .45 and b[0] - k > .1 and f.at(b[None] + A(-k, 0, L * .10), f.pre)[0] > -w * .8: k += .02
+        return k
     # upper row hangs outside the lower lip; lower row stands inside and shows where the snout is narrow
     U = [(.42, .75), (.95, .95), (1.55, .62), (2.15, 1.15), (2.75, .85), (3.95, .50), (4.55, .66), (5.1, .95), (5.65, .7), (6.15, .85), (6.65, .55), (7.1, .62), (7.55, .42), (7.95, .36)]; Lw = [(.75, .6), (1.25, .8), (1.85, .5), (2.45, .62), (3.35, .95), (4.25, .8), (4.85, .5), (5.4, .62), (5.95, .5), (6.45, .56), (6.95, .42), (7.45, .36)]
     r2 = random.Random(4)
     for sd in (1, -1):
         s = A(sd, 1, 1)
         for i, (y, L) in enumerate(U):
-            y += r2.uniform(-.07, .07); L *= r2.uniform(.85, 1.15); x = max(.2, SKULL(y)[0] - .19 - (.26 if y < 1 else 0)); n = unit(A(.9, -.35 if y < 2 else -.05, 0)); b = A(x, y, lip(y) + .05); one(b * s, unit(A(.16 * n[0], .5 * n[1] * .4, -1)) * s, A(-.04, .20, .02) * s, L, .085 + .115 * L, HEADW, broken=(sd, i) in ((-1, 3), (1, 8)), seed=i + 20 * sd, gold=(sd, i) == (1, 4))
+            y += r2.uniform(-.07, .07); L *= r2.uniform(.85, 1.15); x = max(.2, SKULL(y)[0] - .19 + TOOTH_OUT - (.26 if y < 1 else 0)); n = unit(A(.9, -.35 if y < 2 else -.05, 0)); b = A(x, y, lip(y) + .05); k = rooted(b, L, .085 + .115 * L) if ROOTED else 0; b = b - A(min(k * .35, .08), 0, .05 if k > .1 else 0); one(b * s, unit(A(.16 * n[0], .5 * n[1] * .4, -1)) * s, A(-.04, .20, .02) * s, L, .085 + .115 * L, HEADW, broken=(sd, i) in ((-1, 3), (1, 8)), seed=i + 20 * sd, gold=(sd, i) == (1, 4), root=A(-k, 0, 0) * s if ROOTED else None)
         for i, (y, L) in enumerate(Lw):
-            y += r2.uniform(-.07, .07); L *= r2.uniform(.85, 1.15); x = max(.15, JAW(y)[0] - (.30 if L < .9 else .02)); b = A(x, y, lip(y) - .06); one(b * s, unit(A(.12 if L < .9 else .42, -.05, 1)) * s, A(.02, .16, -.02) * s, L, .08 + .11 * L, dict(jaw=1.0), broken=(sd, i) == (1, 6), seed=i + 50 * sd)
+            y += r2.uniform(-.07, .07); L *= r2.uniform(.85, 1.15); x = max(.15, JAW(y)[0] + TOOTH_OUT - (.30 if L < .9 or ROOTED else .02 + TOOTH_OUT)); b = A(x, y, lip(y) - .06); one(b * s, unit(A(.12 if L < .9 or ROOTED else .42, -.05, 1)) * s, A(.02, .16, -.02) * s, L, .08 + .11 * L, dict(jaw=1.0), broken=(sd, i) == (1, 6), seed=i + 50 * sd)
 
 def tongue():
-    zf = lambda y: lip(y) - .52 + .16 * np.sin(np.clip((y - 1.6) / 8, 0, 1) * math.pi); ys = np.linspace(1.55, 10.4, 12); w = np.interp(ys, (1.55, 2.0, 3.5, 6, 9, 10.4), (.22, .52, .78, .95, 1.1, 1.0))
+    zf = lambda y: lip(y) - .52 + .16 * np.sin(np.clip((y - 1.6) / 8, 0, 1) * math.pi); ys = np.linspace(1.55, 10.4, 12); w = np.interp(ys, (1.55, 2.0, 3.5, 6, 9, 10.4), (.22, .52, .78, .95, 1.1, 1.0)) * TONGUE
     def sh(t, a): z = np.stack([t * 22, np.cos(a) * 2.2, np.sin(a) * 2.2], -1); up = np.maximum(np.sin(a), 0); return -.16 * np.exp(-(np.cos(a) / .13) ** 2) * up + .05 * noise3(z, 1.5) + .03 * noise3(z, 5, 2)
     tube([(0, y, float(zf(y))) for y in ys], w, sh, lambda t, a, g: mixc(np.broadcast_to(A(.30, .075, .07), (len(t), 3)), A(.10, .03, .035), sm(.3, 1, t)) * (.6 + .4 * sm(.85, 1.0, g))[:, None], .24, lambda v: dict(tongue=sm(8.8, 6.5, v[:, 1]), jaw=1 - sm(8.8, 6.5, v[:, 1])), (26, 14), (180, 72), flat=.30, up=A(0, 0, 1), moss=0, st=(3, 2))
     # the fire he keeps: a glowing wall deep in the throat
-    a = np.linspace(0, TAU, 25)[:-1]; v = np.vstack([np.stack([np.cos(a) * 1.15, np.full(24, 10.95), 3.12 + np.sin(a) * .62], 1), [(0, 11.25, 3.12)]]); i = np.arange(24); fc = np.stack([np.full(24, 24), (i + 1) % 24, i], 1)
+    a = np.linspace(0, TAU, 25)[:-1]; v = np.vstack([np.stack([np.cos(a) * 1.15 * TONGUE, np.full(24, 10.95), 3.12 + np.sin(a) * .62], 1), [(0, 11.25, 3.12)]]); i = np.arange(24); fc = np.stack([np.full(24, 24), (i + 1) % 24, i], 1)
     for pile in (HI, LO): pile.add(v, fc, A(1, .35, .06), .5, 0, mat=2, w=weights_at(v), moss=0)
 
 # ------------------------------------------------------------------ eyes and lids
@@ -494,7 +504,7 @@ def shoot(tag, name=None):
     sc = C.scene; p, t, lens, res = CAMS[tag]; t = t if t is not None else tuple(EYE['c']); co = sc.camera; co.data.lens = lens; co.location = p; co.rotation_euler = (V(t) - V(p)).to_track_quat('-Z', 'Y').to_euler(); k = .8 if DRAFT else 1; sc.render.resolution_x, sc.render.resolution_y = int(res[0] * k), int(res[1] * k); os.makedirs(PICS, exist_ok=True); sc.render.filepath = os.path.join(PICS, f'{name or tag}.png'); bpy.ops.render.render(write_still=True); say('picture', name or tag)
 
 # ------------------------------------------------------------------ the game model: light mesh, UV, bake, bones, FBX
-BASE_TRIS = 44000
+BASE_TRIS = 44000; NAME = 'dragon_head'; YMAX = 19.7; SKIN_UV = .62; LOW_MIN = 0; TONGUE = 1.0; ROOTED = False; TOOTH_OUT = 0.0   # room for the skin in the picture, the smallest scale the game model gets as a shape, width of the tongue, teeth further out; dragon_body.py sets its own
 def active(o, more=()):
     bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in more]; o.select_set(True); C.view_layer.objects.active = o
 def low_skin(v, q):
@@ -508,7 +518,7 @@ def unwrap(o):
     C.scene.tool_settings.use_uv_select_sync = False; bpy.ops.object.mode_set(mode='OBJECT') if o.mode != 'OBJECT' else None
     e = np.zeros(len(me.edges), bool); me.edges.foreach_set('select', e); me.vertices.foreach_set('select', np.zeros(len(me.vertices), bool)); select(rest); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0); bpy.ops.object.mode_set(mode='OBJECT')
     uvl = me.uv_layers['UVMap']; w = np.empty(nl * 2, F32); uvl.data.foreach_get('uv', w); w = w.reshape(-1, 3, 2).astype(float); co = np.concatenate(LO.v)[fv]; a3 = np.linalg.norm(np.cross(co[:, 1] - co[:, 0], co[:, 2] - co[:, 0]), axis=1); d1, d2 = w[:, 1] - w[:, 0], w[:, 2] - w[:, 0]; a2 = np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0])
-    nb = len(LO.v[0]); skin = rest & (fv[:, 0] < nb); w[rest] *= math.sqrt(a3[rest].sum() / a2[rest].sum()); w[skin] *= .62; w += .5 * 0
+    nb = len(LO.v[0]); skin = rest & (fv[:, 0] < nb); w[rest] *= math.sqrt(a3[rest].sum() / a2[rest].sum()); w[skin] *= SKIN_UV; w += .5 * 0
     cz = co[:, :, 2].mean(1); cy = co[:, :, 1].mean(1); sc_ = kind >= 0; ids = kind[sc_].astype(int); k = np.ones(ids.max() + 1); cnt = np.bincount(ids); mz = np.bincount(ids, cz[sc_]) / np.maximum(cnt, 1); my = np.bincount(ids, cy[sc_]) / np.maximum(cnt, 1); k *= np.where(mz < .28, .4, 1) * np.where(my > 14, .6, 1); w[sc_] *= k[ids][:, None, None]; w[sc_] += np.stack([ids % 64, ids // 64], 1)[:, None] * 4.0 + 50
     uvl.data.foreach_set('uv', w.astype(F32).ravel()); me.edges.foreach_set('select', np.zeros(len(me.edges), bool)); me.vertices.foreach_set('select', np.zeros(len(me.vertices), bool)); select(mi == 0); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', scale=True, margin_method='FRACTION', margin=.0008, shape_method='CONVEX'); bpy.ops.object.mode_set(mode='OBJECT')
     uvl = me.uv_layers['UVMap']; uvl.data.foreach_get('uv', (z := np.empty(nl * 2, F32))); z = z.reshape(-1, 3, 2)[mi == 0]; d1, d2 = z[:, 1] - z[:, 0], z[:, 2] - z[:, 0]; say('uv', z.min().round(3), z.max().round(3), 'used', round(float(np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum() / 2), 2))
@@ -526,11 +536,13 @@ def bake(high, low, size):
         im = bpy.data.images.new('b_' + key, size, size, alpha=False); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; tex.image = im; sc.cycles.samples = s; active(low, [high]); bpy.ops.object.bake(type=kind); res[key] = im; say('baked', key)
     run('NORMAL', 'Normal', True, 4); run('AO', 'ao', True, 48); l.new(e.outputs[0], out.inputs[0])
     for k, i, d in (('col', 2, False), ('rough', 0, True), ('metal', 0, True)): [l.remove(x) for x in list(e.inputs[0].links)]; l.new(n[m[k]].outputs[i], e.inputs[0]); run('EMIT', k, d, 4)
+    if 'glow' in m:   # light between the scales: from deep red to yellow
+        [l.remove(x) for x in list(e.inputs[0].links)]; l.new(n[m['glow']].outputs[2], e.inputs[0]); run('EMIT', 'glow', True, 8); a = np.empty(size * size * 4, F32); res['glow'].pixels.foreach_get(a); a = a.reshape(-1, 4)[:, :1]; g = np.concatenate([np.clip(a * 1.5, 0, 1), np.clip(a - .12, 0, 1) ** 1.3 * .62, np.clip(a - .5, 0, 1) * .35, np.ones_like(a)], 1); im = bpy.data.images.new(NAME + '_Glow', size, size, alpha=False); im.pixels.foreach_set(g.astype(F32).ravel()); im.filepath_raw = os.path.join(OUT, f'{NAME}_Glow.png'); im.file_format = 'PNG'; im.save(); del a, g
     l.new(b.outputs[0], out.inputs[0]); arr = lambda k: (a := np.empty(size * size * 4, F32), res[k].pixels.foreach_get(a))[0].reshape(-1, 4); c = arr('col'); ok = (c[:, :3].max(1) > .012).reshape(size, size); sq = lambda a: fill(a.reshape(size, size, -1), ok); c[:, :3] = sq(c[:, :3].copy()).reshape(-1, 3); ao = sq(arr('ao')[:, :1].copy()).reshape(-1); lin = .55 + .45 * ao; c[:, :3] *= lin[:, None] ** (1 / 2.2) if False else lin[:, None]
     def save(name, px, data, alpha):
-        im = bpy.data.images.new('dragon_head_' + name, size, size, alpha=alpha); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'
+        im = bpy.data.images.new(NAME + '_' + name, size, size, alpha=alpha); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'
         if alpha: im.alpha_mode = 'CHANNEL_PACKED'
-        im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, f'dragon_head_{name}.png'); im.file_format = 'PNG'; im.save(); return im
+        im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, f'{NAME}_{name}.png'); im.file_format = 'PNG'; im.save(); return im
     C_ = save('Color', c, False, False); del c; r = sq(arr('rough')[:, :1].copy()).reshape(-1); mt = arr('metal')[:, 0].copy(); M_ = save('Mask', np.stack([mt, ao, np.zeros_like(ao), 1 - np.clip(r, 0, 1)], 1), True, True); del r, mt, ao; nn_ = arr('Normal'); nn_[~ok.ravel(), :3] = (.5, .5, 1); N_ = save('Normal', nn_, True, False); [bpy.data.images.remove(x) for x in res.values()]
     low.data.vertices.foreach_set('co', np.concatenate(LO.v).ravel()); low.data.update()
     # dress the game model with its pictures, the way Unity will show it

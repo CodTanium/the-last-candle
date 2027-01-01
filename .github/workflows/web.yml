@@ -1,0 +1,49 @@
+# The exam project: tests on both databases, the website build, and the whole Docker stack.
+# The three parts do not need each other, so they run at the same time.
+name: web
+on:
+  push: { branches: [main, pre-alpha], paths: [homepage/**, website/**, .github/workflows/web.yml] }
+  pull_request: { paths: [homepage/**, website/**, .github/workflows/web.yml] }
+permissions: { contents: read }
+defaults: { run: { working-directory: homepage } }
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: { fail-fast: false, matrix: { db: [postgres, mongo] } }
+    steps:
+      - &checkout # only the web part: the game has gigabytes of 3D files
+        uses: actions/checkout@v4
+        with: { filter: "blob:none", sparse-checkout: "homepage\nwebsite" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: homepage/server/package-lock.json }
+      - run: node setup.mjs --db ${{ matrix.db }}
+      - run: docker compose up -d --wait ${{ matrix.db }}
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: homepage/server
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: homepage/client/package-lock.json }
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: homepage/client
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - run: node setup.mjs && docker compose up -d --build --wait
+      - name: The website, the API and a page inside the website answer through nginx
+        run: |
+          curl -fsS http://localhost:8090/api/health | tee /dev/stderr | grep -q '"ok":true'
+          curl -fsS http://localhost:8090/ | grep -q 'id="root"'
+          curl -fsS http://localhost:8090/ladder | grep -q 'id="root"'
+          curl -fsS http://localhost:8090/wiki/ -o /dev/null
+      - if: failure()
+        run: docker compose logs --tail 50

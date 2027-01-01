@@ -1208,8 +1208,8 @@ MonoBehaviour:
   TintStrength: 1
   YawFix: 0
   Source: AnimationLibrary_Unity_Standard
-  Walk: 0.5292722
-  Run: 2.6389604
+  Walk: 0.5457562
+  Run: 3.0413415
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
@@ -1219,6 +1219,7 @@ MonoBehaviour:
   - 2.3995793
   - 3.0413415
   Pin: 
+  OwnArmour: 0
 --- !u!1 &5741478902112147117
 GameObject:
   m_ObjectHideFlags: 0

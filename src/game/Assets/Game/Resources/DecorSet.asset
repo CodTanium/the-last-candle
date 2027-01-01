@@ -1,0 +1,1032 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf553d79b62a6b4499992fede66a8d2, type: 3}
+  m_Name: DecorSet
+  m_EditorClassIdentifier: TypeO.Runtime::TypeO.DecorSet
+  Things:
+  - Id: Bed_Twin1
+    Name: Plain bed
+    Group: Beds, seats
+    Kind: floor
+    Price: 60
+    Prefab: {fileID: 8141062625914814223, guid: 15e127f095a91f244b3081d02a29cbd3, type: 3}
+    Icon: {fileID: 2800000, guid: 46d73191ca39dfc4b82d2232c66e5278, type: 3}
+    Size: {x: 1.7473377, y: 0.74999994, z: 2.2468119}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: bed_quilt
+    Name: Quilted bed
+    Group: Beds, seats
+    Kind: floor
+    Price: 180
+    Prefab: {fileID: 352381459167494714, guid: 95999c653b6f05548b3fa55d0e6fcb27, type: 3}
+    Icon: {fileID: 2800000, guid: 7bed50c169ae9b5488d3eb520ce0072f, type: 3}
+    Size: {x: 0.88797504, y: 0.9, z: 1.6177202}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: cradle
+    Name: Cradle
+    Group: Beds, seats
+    Kind: floor
+    Price: 90
+    Prefab: {fileID: 5383648996644850982, guid: 9002ee7040430e549aff96239eb5981b, type: 3}
+    Icon: {fileID: 2800000, guid: c3ced645d598a1a4ebf3b8e7e28d0f70, type: 3}
+    Size: {x: 0.66896874, y: 0.8, z: 0.82997483}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Chair_1
+    Name: Chair
+    Group: Beds, seats
+    Kind: floor
+    Price: 25
+    Prefab: {fileID: 313449581460111246, guid: 62c4486af1314f944bd0abe9a2bda6b3, type: 3}
+    Icon: {fileID: 2800000, guid: db81fede79e190147a656978492956da, type: 3}
+    Size: {x: 0.54264575, y: 1.05, z: 0.51312613}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: chair_cushion
+    Name: Soft chair
+    Group: Beds, seats
+    Kind: floor
+    Price: 55
+    Prefab: {fileID: 8426763618842417443, guid: 0fc18fe14fc4f2344946e44f60f1fbe4, type: 3}
+    Icon: {fileID: 2800000, guid: 398afd2b694798e499339427df4c24cd, type: 3}
+    Size: {x: 0.4745043, y: 1.05, z: 0.50996083}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Stool
+    Name: Stool
+    Group: Beds, seats
+    Kind: floor
+    Price: 15
+    Prefab: {fileID: 8818675393922316627, guid: bac6ca17a3b7b4d4ab6bc5b5e34f590b, type: 3}
+    Icon: {fileID: 2800000, guid: 096ead5ae44729047a799cbb50792dbb, type: 3}
+    Size: {x: 0.4030829, y: 0.5, z: 0.40308297}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Bench
+    Name: Bench
+    Group: Beds, seats
+    Kind: floor
+    Price: 35
+    Prefab: {fileID: 6191295310177709766, guid: a2969e3bca86fbc499ac7bb29ee49a2c, type: 3}
+    Icon: {fileID: 2800000, guid: d078587a8ca38154ba2d99230cc9fe2c, type: 3}
+    Size: {x: 3.2000003, y: 0.6145098, z: 0.61572367}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: house_bench
+    Name: Long bench
+    Group: Beds, seats
+    Kind: floor
+    Price: 70
+    Prefab: {fileID: 6670170969020598556, guid: d4cdfa9cdb1368f418cd89021b091b25, type: 3}
+    Icon: {fileID: 2800000, guid: 118675d00c04cfd4b8b4c71b324303b8, type: 3}
+    Size: {x: 1.5592482, y: 0.9, z: 0.44110054}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_living_throne
+    Name: Living throne
+    Group: Beds, seats
+    Kind: floor
+    Price: 900
+    Prefab: {fileID: 6676127894671208852, guid: 6abe567c70b512943b3ee227c47a6f90, type: 3}
+    Icon: {fileID: 2800000, guid: 02889380c7d921642a1848dc0b2de6d8, type: 3}
+    Size: {x: 2.272335, y: 2.4000003, z: 1.690044}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: frost_ice_throne
+    Name: Ice throne
+    Group: Beds, seats
+    Kind: floor
+    Price: 1100
+    Prefab: {fileID: 7323225352658499370, guid: c4ad3f8baa54a2947980997bf515e3c4, type: 3}
+    Icon: {fileID: 2800000, guid: 3875665354f73be43b4f45c3fa30777d, type: 3}
+    Size: {x: 1.0385643, y: 2.5, z: 0.9584458}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: brass_throne
+    Name: Brass throne
+    Group: Beds, seats
+    Kind: floor
+    Price: 1300
+    Prefab: {fileID: 2861081143325605866, guid: 69892598a62f33f43bc258e4830e2f74, type: 3}
+    Icon: {fileID: 2800000, guid: 9ff0f4379096e7444b1e0982b3ea8c1c, type: 3}
+    Size: {x: 1.3329685, y: 2.4, z: 1.3346397}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Table_Large
+    Name: Large table
+    Group: Tables
+    Kind: floor
+    Price: 80
+    Prefab: {fileID: 2236571855556679477, guid: f321e0b81b0a4df46bd12f6c2f5447c9, type: 3}
+    Icon: {fileID: 2800000, guid: 52dc3d10bf4455240bef2daca908d9d6, type: 3}
+    Size: {x: 2.9764802, y: 0.85000014, z: 1.1459407}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: kitchen_table_set
+    Name: Laid table
+    Group: Tables
+    Kind: floor
+    Price: 160
+    Prefab: {fileID: 8816870129357974409, guid: b36cf756a1a1e33438198d92d8781c0e, type: 3}
+    Icon: {fileID: 2800000, guid: d7ec43368351bde46baf3c2a3b209028, type: 3}
+    Size: {x: 1.7603387, y: 1, z: 1.884477}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Workbench
+    Name: Workbench
+    Group: Tables
+    Kind: floor
+    Price: 70
+    Prefab: {fileID: 9188839130279253889, guid: dcdfe8d5cefc54c4f94b80c4b867a1fc, type: 3}
+    Icon: {fileID: 2800000, guid: 66b72b24d1a2ac647b50c3ff0eb96c53, type: 3}
+    Size: {x: 2.2568636, y: 1, z: 1.1448511}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Workbench_Drawers
+    Name: Desk
+    Group: Tables
+    Kind: floor
+    Price: 110
+    Prefab: {fileID: 5043973980832462300, guid: 5c10c6e7d2b88e14c9ad0cea2ce3792b, type: 3}
+    Icon: {fileID: 2800000, guid: ee15b2b102d1f2a4483f5152434a075a, type: 3}
+    Size: {x: 1.6586146, y: 0.95000005, z: 1.1722198}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Nightstand_Shelf
+    Name: Night table
+    Group: Tables
+    Kind: floor
+    Price: 40
+    Prefab: {fileID: 2421496285793207876, guid: 669f5b69501d84343b84b9032c53a930, type: 3}
+    Icon: {fileID: 2800000, guid: 2a36a78554b7051449d6ebff47f7c998, type: 3}
+    Size: {x: 0.3422051, y: 0.6, z: 0.19421531}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: loom
+    Name: Loom
+    Group: Tables
+    Kind: floor
+    Price: 220
+    Prefab: {fileID: 5305646466801699312, guid: 47ffa8ab0c5280c4aac171ceb6762901, type: 3}
+    Icon: {fileID: 2800000, guid: 8a6e1e87a3b6a7646ba74f3fde79cf2e, type: 3}
+    Size: {x: 1.4734963, y: 1.6000001, z: 0.85875535}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_feast
+    Name: Feast table
+    Group: Tables
+    Kind: floor
+    Price: 420
+    Prefab: {fileID: 6833233192834276620, guid: 59dbe5b17dc73924db1e37fc52e4b7bf, type: 3}
+    Icon: {fileID: 2800000, guid: 730626927f7077440808e5efc50b89d8, type: 3}
+    Size: {x: 2.0599718, y: 1.0999999, z: 0.8522805}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rift_gravity_table
+    Name: Table that floats
+    Group: Tables
+    Kind: floor
+    Price: 1500
+    Prefab: {fileID: 6644781318154952219, guid: a74141769c4d3b041a679d4a7520fccf, type: 3}
+    Icon: {fileID: 2800000, guid: e59430907f2a7954eb2be12d9a319a6e, type: 3}
+    Size: {x: 0.89887124, y: 1.2, z: 0.89889485}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_alchemy
+    Name: Alchemy table
+    Group: Tables
+    Kind: floor
+    Price: 240
+    Prefab: {fileID: 5038735163887997284, guid: 681349c1cb16b834a9e336ba71d9df24, type: 3}
+    Icon: {fileID: 2800000, guid: b505eb05e04267a4c8e316b9d2a142de, type: 3}
+    Size: {x: 1.2772067, y: 1.4, z: 0.5431666}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Bookcase_2
+    Name: Bookcase
+    Group: Storage
+    Kind: floor
+    Price: 90
+    Prefab: {fileID: 2388979972972073264, guid: 9a044523a480d0b4f9d0377c155e8960, type: 3}
+    Icon: {fileID: 2800000, guid: 8d0941bd90fc19447bf6dbaa60b78f88, type: 3}
+    Size: {x: 1.1483897, y: 2, z: 0.3371397}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Cabinet
+    Name: Cabinet
+    Group: Storage
+    Kind: floor
+    Price: 95
+    Prefab: {fileID: 9044826783426121132, guid: 1731a19817d532344abf075a2fcae018, type: 3}
+    Icon: {fileID: 2800000, guid: 8774f2eb239d2e84cb7c33a89bcc10da, type: 3}
+    Size: {x: 2.5941734, y: 1.8999997, z: 0.6801838}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: cupboard_open
+    Name: Open cupboard
+    Group: Storage
+    Kind: floor
+    Price: 120
+    Prefab: {fileID: 2024316256894882357, guid: 71c7d2fc5e99936448e32aef4813c549, type: 3}
+    Icon: {fileID: 2800000, guid: ea11144a815bc8141a697527e810a40c, type: 3}
+    Size: {x: 1.5035002, y: 1.9000001, z: 0.9459763}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Chest_Wood
+    Name: Wooden chest
+    Group: Storage
+    Kind: floor
+    Price: 60
+    Prefab: {fileID: 5721927809409631443, guid: 08afeb8265ee6cb4e84eaa93cf1020df, type: 3}
+    Icon: {fileID: 2800000, guid: 4f663cb6b8ce5114c90913878b58782b, type: 3}
+    Size: {x: 0.76578593, y: 0.65, z: 0.7682844}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_bookcase
+    Name: Old library shelf
+    Group: Storage
+    Kind: floor
+    Price: 260
+    Prefab: {fileID: 3226726115692386029, guid: 0660d9ba3b08b6b4197e3dee158a0dca, type: 3}
+    Icon: {fileID: 2800000, guid: c809c8e736416d341a0dbe8f66aa2e0b, type: 3}
+    Size: {x: 1.5263591, y: 2.4000003, z: 0.4842049}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: barrel_shelf
+    Name: Wine shelf
+    Group: Storage
+    Kind: floor
+    Price: 75
+    Prefab: {fileID: 6593923163565590557, guid: 18e65bbf6700c1c4186812d81c003cd0, type: 3}
+    Icon: {fileID: 2800000, guid: 2aa42bc55283b7e4f8b15425423a65df, type: 3}
+    Size: {x: 1.323136, y: 1.2, z: 0.53379077}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: barrel_stack
+    Name: Barrels
+    Group: Storage
+    Kind: floor
+    Price: 45
+    Prefab: {fileID: 3806039996275737212, guid: 9fc72b79eccbea24d84782d8eaa5ff0d, type: 3}
+    Icon: {fileID: 2800000, guid: c1daf894b0a116b4a9068e8a0b74a15c, type: 3}
+    Size: {x: 2.0837276, y: 1.3, z: 0.9727808}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Crate_Wooden
+    Name: Crate
+    Group: Storage
+    Kind: floor
+    Price: 20
+    Prefab: {fileID: 5958763765378370519, guid: f05ba8f0006a76942b80a690f5e590c6, type: 3}
+    Icon: {fileID: 2800000, guid: 5408a8735142b1f4ebfd7209763b4d19, type: 3}
+    Size: {x: 0.7238016, y: 0.80000013, z: 0.780549}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Barrel
+    Name: Barrel
+    Group: Storage
+    Kind: floor
+    Price: 25
+    Prefab: {fileID: 6091448980756168450, guid: 4ccef0b78408b664db69837ff201e44d, type: 3}
+    Icon: {fileID: 2800000, guid: 2787d27a9b8c52a488f97b9076479ace, type: 3}
+    Size: {x: 0.7384863, y: 0.9499999, z: 0.73848623}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: weapon_rack
+    Name: Weapon rack
+    Group: Storage
+    Kind: floor
+    Price: 140
+    Prefab: {fileID: 1643211507497870876, guid: b6c2f8286be5a1745b61915d8a6d6bbe, type: 3}
+    Icon: {fileID: 2800000, guid: 4a65041cc0a6b954bb59354718a077bf, type: 3}
+    Size: {x: 1.3383785, y: 1.3999999, z: 0.54420024}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: frost_frozen_chest
+    Name: Frozen chest
+    Group: Storage
+    Kind: floor
+    Price: 650
+    Prefab: {fileID: 5814093936013366826, guid: 49f867a04bf4e1a4ca4c73242b0f0637, type: 3}
+    Icon: {fileID: 2800000, guid: bee1a2067854e534ebfedd1e84fc1c2f, type: 3}
+    Size: {x: 1.6369897, y: 1, z: 1.175586}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: market_crates
+    Name: Fruit crates
+    Group: Storage
+    Kind: floor
+    Price: 50
+    Prefab: {fileID: 4980693303672288753, guid: 37708653b5d3cef49afa79d54bcb6201, type: 3}
+    Icon: {fileID: 2800000, guid: e1014dfd792c5894596f58a0e6e457a6, type: 3}
+    Size: {x: 3.1999998, y: 0.8954216, z: 1.4218981}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: fireplace
+    Name: Fireplace
+    Group: Light, fire
+    Kind: floor
+    Price: 300
+    Prefab: {fileID: 1245796250716316414, guid: 249f9a1b9fbb8744a868b7a3e061f21a, type: 3}
+    Icon: {fileID: 2800000, guid: 26e5c0869cf7fe949877490df75de20c, type: 3}
+    Size: {x: 1.7446554, y: 1.9999999, z: 0.9891018}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: candle_holder
+    Name: Candle
+    Group: Light, fire
+    Kind: small
+    Price: 18
+    Prefab: {fileID: 4778697118984393769, guid: 3d77e98cdedac984fbeed691c19f8c9b, type: 3}
+    Icon: {fileID: 2800000, guid: 393bc800976568b479ef5309183c334a, type: 3}
+    Size: {x: 0.21545069, y: 0.3, z: 0.21553208}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: CandleStick
+    Name: Candlestick
+    Group: Light, fire
+    Kind: small
+    Price: 22
+    Prefab: {fileID: 1799599533596768621, guid: a325258565d6a734da4a027f013934b6, type: 3}
+    Icon: {fileID: 2800000, guid: 4550c2fe0d7ccc542b354536abb6d28a, type: 3}
+    Size: {x: 0.5883382, y: 0.35000002, z: 0.4044173}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: CandleStick_Stand
+    Name: Standing candles
+    Group: Light, fire
+    Kind: floor
+    Price: 45
+    Prefab: {fileID: 5250862316404130046, guid: 2f489494b5a81b44daa532b7aff3cfa6, type: 3}
+    Icon: {fileID: 2800000, guid: 508b026bc00fab24e9dd808eba70720d, type: 3}
+    Size: {x: 0.83687466, y: 1.5, z: 0.8357533}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: CandleStick_Triple
+    Name: Three candles
+    Group: Light, fire
+    Kind: small
+    Price: 40
+    Prefab: {fileID: 6018209324507143378, guid: b5e3584f4e269de4ca15ca0847de7b32, type: 3}
+    Icon: {fileID: 2800000, guid: 8fa4f317aac4f3046b8a4e8ba6a39e1d, type: 3}
+    Size: {x: 0.42967477, y: 0.44999996, z: 0.13245809}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Cauldron
+    Name: Cauldron
+    Group: Light, fire
+    Kind: floor
+    Price: 70
+    Prefab: {fileID: 7145797576720940343, guid: a1f8c7addd643c548a796fe0eec4d29a, type: 3}
+    Icon: {fileID: 2800000, guid: 8eda99b37913e3a4ab47be4ec2780f85, type: 3}
+    Size: {x: 0.9702618, y: 0.8000001, z: 0.92597824}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: frost_brazier
+    Name: Cold brazier
+    Group: Light, fire
+    Kind: floor
+    Price: 260
+    Prefab: {fileID: 8722741868070434552, guid: f46964beb92dd874b89e565536f1556f, type: 3}
+    Icon: {fileID: 2800000, guid: d7a3f6851c204fb43a46bdb77921adc9, type: 3}
+    Size: {x: 0.65728706, y: 1.3, z: 0.66508585}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: frost_ice_lantern
+    Name: Ice lantern
+    Group: Light, fire
+    Kind: floor
+    Price: 280
+    Prefab: {fileID: 7343095721331859916, guid: 07fcde70f85c9ca4c881c9e30545df3e, type: 3}
+    Icon: {fileID: 2800000, guid: 157d9454eab540547b6c386028905d89, type: 3}
+    Size: {x: 0.2957724, y: 1.3, z: 0.29596716}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_spirit_lantern
+    Name: Spirit lantern
+    Group: Light, fire
+    Kind: floor
+    Price: 340
+    Prefab: {fileID: 7245067673757316719, guid: 4bbe23bc7f3963e4b88debda407128f2, type: 3}
+    Icon: {fileID: 2800000, guid: 6b68e0dfab888cf499b94f68d19eb42e, type: 3}
+    Size: {x: 1.0741475, y: 1.8, z: 0.8812197}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: crypt_candle_altar
+    Name: Candle altar
+    Group: Light, fire
+    Kind: floor
+    Price: 240
+    Prefab: {fileID: 1672732963419502580, guid: 59371eaf893248d48a5e72cbb3836eaf, type: 3}
+    Icon: {fileID: 2800000, guid: ebedef0ea192108468c25abd35d7356f, type: 3}
+    Size: {x: 1.358229, y: 1.4, z: 1.3606701}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_candles
+    Name: Many candles
+    Group: Light, fire
+    Kind: floor
+    Price: 120
+    Prefab: {fileID: 1466673320884067282, guid: ae83854e699d6e54bb9cf2cd5719a2ca, type: 3}
+    Icon: {fileID: 2800000, guid: ed1783a1d0a43474d8fbadc13029a120, type: 3}
+    Size: {x: 3.1305864, y: 1, z: 3.133847}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Lantern_Wall
+    Name: Wall lantern
+    Group: Light, fire
+    Kind: wall
+    Price: 45
+    Prefab: {fileID: 220126699557003671, guid: 25d920ec1a041a84dbb63e8ed402e160, type: 3}
+    Icon: {fileID: 2800000, guid: 3329b5f51e1ad0544b6a457ddd7a6746, type: 3}
+    Size: {x: 0.58443105, y: 0.6, z: 0.16036351}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rug_round
+    Name: Round rug
+    Group: Rugs
+    Kind: rug
+    Price: 60
+    Prefab: {fileID: 5827555565815870417, guid: 07634623660ca334ab8dba095b4e6d53, type: 3}
+    Icon: {fileID: 2800000, guid: 83f9f55dfe61c064797d10a8a1355bf2, type: 3}
+    Size: {x: 2.384197, y: 0.020821074, z: 2.3831415}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rug_long
+    Name: Long rug
+    Group: Rugs
+    Kind: rug
+    Price: 80
+    Prefab: {fileID: 5286898263345545680, guid: 980ed2a0cde1cc04682b8a90f654ec4c, type: 3}
+    Icon: {fileID: 2800000, guid: cfe67ec014db25346b055090cdaa73a6, type: 3}
+    Size: {x: 3.2198625, y: 0.017099094, z: 0.9651188}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_rug
+    Name: Hall carpet
+    Group: Rugs
+    Kind: rug
+    Price: 190
+    Prefab: {fileID: 8867579495969230489, guid: d762e172e3035bc4f8b700d357311fee, type: 3}
+    Icon: {fileID: 2800000, guid: cc1d2cffe1bef22448c443c3dd6855ed, type: 3}
+    Size: {x: 2.0245235, y: 0.068357795, z: 3.5180602}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: painting_a
+    Name: 'Painting: the candle'
+    Group: Walls
+    Kind: wall
+    Price: 120
+    Prefab: {fileID: 7684627319878394417, guid: d561e2ad49dc5f9478c0e80e8d7509e0, type: 3}
+    Icon: {fileID: 2800000, guid: c48a2ec9d9a7e694dae51678cc881623, type: 3}
+    Size: {x: 1.2403526, y: 0.89999986, z: 0.07377982}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: painting_b
+    Name: 'Painting: the red hill'
+    Group: Walls
+    Kind: wall
+    Price: 120
+    Prefab: {fileID: 1065419216004392784, guid: 60b148f132993b74cb6c311e8376ff19, type: 3}
+    Icon: {fileID: 2800000, guid: d6eda922a7e35bd41b44e558af949461, type: 3}
+    Size: {x: 0.7278643, y: 0.9000001, z: 0.059820775}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: wall_shelf_full
+    Name: Full shelf
+    Group: Walls
+    Kind: wall
+    Price: 85
+    Prefab: {fileID: 3932261393674670466, guid: addbfe4f8911d0949b447b852817a342, type: 3}
+    Icon: {fileID: 2800000, guid: f13a4df78b0320749937d02c13e7b105, type: 3}
+    Size: {x: 1.2488084, y: 0.89999986, z: 0.3244185}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: pennants
+    Name: Pennants
+    Group: Walls
+    Kind: wall
+    Price: 40
+    Prefab: {fileID: 5843845995998994963, guid: eb83dc8868b67fd4cbc0456e09ec4448, type: 3}
+    Icon: {fileID: 2800000, guid: 549bb8e1e09076745ae0de775d17311d, type: 3}
+    Size: {x: 3.2, y: 0.4189592, z: 0.03374765}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Shelf_Simple
+    Name: Shelf
+    Group: Walls
+    Kind: wall
+    Price: 35
+    Prefab: {fileID: 7146493693152694472, guid: 75f94ef6e3f0df849a2f298a04eaf53b, type: 3}
+    Icon: {fileID: 2800000, guid: f1b8914e6ce4d6b4186fbcfe28bd3ebe, type: 3}
+    Size: {x: 1.9173415, y: 0.5, z: 0.47338223}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Shelf_Small_Bottles
+    Name: Bottle shelf
+    Group: Walls
+    Kind: wall
+    Price: 60
+    Prefab: {fileID: 2432419999133786607, guid: 4e65441a0c41d044b9ed4a08b147ffab, type: 3}
+    Icon: {fileID: 2800000, guid: d5946c5a76749b743b145f35c4609a9f, type: 3}
+    Size: {x: 1.0539095, y: 0.6, z: 0.26375258}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hanging_herbs
+    Name: Hanging herbs
+    Group: Walls
+    Kind: wall
+    Price: 30
+    Prefab: {fileID: 4428818363293820835, guid: 3397c1a7a44e36b46b2b97993513d9e9, type: 3}
+    Icon: {fileID: 2800000, guid: 8bcfadeb55db5fc4b9e84fe9b240cacf, type: 3}
+    Size: {x: 1.2100275, y: 0.70000005, z: 0.24085185}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Shield_Wooden
+    Name: Old shield
+    Group: Walls
+    Kind: wall
+    Price: 50
+    Prefab: {fileID: 2513377500186110267, guid: 983311b9594b5ee409bec07ded79be46, type: 3}
+    Icon: {fileID: 2800000, guid: 4eee36cbaf64e3e4faca75d144e5f350, type: 3}
+    Size: {x: 0.7918572, y: 0.79999995, z: 0.23040926}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: curtain_window
+    Name: Curtains
+    Group: Walls
+    Kind: wall
+    Price: 55
+    Prefab: {fileID: 8947741029829703729, guid: 24fc97607f021aa47b080b8984a1ba05, type: 3}
+    Icon: {fileID: 2800000, guid: cc4fc037ab109174989206213aee9837, type: 3}
+    Size: {x: 1.8893343, y: 1.6000001, z: 0.28229713}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Banner_1
+    Name: Banner
+    Group: Walls
+    Kind: wall
+    Price: 90
+    Prefab: {fileID: 2136811970855275997, guid: 3338e70e56f6a914cac67656926f9e86, type: 3}
+    Icon: {fileID: 2800000, guid: d9683f64cbe4aeb4f9a6950059ec76ee, type: 3}
+    Size: {x: 1.2811947, y: 1.8999997, z: 0.15136196}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Banner_2
+    Name: Second banner
+    Group: Walls
+    Kind: wall
+    Price: 90
+    Prefab: {fileID: 5174037299639030660, guid: c39a18cd888d76543a5fcc37b31f36d1, type: 3}
+    Icon: {fileID: 2800000, guid: 889d05b5fd472c24cb90e4411f2d2380, type: 3}
+    Size: {x: 1.4755833, y: 1.9000001, z: 0.17432722}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Peg_Rack
+    Name: Coat hooks
+    Group: Walls
+    Kind: wall
+    Price: 25
+    Prefab: {fileID: 1257579642554533245, guid: e4b130a569b3660489193ff85c9f40cc, type: 3}
+    Icon: {fileID: 2800000, guid: 49f1e7e3f2caa264081dd0054ba9907f, type: 3}
+    Size: {x: 1.1910105, y: 0.35000002, z: 0.09630622}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: potted_plants
+    Name: Potted plants
+    Group: Plants
+    Kind: floor
+    Price: 35
+    Prefab: {fileID: 3234154531573625136, guid: a49154801d3dbc7469704599df6109fa, type: 3}
+    Icon: {fileID: 2800000, guid: d02fcdf5a9f951140bbf5da7ee705d98, type: 3}
+    Size: {x: 1.4550999, y: 0.8000001, z: 0.82425594}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: tree_tub
+    Name: Tree in a tub
+    Group: Plants
+    Kind: floor
+    Price: 60
+    Prefab: {fileID: 8666624610864874606, guid: af26fe99de5d0004d96612824aac5d8b, type: 3}
+    Icon: {fileID: 2800000, guid: 9596ca2b08fef974caf122d478901450, type: 3}
+    Size: {x: 0.8404858, y: 1.7, z: 0.83972764}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rose_trellis
+    Name: Roses
+    Group: Plants
+    Kind: floor
+    Price: 70
+    Prefab: {fileID: 973637379513389805, guid: b20678b164ca40948aceb56b725cc56e, type: 3}
+    Icon: {fileID: 2800000, guid: 4542abbf9d87fb04492130faeb79c0a0, type: 3}
+    Size: {x: 1.3719239, y: 2, z: 0.21438043}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_glow_flower
+    Name: Glow flower
+    Group: Plants
+    Kind: floor
+    Price: 190
+    Prefab: {fileID: 411546332471994421, guid: a13a98a722d85ab4d91384d198f3a88d, type: 3}
+    Icon: {fileID: 2800000, guid: 16ae2d86cf71c1641963d67b4639b52f, type: 3}
+    Size: {x: 1.0078017, y: 1.1000001, z: 0.76133406}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_glow_mushrooms
+    Name: Glow mushrooms
+    Group: Plants
+    Kind: floor
+    Price: 170
+    Prefab: {fileID: 2094211490367918137, guid: 23557f7c597687946b9f243a53335740, type: 3}
+    Icon: {fileID: 2800000, guid: 077370c515cf0c848a9ddbbdf0746d9f, type: 3}
+    Size: {x: 1.1519841, y: 0.9, z: 1.310292}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_giant_mushroom
+    Name: Giant mushroom
+    Group: Plants
+    Kind: floor
+    Price: 320
+    Prefab: {fileID: 743509058343412887, guid: ce12b87942ed65544bbf812222b4a433, type: 3}
+    Icon: {fileID: 2800000, guid: 02ae16c5c10aa5b4d9d07d9bde001350, type: 3}
+    Size: {x: 1.6793963, y: 2, z: 1.525796}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_man_trap
+    Name: Hungry plant
+    Group: Plants
+    Kind: floor
+    Price: 420
+    Prefab: {fileID: 2301303966529077904, guid: d3bd32f070427374fbd73cfb776e1055, type: 3}
+    Icon: {fileID: 2800000, guid: 96319d2a3c2e3e948a4f77443c0f2088, type: 3}
+    Size: {x: 1.3134704, y: 1.5000002, z: 1.3445395}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: crop_sunflower
+    Name: Sunflower
+    Group: Plants
+    Kind: floor
+    Price: 45
+    Prefab: {fileID: 3750082417513659459, guid: f4ac40314b8cf5c498b09a18973db6f4, type: 3}
+    Icon: {fileID: 2800000, guid: 83940279ee292fa48be71485104a9625, type: 3}
+    Size: {x: 0.50138694, y: 1.4999999, z: 0.45047376}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: crop_candletree
+    Name: Candle tree
+    Group: Plants
+    Kind: floor
+    Price: 380
+    Prefab: {fileID: 5267585938263957208, guid: dd61db75aeb45a846b8dd1f0328ea825, type: 3}
+    Icon: {fileID: 2800000, guid: cc66fe6254ee267418201921f5489e46, type: 3}
+    Size: {x: 1.0774164, y: 1.8, z: 0.9608077}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: jg_bromeliad
+    Name: Bromeliad
+    Group: Plants
+    Kind: floor
+    Price: 120
+    Prefab: {fileID: 4727117904697701945, guid: 76397d2ccddfbaa47b7af51d0a811789, type: 3}
+    Icon: {fileID: 2800000, guid: 35f338af265e6d24099e3a4787a411df, type: 3}
+    Size: {x: 3.2000003, y: 1.0497308, z: 3.044265}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rift_star_globe
+    Name: Star globe
+    Group: Curiosities
+    Kind: floor
+    Price: 520
+    Prefab: {fileID: 7806850774976483328, guid: 4ce7d62aeb161e848bbf67e7b58ec5dc, type: 3}
+    Icon: {fileID: 2800000, guid: 5fa10fc767a49714d85d381b5cc6cc11, type: 3}
+    Size: {x: 0.83768123, y: 1.7, z: 0.7725557}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: village_telescope
+    Name: Telescope
+    Group: Curiosities
+    Kind: floor
+    Price: 280
+    Prefab: {fileID: 8968134513364816664, guid: 3f5441443b2ea704584297b5d73bdf4b, type: 3}
+    Icon: {fileID: 2800000, guid: 93daa9733fbe5a34b8471ea0f5d337e2, type: 3}
+    Size: {x: 0.7022539, y: 1.7, z: 1.2322114}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: brass_clock_man
+    Name: Clock man
+    Group: Curiosities
+    Kind: floor
+    Price: 700
+    Prefab: {fileID: 2717420700235075897, guid: ce485eff0a62a494aa548b0ef00f05b0, type: 3}
+    Icon: {fileID: 2800000, guid: 75d3da3396199d148a208273fea13d10, type: 3}
+    Size: {x: 0.9974831, y: 1.9000001, z: 1.2236556}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: toy_horse
+    Name: Toy horse
+    Group: Curiosities
+    Kind: small
+    Price: 30
+    Prefab: {fileID: 8505492212467309812, guid: a049b90ce6ea64043af9ca6f4393b229, type: 3}
+    Icon: {fileID: 2800000, guid: a3d3e39b7950a3f48a487078fc4236cc, type: 3}
+    Size: {x: 0.36872494, y: 0.3, z: 0.10830275}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: cat_asleep
+    Name: Sleeping cat
+    Group: Curiosities
+    Kind: small
+    Price: 150
+    Prefab: {fileID: 4203585359802657128, guid: 750f9edf90eeb5b4d8ffe80d9d945549, type: 3}
+    Icon: {fileID: 2800000, guid: 7a158433f14e9be429623e0178f4152c, type: 3}
+    Size: {x: 0.6793459, y: 0.25, z: 0.6007871}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: mirror_stand
+    Name: Mirror
+    Group: Curiosities
+    Kind: floor
+    Price: 130
+    Prefab: {fileID: 8709845876928942660, guid: 4e995f15815a7384b9ea1ab4b0440db2, type: 3}
+    Icon: {fileID: 2800000, guid: 08d76cf270ed2dd4aa07852dd663154f, type: 3}
+    Size: {x: 0.88946414, y: 1.8, z: 0.723644}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: af_orrery
+    Name: Small orrery
+    Group: Curiosities
+    Kind: floor
+    Price: 950
+    Prefab: {fileID: 8134645049453373820, guid: 91af02a24dc51934eb06c79daadf08bb, type: 3}
+    Icon: {fileID: 2800000, guid: 5a9de62fd46124740991bf80d0d429d6, type: 3}
+    Size: {x: 1.469545, y: 1.6000001, z: 1.4602989}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: af_hourglass
+    Name: Hour that falls up
+    Group: Curiosities
+    Kind: floor
+    Price: 800
+    Prefab: {fileID: 334412744492824625, guid: 07b597995bf298a4abd5dd25311e0222, type: 3}
+    Icon: {fileID: 2800000, guid: 425c93417661a9345b7d0f16864d0372, type: 3}
+    Size: {x: 0.6841811, y: 1.5, z: 0.6871024}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: af_mask
+    Name: Breathing mask
+    Group: Curiosities
+    Kind: floor
+    Price: 750
+    Prefab: {fileID: 6890248682936656948, guid: 4df0bdecf4dd764488bb5836c4cae3d5, type: 3}
+    Icon: {fileID: 2800000, guid: 5b0813cbd84d0be4f81679f763fc919e, type: 3}
+    Size: {x: 0.5722217, y: 1.5, z: 0.5723268}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: village_lute_stand
+    Name: Lute
+    Group: Curiosities
+    Kind: floor
+    Price: 140
+    Prefab: {fileID: 7312798568504892972, guid: 905348695e07c8e4d8fe858c075d6671, type: 3}
+    Icon: {fileID: 2800000, guid: 3f32dfe3b041ae4499916bfdeea6a75a, type: 3}
+    Size: {x: 0.3667357, y: 1.2, z: 0.39193493}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: BookStand
+    Name: Reading stand
+    Group: Curiosities
+    Kind: floor
+    Price: 60
+    Prefab: {fileID: 209012127659097080, guid: c43f0c005a7c74144bbe87c0b4d17e69, type: 3}
+    Icon: {fileID: 2800000, guid: b353c2f3e4eaabf4db1a98f1c8e89d64, type: 3}
+    Size: {x: 0.42061332, y: 1.1999998, z: 0.42399123}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Book_Stack_1
+    Name: Books
+    Group: Curiosities
+    Kind: small
+    Price: 25
+    Prefab: {fileID: 2911152220125778220, guid: a2de6b77d7181b84ab20bc573ce6b9f0, type: 3}
+    Icon: {fileID: 2800000, guid: f404f7392446e374796a99939b7269d7, type: 3}
+    Size: {x: 0.33331084, y: 0.25, z: 0.2647093}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Mug
+    Name: Mug
+    Group: Curiosities
+    Kind: small
+    Price: 12
+    Prefab: {fileID: 7182484817604697720, guid: 7f8a2e28ea096564cb01effe33117585, type: 3}
+    Icon: {fileID: 2800000, guid: 2a01e64d5ef1f2e488ac0777d975c495, type: 3}
+    Size: {x: 0.16713464, y: 0.16000001, z: 0.12772289}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Potion_1
+    Name: Potion
+    Group: Curiosities
+    Kind: small
+    Price: 20
+    Prefab: {fileID: 7372601213038508257, guid: 02677aa80b7a1314ebe413d8e10200a7, type: 3}
+    Icon: {fileID: 2800000, guid: 3d2ee93350628d84789bd5d7eda68b9b, type: 3}
+    Size: {x: 0.17844991, y: 0.22, z: 0.17844993}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Vase_2
+    Name: Vase
+    Group: Curiosities
+    Kind: small
+    Price: 28
+    Prefab: {fileID: 5797309323322007934, guid: ce69ebc716e21674db7cd5fb195a95a2, type: 3}
+    Icon: {fileID: 2800000, guid: 28cef6317affe5b4bb3fff73bafbfd25, type: 3}
+    Size: {x: 0.5381862, y: 0.4, z: 0.53818625}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Chalice
+    Name: Chalice
+    Group: Curiosities
+    Kind: small
+    Price: 90
+    Prefab: {fileID: 5604041184153267405, guid: ac7e5fefd3a06384eb659d3d2e63a945, type: 3}
+    Icon: {fileID: 2800000, guid: d0b3505869d07e946b12553a14ed0f1f, type: 3}
+    Size: {x: 0.09227114, y: 0.20000002, z: 0.09701958}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Coin_Pile
+    Name: Coins
+    Group: Curiosities
+    Kind: small
+    Price: 200
+    Prefab: {fileID: 6689780804830826835, guid: c09274128c2c41b4ab111fb6e8237c21, type: 3}
+    Icon: {fileID: 2800000, guid: 61879ce0efe0d2a46b2ce61ecee47714, type: 3}
+    Size: {x: 0.5374212, y: 0.19999999, z: 0.4197853}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rift_crystal_cluster
+    Name: Crystals
+    Group: Curiosities
+    Kind: floor
+    Price: 600
+    Prefab: {fileID: 4061934177620263732, guid: a4f60fd9a0fb4f348b30d3f8d4f845d9, type: 3}
+    Icon: {fileID: 2800000, guid: 268a899a3892cde4f8484cbb950c72a0, type: 3}
+    Size: {x: 0.665988, y: 1.3, z: 0.93088037}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: crypt_iron_maiden
+    Name: Iron maiden
+    Group: Curiosities
+    Kind: floor
+    Price: 450
+    Prefab: {fileID: 3137432417560738940, guid: dde546f7f7b941944be2705a88bec564, type: 3}
+    Icon: {fileID: 2800000, guid: cae0566bcbcc4054fbb341e2668b9a20, type: 3}
+    Size: {x: 1.1143997, y: 2.1, z: 1.0816413}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: hall_book_pile
+    Name: Mountain of books
+    Group: Curiosities
+    Kind: floor
+    Price: 210
+    Prefab: {fileID: 4021226741160724668, guid: 40ac1e5bcd7454c4282862011d9ad164, type: 3}
+    Icon: {fileID: 2800000, guid: 695acf4ccc3f2fa4ab43e38bae5817b6, type: 3}
+    Size: {x: 1.6566765, y: 0.9, z: 1.3583704}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: brass_gear_pile
+    Name: Gears
+    Group: Curiosities
+    Kind: floor
+    Price: 380
+    Prefab: {fileID: 6940850984914084500, guid: 4810086027b5a1a4dab76cd15067f10e, type: 3}
+    Icon: {fileID: 2800000, guid: e4ba2b27302f8d94c8dc6b01575c064f, type: 3}
+    Size: {x: 1.7230299, y: 1.1000004, z: 1.4120874}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: treasure_pile_a
+    Name: Treasure
+    Group: Curiosities
+    Kind: floor
+    Price: 240
+    Prefab: {fileID: 7009255142543074438, guid: df3c83ce8e5f21c4ab59ad10515abc44, type: 3}
+    Icon: {fileID: 2800000, guid: d24383049a645b04a99119c10af01e7e, type: 3}
+    Size: {x: 2.3330033, y: 0.89999986, z: 2.3330033}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_warden
+    Name: First Warden
+    Group: Statues
+    Kind: floor
+    Price: 700
+    Prefab: {fileID: 173794190218629951, guid: 914c8c93f96bf4744b897c55d1e6a875, type: 3}
+    Icon: {fileID: 2800000, guid: 4e32cbd11a103ee449c93b4364221954, type: 3}
+    Size: {x: 1.3486072, y: 2.3000002, z: 1.3559697}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_ferryman
+    Name: Ferryman
+    Group: Statues
+    Kind: floor
+    Price: 700
+    Prefab: {fileID: 4728374901145989605, guid: 16f71fc14143b0b459139ac3ab7bb4bb, type: 3}
+    Icon: {fileID: 2800000, guid: 08c5542126ead12428bec9a59f9b446a, type: 3}
+    Size: {x: 0.82343876, y: 2.3000002, z: 0.82584274}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_queen
+    Name: Queen
+    Group: Statues
+    Kind: floor
+    Price: 800
+    Prefab: {fileID: 8502920300461795021, guid: a9e23f989e7708c4ca905e4f77852479, type: 3}
+    Icon: {fileID: 2800000, guid: 672b168a172ade046aa3d16e07ad2827, type: 3}
+    Size: {x: 1.0378116, y: 2.3, z: 1.0341853}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_twins
+    Name: Day and Night
+    Group: Statues
+    Kind: floor
+    Price: 800
+    Prefab: {fileID: 5125600852527242594, guid: dd5c0cd70305fde43987e917d6b21d6b, type: 3}
+    Icon: {fileID: 2800000, guid: d9a5fd7af5adf6548bb26a5d24c6b67c, type: 3}
+    Size: {x: 0.9254945, y: 2.3, z: 0.9255889}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_hand
+    Name: Hand
+    Group: Statues
+    Kind: floor
+    Price: 600
+    Prefab: {fileID: 4043570191507386288, guid: 46ba732de4e17454fa2a8bc8ead97c64, type: 3}
+    Icon: {fileID: 2800000, guid: ebb6b2bab71c8424990ec8e7e03e9d3a, type: 3}
+    Size: {x: 1.5286938, y: 1.8999999, z: 1.7048867}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: st_listener
+    Name: Listener
+    Group: Statues
+    Kind: floor
+    Price: 650
+    Prefab: {fileID: 8981923220265057962, guid: 3b0c996cc2df1574b9587616132dc2f2, type: 3}
+    Icon: {fileID: 2800000, guid: 0b0905316be303748a69d98090369789, type: 3}
+    Size: {x: 3.1999998, y: 1.694119, z: 2.3710532}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: cs_guardian
+    Name: Castle guardian
+    Group: Statues
+    Kind: floor
+    Price: 500
+    Prefab: {fileID: 6461097160990000225, guid: be4973578bbcae942b39ec8516e2709d, type: 3}
+    Icon: {fileID: 2800000, guid: 851655869bf32424190bf77ebcc84abc, type: 3}
+    Size: {x: 0.9039822, y: 2.3, z: 0.9042442}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rift_eye_statue
+    Name: Eye
+    Group: Statues
+    Kind: floor
+    Price: 900
+    Prefab: {fileID: 8567794771517935437, guid: 703706692cab6c94583dd34a192071b3, type: 3}
+    Icon: {fileID: 2800000, guid: a05ebf337a24b344fab17ec283e7a646, type: 3}
+    Size: {x: 1.2617015, y: 2.2, z: 0.8728697}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: rift_astronaut_statue
+    Name: Man from the stars
+    Group: Statues
+    Kind: floor
+    Price: 950
+    Prefab: {fileID: 3455805652352811273, guid: fc66b6dbd4df09f4995eee9a66de036e, type: 3}
+    Icon: {fileID: 2800000, guid: 53dadef248203a04ebb13152c2d908b6, type: 3}
+    Size: {x: 1.2163826, y: 2.1999998, z: 0.9701382}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: elder_owl_totem
+    Name: Owl totem
+    Group: Statues
+    Kind: floor
+    Price: 400
+    Prefab: {fileID: 4385303797291469675, guid: f6426a9f8af277c41aa91e49089fefdb, type: 3}
+    Icon: {fileID: 2800000, guid: 0b65a04e2c4f3c8499737a9d500ca87e, type: 3}
+    Size: {x: 1.1766111, y: 2.1, z: 0.69448066}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: crypt_gargoyle
+    Name: Gargoyle
+    Group: Statues
+    Kind: floor
+    Price: 420
+    Prefab: {fileID: 2318906520093508655, guid: dd2d586882986944e9d90a8bc565b954, type: 3}
+    Icon: {fileID: 2800000, guid: ba91693637db6b34881bc07cd9252834, type: 3}
+    Size: {x: 1.9016455, y: 2, z: 0.9348898}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: frost_frozen_knight
+    Name: Frozen knight
+    Group: Statues
+    Kind: floor
+    Price: 850
+    Prefab: {fileID: 323937330276429167, guid: c04eb9945139b1f469aa6e7b39e15c60, type: 3}
+    Icon: {fileID: 2800000, guid: 05cdfaf288dd79a42abd85e511a31219, type: 3}
+    Size: {x: 1.1008787, y: 2.2, z: 1.2785062}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: Dummy
+    Name: Training dummy
+    Group: Statues
+    Kind: floor
+    Price: 60
+    Prefab: {fileID: 2572288950030931905, guid: ad81214f442b80b47bb968de5c65f789, type: 3}
+    Icon: {fileID: 2800000, guid: 0cb3db14a6dbdd94d945a39ed44811a5, type: 3}
+    Size: {x: 0.73789173, y: 1.7000003, z: 0.5335491}
+    Middle: {x: 0, y: 0, z: 0}
+  - Id: dragon_statue
+    Name: Little dragon
+    Group: Statues
+    Kind: floor
+    Price: 1000
+    Prefab: {fileID: 5223563198490719199, guid: 9141c6b3546e5f042b74415d72a62b34, type: 3}
+    Icon: {fileID: 2800000, guid: 4978cfdb709d8e4439b0e13983f0ffbf, type: 3}
+    Size: {x: 1.3942486, y: 2.1999998, z: 1.2479972}
+    Middle: {x: 0, y: 0, z: 0}
+  Floors:
+  - Id: oak
+    Name: Dark oak
+    Price: 120
+    Mat: {fileID: 2100000, guid: f2fc24714b6829447b025c265c106c91, type: 2}
+    Show: {r: 0.35, g: 0.22, b: 0.14, a: 1}
+  - Id: birch
+    Name: Birch
+    Price: 120
+    Mat: {fileID: 2100000, guid: 292f7f61c25f434439206b81c61a5b31, type: 2}
+    Show: {r: 0.85, g: 0.74, b: 0.55, a: 1}
+  - Id: red
+    Name: Red boards
+    Price: 160
+    Mat: {fileID: 2100000, guid: 9beef7f2d4b764f40a1c78db4301829b, type: 2}
+    Show: {r: 0.6, g: 0.2, b: 0.15, a: 1}
+  - Id: slab
+    Name: Stone slabs
+    Price: 220
+    Mat: {fileID: 2100000, guid: e77a98e285ac28c439e3ee7773d110c1, type: 2}
+    Show: {r: 0.5, g: 0.51, b: 0.55, a: 1}
+  - Id: marble
+    Name: White marble
+    Price: 480
+    Mat: {fileID: 2100000, guid: a92eeb9f1d71ec248a2993d682cd452d, type: 2}
+    Show: {r: 0.92, g: 0.92, b: 0.9, a: 1}
+  - Id: night
+    Name: Night stone
+    Price: 420
+    Mat: {fileID: 2100000, guid: 31e0d245b1cc1c84284f7391cae39bb7, type: 2}
+    Show: {r: 0.14, g: 0.17, b: 0.3, a: 1}
+  - Id: moss
+    Name: Moss
+    Price: 300
+    Mat: {fileID: 2100000, guid: 46a40ae1a3e42fd44ab52683c672784f, type: 2}
+    Show: {r: 0.25, g: 0.4, b: 0.16, a: 1}
+  Walls:
+  - Id: white
+    Name: White lime
+    Price: 80
+    Mat: {fileID: 2100000, guid: eb0a793dd8c568b4395bdb6df6bd29a2, type: 2}
+    Show: {r: 0.86, g: 0.83, b: 0.76, a: 1}
+  - Id: ochre
+    Name: Ochre
+    Price: 100
+    Mat: {fileID: 2100000, guid: da53ec0d17aeac547a2d1f1cf4b1b6d3, type: 2}
+    Show: {r: 0.72, g: 0.48, b: 0.2, a: 1}
+  - Id: rose
+    Name: Old rose
+    Price: 100
+    Mat: {fileID: 2100000, guid: 8a5f0ba262f4f3c44b684c878f5b5ffb, type: 2}
+    Show: {r: 0.62, g: 0.33, b: 0.32, a: 1}
+  - Id: sage
+    Name: Sage
+    Price: 100
+    Mat: {fileID: 2100000, guid: 6268344812278434ca92fa643a0cb913, type: 2}
+    Show: {r: 0.4, g: 0.5, b: 0.36, a: 1}
+  - Id: sea
+    Name: Deep sea
+    Price: 140
+    Mat: {fileID: 2100000, guid: 2a190e91db60e6d49af23ad8959b23a2, type: 2}
+    Show: {r: 0.12, g: 0.28, b: 0.36, a: 1}
+  - Id: wine
+    Name: Wine
+    Price: 140
+    Mat: {fileID: 2100000, guid: ce2cc55b94c610640ada4fbfab6e773b, type: 2}
+    Show: {r: 0.32, g: 0.08, b: 0.12, a: 1}
+  - Id: brick
+    Name: Bare brick
+    Price: 180
+    Mat: {fileID: 2100000, guid: dc9d881da042c5845983133632fe12f5, type: 2}
+    Show: {r: 0.5, g: 0.3, b: 0.22, a: 1}

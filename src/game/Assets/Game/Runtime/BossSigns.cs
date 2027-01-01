@@ -12,7 +12,7 @@ namespace TypeO
         public static void Cast(EnemyBrain b, HitSpec h, Color c, int phase) { Casts++; Sfx.Play("boss_phase", b.transform.position, 0.8f, 0.8f); b.StartCoroutine(Realm.Index switch { 1 => Cross(b, h, c, phase), 2 => Spiral(b, h, c, phase), 3 => Blink(b, h, c, phase), 4 => Rings(b, h, c, phase), _ => Lines(b, h, c, phase) }); }
         static Vector3 Hero => PlayerController.Instance != null ? PlayerController.Instance.transform.position : Vector3.zero;
         static bool Live(EnemyBrain b) => b != null && b.Actor.Alive;
-        static void Burst(EnemyBrain b, HitSpec h, Vector3 at, float r, Color c) { Strike.Ground(at, r * 0.7f, c); FlashLight.At(at + Vector3.up, c, 14f, 7f, 0.25f); if (Time.time < _again) return; foreach (var t in Actor.Query(at, Vector3.forward, r, 360f, Team.Enemy)) if (t.Team == Team.Player) { _again = Time.time + 0.3f; t.TakeHit(h, b.Actor, at); } }
+        static void Burst(EnemyBrain b, HitSpec h, Vector3 at, float r, Color c) { GroundMark.Foe = true; Strike.Ground(at, r * 0.7f, c); GroundMark.Foe = false; FlashLight.At(at + Vector3.up, c, 14f, 7f, 0.25f); if (Time.time < _again) return; foreach (var t in Actor.Query(at, Vector3.forward, r, 360f, Team.Enemy)) if (t.Team == Team.Player) { _again = Time.time + 0.3f; t.TakeHit(h, b.Actor, at); } }
 
         /// <summary>Crypt: graves open in a line that runs to the hero.</summary>
         static IEnumerator Lines(EnemyBrain b, HitSpec h, Color c, int phase)

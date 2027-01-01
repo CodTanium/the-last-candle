@@ -20,7 +20,7 @@ namespace TypeO
 
         void Start()
         {
-            _l = GetComponent<Light>(); if (Realm.Index > 0 && Village.Current == null && Fortress.Current == null) _l.color = Color.Lerp(_l.color, Realm.Now.Flame, 0.85f); _seed = Random.value * 100f;
+            _l = GetComponent<Light>(); if (Realm.Index > 0 && Village.Current == null && Fortress.Current == null && Outland.Current == null) _l.color = Color.Lerp(_l.color, Realm.Now.Flame, 0.85f); _seed = Random.value * 100f;
             if (ShowFire) MakeFire();
         }
 
@@ -46,7 +46,7 @@ namespace TypeO
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main; main.loop = true; main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
             main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size); main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
-            if (Realm.Index > 0 && Village.Current == null && Fortress.Current == null) { float a = c.a; c = Realm.Now.Flame; c.a = a; } main.startColor = c; main.gravityModifier = gravity; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 200;
+            if (Realm.Index > 0 && Village.Current == null && Fortress.Current == null && Outland.Current == null) { float a = c.a; c = Realm.Now.Flame; c.a = a; } main.startColor = c; main.gravityModifier = gravity; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 200;
             var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 12f; shape.radius = radius;
             var em = ps.emission; em.rateOverTime = rate;
             var col = ps.colorOverLifetime; col.enabled = true;

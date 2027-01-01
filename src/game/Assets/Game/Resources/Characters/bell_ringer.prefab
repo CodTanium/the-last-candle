@@ -107,7 +107,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1851149334581647782}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 8c062831c5de87e4c882d9bce00ba16e, type: 3}
+  m_Avatar: {fileID: 9000000, guid: cccd3134e77cf6d4a933c1b6b8e69be0, type: 3}
   m_Controller: {fileID: 9100000, guid: d9f8edf03ec4fb24d9bafeafffed0b87, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -134,18 +134,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TypeO.Runtime::TypeO.ModelInfo
   TintStrength: 0.15
   YawFix: 180
-  Source: tools/blender/forge.py
-  Walk: 0.31741974
-  Run: 1.6916581
+  Source: tools/remodel/rich.py
+  Walk: 0.3182003
+  Run: 2.0508704
   WalkAt: 1.5
   RunAt: 4.5
   Steps:
-  - 0.318228
-  - 0.4437057
-  - 0.9619176
-  - 1.4804156
-  - 2.0510502
+  - 0.3182003
+  - 0.4436668
+  - 0.96183294
+  - 1.4802854
+  - 2.0508704
   Pin: 
+  OwnArmour: 0
 --- !u!1 &2469728053620925543
 GameObject:
   m_ObjectHideFlags: 0
@@ -843,8 +844,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: db813287cc056a44faf21e47263c86fa, type: 2}
-  - {fileID: 2100000, guid: 5cd59ad580db58244a749b5956a65909, type: 2}
+  - {fileID: 2100000, guid: 70d5304b9a9c87648a273f2497a0a6ab, type: 2}
+  - {fileID: 2100000, guid: 3f1b521207314fd4cab931d47b9636eb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -871,7 +872,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -5616174380457844131, guid: 8c062831c5de87e4c882d9bce00ba16e, type: 3}
+  m_Mesh: {fileID: -5616174380457844131, guid: cccd3134e77cf6d4a933c1b6b8e69be0, type: 3}
   m_Bones:
   - {fileID: 8757264357127445266}
   - {fileID: 8728345607065602536}
@@ -897,6 +898,6 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8757264357127445266}
   m_AABB:
-    m_Center: {x: 0.000000059604645, y: 0.025638461, z: 0.35570613}
-    m_Extent: {x: 1.5889666, y: 1.4281431, z: 0.8913125}
+    m_Center: {x: 0.000010251999, y: 0.024830341, z: 0.34533948}
+    m_Extent: {x: 1.589329, y: 1.4282683, z: 0.90440476}
   m_DirtyAABB: 0

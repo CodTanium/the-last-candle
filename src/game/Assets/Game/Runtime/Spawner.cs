@@ -8,7 +8,7 @@ namespace TypeO
     public static class Spawner
     {
         /// <summary>Bosses tower over the hero: twice the size of their model height.</summary>
-        public const float BossSize = 2f;
+        public const float BossSize = 4f;
         static Material _actorMat;
         static Material ActorMat
         {
@@ -55,7 +55,7 @@ namespace TypeO
             weapon.name = "Weapon";
             var pc = go.AddComponent<PlayerController>();
             pc.Body = body;
-            pc.Visual = CharacterVisual.Attach(body, "Warden", 1f, new Color(0.42f, 0.4f, 0.38f));   // dark steel instead of the bright training dummy   // animated model if built, else the capsule stays
+            pc.Visual = HeroLook.Make(body, HeroLook.Key); pc.Actor.DisplayName = HeroLook.Name;   // animated model if built, else the capsule stays
             // carried torch: warm light around the hero keeps them readable in dark places (guide 5.3)
             var torch = new GameObject("Torch").AddComponent<Light>();
             torch.transform.SetParent(go.transform, false); torch.transform.localPosition = new Vector3(0f, 3f, 0f);

@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 OUT = os.path.join(ROOT, 'src', 'game', 'Assets', 'Game', 'Models', 'Ruins'); PICS = os.path.join(ROOT, 'src', 'game', 'Temp', 'ruins')
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; DRAFT = '--draft' in ARGS
 T = math.tau; cos, sin, pi = math.cos, math.sin, math.pi
-SHOW = dict(Stone=(.34, .30, .23), Trim=(.36, .21, .14), Floor=(.33, .28, .22), Rock=(.2, .2, .18), Wood=(.16, .09, .05), Iron=(.05, .05, .055), Leaf=(.1, .26, .04), Bark=(.25, .18, .11), ClothA=(.42, .13, .07), ClothB=(.17, .12, .2), Clay=(.4, .2, .11), Fire=(1, .42, .08), Glass=(1, .6, .15), Void=(.01, .01, .012))
+SHOW = dict(Stone=(.34, .30, .23), Trim=(.36, .21, .14), Floor=(.33, .28, .22), Rock=(.2, .2, .18), Wood=(.16, .09, .05), Iron=(.05, .05, .055), Leaf=(.1, .26, .04), Hedge=(.05, .15, .05), Bark=(.25, .18, .11), ClothA=(.42, .13, .07), ClothB=(.17, .12, .2), Clay=(.4, .2, .11), Fire=(1, .42, .08), Glass=(1, .6, .15), Void=(.01, .01, .012))
 MAKE = {}
 def piece(f): MAKE[f.__name__] = f; return f
 
@@ -134,8 +134,8 @@ def bake_out(name, k, ground=True):
         w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = 2.2; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; sc.cycles.samples = 48; sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='AO')
         a = np.empty(n * 4, np.float32); col.data.foreach_get('color', a); ao = a.reshape(-1, 4)[:, 0]
     for f, m in zip(k.f, k.m):
-        if k.mats[m] in ('Leaf', 'ClothA', 'ClothB'):
-            for i in f: ao[i] = max(ao[i], .28 + .3 * k.b[i] if k.mats[m] == 'Leaf' else .4)
+        if k.mats[m] in ('Leaf', 'Hedge', 'ClothA', 'ClothB'):
+            for i in f: ao[i] = max(ao[i], .28 + .3 * k.b[i] if k.mats[m] == 'Leaf' else .34 + .4 * k.b[i] if k.mats[m] == 'Hedge' else .4)
     c = np.stack([ao, np.array(k.g, np.float32), np.array(k.b, np.float32), np.ones(n, np.float32)], 1); col.data.foreach_set('color', c.ravel()); me.update()
     if pl: bpy.data.objects.remove(pl)
     os.makedirs(OUT, exist_ok=True); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
@@ -298,6 +298,23 @@ def palm(k, h, lean, seed):
     k.tube([P(i / m) for i in range(m + 1)], [(.2 + .12 * (1 - i / m) ** 3) * (1 + .13 * (1 - (i % 3) / 2)) * h / 8 for i in range(m + 1)], 'Bark', n, .5); [k.tube([P(0) + V((cos(a) * .2, sin(a) * .2, .25)), P(0) + V((cos(a) * .55, sin(a) * .55, -.05))], [.1, .03], 'Bark', 6) for a in [T * i / 9 for i in range(9)]]; top = P(1)
     for i in range(17): t = i / 17; k.frond(top + V((0, 0, .05)), i * 2.4 + R.uniform(-.2, .2), h * R.uniform(.36, .43), R.uniform(.75, .95) - t * .95, .75 - .15 * t, .3, 26, w=.05)
     [k.ball(top + V((cos(a) * .24, sin(a) * .24, -.22)), .13, 'Wood', 10, .4) for a in (0, 1.5, 2.9, 4.4)]
+def pine(k, h, seed, rows=21):
+    """a fir: a trunk with bark, rings of boughs that hang lower and longer the nearer they are to the ground, needles on both sides, and cones in the top"""
+    R = k.r; lean = R.uniform(-.02, .02); top = lambda t: V((lean * h * t * t, .5 * lean * h * t, h * t)); k.tube([top(i / 24) for i in range(25)], [h * (.030 * (1 - i / 24) ** .85 + .003) * (1 + .5 * (i == 0)) for i in range(25)], 'Bark', 11, .5)
+    [k.tube([V((0, 0, .3)), V((cos(a) * h * .045, sin(a) * h * .045, .1)), V((cos(a) * h * .085, sin(a) * h * .085, -.08))], [h * .017, h * .012, h * .004], 'Bark', 7, .4) for a in (.4, 1.7, 2.9, 4.1, 5.3)]
+    for i in range(rows):
+        t = .13 + .84 * (i / (rows - 1)) ** .92; L = h * (.30 * (1 - t) ** .82 + .028) * R.uniform(.88, 1.1); n = 8 if t < .5 else 6 if t < .85 else 5
+        for j in range(n):
+            if t < .3 and R.random() < .16: continue
+            a = j * 2 * pi / n + i * 2.4 + R.uniform(-.16, .16); l = L * R.uniform(.78, 1.12); k.frond(top(t) + V((0, 0, R.uniform(-.02, .02) * h)), a, l, .30 * t + .02, .46 - .3 * t, .17, 17 if t < .7 else 11, 'Hedge', .055)
+            if t < .62: k.frond(top(t) + V((cos(a) * l * .3, sin(a) * l * .3, l * .02)), a + R.choice((-.55, .55)), l * .55, .1, .4, .2, 9, 'Hedge', .075)
+    k.frond(top(.97), 0, h * .06, 1.2, .1, .3, 6, 'Hedge', .12)
+@piece
+def pine_1(k): pine(k, 8, 1)
+@piece
+def pine_2(k): pine(k, 8, 2, 18)
+@piece
+def pine_3(k): pine(k, 8, 3, 23)
 @piece
 def palm_1(k): palm(k, 8.5, .3, 1)
 @piece

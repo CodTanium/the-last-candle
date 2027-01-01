@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph out[Outside]
+    B[Browser<br/>React app]
+    G[Game<br/>Unity client]
+  end
+  subgraph docker[Docker Compose]
+    N[web<br/>nginx :8090]
+    A[api<br/>Express 5]
+    S[game<br/>Node + WebSocket]
+    P[(postgres)]
+    M[(mongo<br/>alternative)]
+  end
+  B -- "/ and /wiki/ : files" --> N
+  B -- "/api : JSON" --> N
+  G -- "/api/game : login" --> N
+  G -- "/ws : live line" --> N
+  N -- "/api" --> A
+  N -- "/ws" --> S
+  A --> P
+  S --> P
+  A -. "DB_TYPE=mongo" .-> M
+  S -. "DB_TYPE=mongo" .-> M
