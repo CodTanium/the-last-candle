@@ -8,7 +8,6 @@ flowchart LR
     A[api<br/>Express 5]
     S[game<br/>Node + WebSocket]
     P[(postgres)]
-    M[(mongo<br/>alternative)]
   end
   B -- "/ and /wiki/ : files" --> N
   B -- "/api : JSON" --> N
@@ -18,5 +17,4 @@ flowchart LR
   N -- "/ws" --> S
   A --> P
   S --> P
-  A -. "DB_TYPE=mongo" .-> M
-  S -. "DB_TYPE=mongo" .-> M
+

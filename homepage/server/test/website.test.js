@@ -8,7 +8,7 @@ const runa = new Visitor(), bram = new Visitor();
 
 test('health tells which database runs', async () => {
   const r = await new Visitor().ask('GET', '/api/health');
-  assert.deepEqual(r.data, { ok: true, database: process.env.DB_TYPE ?? 'postgres' });
+  assert.deepEqual(r.data, { ok: true, database: 'postgres' });
   assert.equal(r.headers.get('x-powered-by'), null);
 });
 

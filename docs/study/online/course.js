@@ -164,7 +164,7 @@ ws.on('message', (data, binary) => {
   577 ms  game   -> server  {"t":"step","place":"Village","weapon":"spear","x":1,"y":0,"z":2, ...}
   577 ms  game   -> server  {"t":"talk","text":"Hello from lab 3"}
   592 ms  server -> game    {"t":"talk","list":[{"Id":7,"Name":"Lab Isolde","Web":false,"Text":"Hello from lab 3"}],"gone":[]}
-line closed, code 1000`, v: 'your chat line comes back from the server. Open the Chat page of the local website: it is there too.' }],
+line closed, code 1000`, v: 'your chat line comes back from the server. It is in the table chat now.' }],
   l2: `<h3>Every goodbye has a number</h3><div class="tw"><table><thead><tr><th scope="col">Code</th><th scope="col">Why</th><th scope="col">What the game does</th></tr></thead><tbody>
 <tr><td>1000</td><td>Normal end</td><td>Nothing</td></tr><tr><td>1012</td><td>The server restarts</td><td>Tries again by itself</td></tr><tr><td>4001</td><td>No login, or the login has ended</td><td>Back to the login page</td></tr><tr><td>4002</td><td>Not JSON</td><td>Never happens in the real game</td></tr><tr><td>4003</td><td>A message that does not fit now</td><td>Never happens in the real game</td></tr><tr><td>4008</td><td>Too many messages</td><td>Never happens in the real game</td></tr><tr><td>4010</td><td>This hero is now played in another place</td><td>Back to the first page</td></tr></tbody></table></div>
 <h3>A real fault: the lost goodbye</h3><p>At home the number arrives. On the public server it did not: the host swallowed it, and the game only heard 20 seconds of silence. So it thought that the line was broken, and took the hero back from the second PC. The fix in 2.1.2: the server says the reason as a normal message first, <code>{"t":"bye","code":4010}</code>, and then hangs up. The lesson: test on the real host too.</p>
@@ -250,14 +250,14 @@ candle=> select count(*) as heroes_left from characters where name = 'Lab Isolde
 -------------
            0`, v: 'you deleted one user, and the hero is gone too. That is on delete cascade.' }],
   l2: `<h3>Four words you need</h3><div class="tw"><table><thead><tr><th scope="col">Word</th><th scope="col">Does</th><th scope="col">Here</th></tr></thead><tbody><tr><td>Primary key</td><td>Names one row</td><td><code>users.id</code></td></tr><tr><td>Foreign key</td><td>Points to a row in another table</td><td><code>characters.user_id</code></td></tr><tr><td>Index</td><td>Finds rows without reading all of them</td><td>The Hall of Heroes, sorted by level</td></tr><tr><td>Transaction</td><td>All or nothing</td><td>One save</td></tr></tbody></table></div>
-<h3>SQL or MongoDB?</h3><p>The server can use both: <code>DB_TYPE</code> chooses. The rest of the code only calls <code>db.heroes.save()</code> and does not know what is behind it. That layer is <code>db/postgres.js</code> and <code>db/mongo.js</code>. The live server uses PostgreSQL.</p>
+<h3>One file for all SQL</h3><p>The rest of the code only calls <code>db.heroes.save()</code> and does not know how the tables look. All SQL is in <code>db/postgres.js</code>. So you change a table in one place.</p>
 <h3>SQL injection</h3><p>The text of a player is never glued into a question. It is sent apart: <code>where name_key = $1</code>. So a hero with the name <code>'; drop table</code> is only a strange name.</p>`,
   traps: [['The game reads the database.', 'Never. Only the two programs on the server know its password. A game on the PC of a player can be opened and read.'], ['name must be unique, so I make the name the key.', 'Names can change, and keys must not. So there is an id, and beside it a name_key that is unique.'], ['More indexes are always better.', 'Every index must be updated at each write. Make one for a question you really ask.']],
   check: ['Why does character_items hold a character_id and not the name of the player?', 'The item belongs to the hero, and the hero knows its user. Written once, it can never be different in two places. You reach the player with a join.'],
   quiz: [['What links a hero to its account?', 'The foreign key user_id', 'The same name', 'The token', 'characters.user_id points to users.id.'], ['What does a transaction promise?', 'All of it or nothing', 'That it is fast', 'That it is secret', 'So a half save cannot exist.'], ['You delete a user. What happens to the heroes?', 'They are deleted too', 'They stay without an owner', 'The database refuses', 'on delete cascade.']] },
 
 { id: 'website', t: 'The website: React and Express', can: 'follow a click from the button to the table and back',
-  goal: 'The website shows the same heroes, has the same accounts and hears the same chat. It never speaks to the game.',
+  goal: 'The website shows the same heroes, and has the same accounts. It never speaks to the game.',
   def: 'The website is a React program that runs in the browser and gets its data as JSON from an Express API.',
   mem: 'React draws, Express decides, the database remembers.',
   l1: ['nginx sends the finished React files to the browser.', 'React asks <code>/api/…</code> for data and draws it.', 'The API checks who asks, then reads or writes the database.'],
@@ -285,13 +285,12 @@ app.use('/api', session({ ... }));              // 4. the website: cookie
 app.use('/api', findUser(db));                  // 5. who is this?
 app.use('/api/heroes', heroRoutes(db));
 app.use(errorHandler);                          // 6. errors, always last` }],
-  l2: `<h3>The chat: one table, two ways to listen</h3><div class="tw"><table><thead><tr><th scope="col"></th><th scope="col">Website</th><th scope="col">Game</th></tr></thead><tbody><tr><td>Speak</td><td><code>POST /api/chat</code></td><td><code>talk</code> on the line</td></tr><tr><td>Listen</td><td>The page asks every 3 seconds (<b>polling</b>)</td><td>The game server looks every second and sends new lines (<b>push</b>)</td></tr><tr><td>Rules</td><td colspan="2">The same file for both: <code>lib/talk.js</code>. At most 200 letters, five lines at once, then one every 4 seconds</td></tr></tbody></table></div>
-<p>Two programs, one table. That is why a word from the website arrives in the game after about a second.</p>
+  l2: `<h3>One hero, two ways to see it</h3><p>The game server writes the save into the tables. The website reads the same tables when you open the page or press <b>Load again</b>. Two programs, one memory.</p>
 <h3>Where do the names and pictures come from?</h3><p>The database holds only <code>falchion</code>. The full name and the picture stand in the wiki, in <code>/wiki/data/items.json</code>, which is made from the data of the game. Things that are the same for everybody do not belong in the row of each player.</p>
 <h3>An offline hero moves in</h3><p>On the page for a new hero you can bring the save file of your offline hero. It goes through the same <code>readSave()</code> as a save from the game line. One rule, one place.</p>`,
   traps: [['React checks it, so the API does not have to.', 'Anybody can call the API without your page. React checks to be friendly, Express checks to be safe.'], ['The website asks the game who is playing.', 'They never talk to each other. They meet in the database.'], ['The order of app.use() is a matter of taste.', 'It is the logic. An error handler in the first place catches nothing.']],
-  check: ['You write "hello" in the chat of the website. Which stations does it pass before a player sees it in the game?', 'React, nginx, API, table chat. Then the game server looks into the table (once a second), sends talk on the open line through nginx, and the game shows it.'],
-  quiz: [['Where does the game meet the website?', 'In the database', 'In server.txt', 'In the browser', 'Two programs, one memory.'], ['Why must Express check again what React checked?', 'Anybody can call the API without the page', 'React is slow', 'Express cannot read JSON', 'Never trust the client.'], ['How does the chat page hear something new?', 'It asks every 3 seconds', 'The server calls it', 'By reloading the page', 'That is polling.']] },
+  check: ['You find a sword in the game. Which stations does it pass before you see it on the website?', 'The game sends a save on the open line through nginx. The game server checks it and writes the tables. Then React asks the API through nginx, and the API reads the same tables.'],
+  quiz: [['Where does the game meet the website?', 'In the database', 'In server.txt', 'In the browser', 'Two programs, one memory.'], ['Why must Express check again what React checked?', 'Anybody can call the API without the page', 'React is slow', 'Express cannot read JSON', 'Never trust the client.'], ['How does the hero page get the newest save?', 'It asks the API again', 'The game calls it', 'The database calls it', 'The page asks, the API reads the tables.']] },
 
 { id: 'deploy', t: 'Going online: Docker, nginx, Render', can: 'explain what runs where, at home and live',
   goal: 'It works on your PC. Now it must work for a friend in another town, while your PC is off.',
@@ -346,7 +345,7 @@ const myHero = async (l, id) => {
 <tr><td>Which hero you play</td><td>No</td><td><code>myHero()</code></td></tr>
 <tr><td>Position</td><td>Partly</td><td>Must be a number of a possible size. A jump is not noticed</td></tr>
 <tr><td>Save</td><td>Partly</td><td><code>readSave()</code> refuses the impossible, <code>strange()</code> flags the unlikely</td></tr>
-<tr><td>Chat text</td><td>No</td><td><code>cleanLine()</code>, 200 letters, not too often. React shows it as text, never as HTML</td></tr>
+<tr><td>Chat text</td><td>No</td><td><code>cleanLine()</code>, 200 letters, not too often. The game shows it as text only</td></tr>
 <tr><td>Your address (IP)</td><td>Only from our proxy</td><td>A header that the visitor writes is thrown away</td></tr></tbody></table></div>
 <h3>What is honestly not solved</h3><p>Fights are counted on the PC of the player. A skilled cheater who stays below the limits of <code>strange()</code> is not found. For playing with friends that is a fair price. For a game with prizes it would not be.</p>
 <h3>Limits</h3><div class="tw"><table><thead><tr><th scope="col">What</th><th scope="col">Limit</th></tr></thead><tbody><tr><td>Wrong logins from one address</td><td>10 in 15 minutes</td></tr><tr><td>Wrong logins for one name, from anywhere</td><td>60 in an hour</td></tr><tr><td>New accounts from one address</td><td>20 in an hour</td></tr><tr><td>Open lines</td><td>300, and 12 from one address</td></tr><tr><td>One message</td><td>500 000 bytes</td></tr></tbody></table></div>`,
@@ -360,14 +359,14 @@ const myHero = async (l, id) => {
   mem: 'address, login, line, save, database, website.',
   l1: ['Read the address, log in over HTTPS, get a token.', 'Open the line, choose a hero, play and save.', 'The website shows it from the same database.'],
   pic: '<p>Tell it as a journey. Better: open <a href="#map">the live map</a> beside it and press Next while you talk.</p>',
-  walk: ['Double click. The game reads <b>server.txt</b>.', 'You log in. <b>HTTPS</b>, <code>POST /api/game/login</code>. The server may still be asleep: the game waits.', 'The <b>API</b> checks the password with scrypt and gives a <b>token</b>.', 'The game opens the <b>WebSocket</b> and says hello with the token.', 'The <b>game server</b> sends your heroes. You choose one and get its save.', 'You walk. 12 steps a second go out, the steps of the others come in.', 'Every minute a <b>save</b>: checked, written as text and tables in one transaction.', 'A friend without the game opens the <b>website</b>. React asks the API, and the API reads the same rows.', 'The friend writes in the chat. The game server finds the line in the table and sends it to you.', 'You quit. The last save goes out, the line closes with 1000.'],
+  walk: ['Double click. The game reads <b>server.txt</b>.', 'You log in. <b>HTTPS</b>, <code>POST /api/game/login</code>. The server may still be asleep: the game waits.', 'The <b>API</b> checks the password with scrypt and gives a <b>token</b>.', 'The game opens the <b>WebSocket</b> and says hello with the token.', 'The <b>game server</b> sends your heroes. You choose one and get its save.', 'You walk. 12 steps a second go out, the steps of the others come in.', 'Every minute a <b>save</b>: checked, written as text and tables in one transaction.', 'A friend without the game opens the <b>website</b>. React asks the API, and the API reads the same rows.', 'You quit. The last save goes out, the line closes with 1000.'],
   code: [{ cap: 'Where to look in the repo', out: true, text: `
 src/game/Assets/Game/Runtime/Online.cs    the game: address, login, line, saves
 src/game/Assets/Game/Core/SaveGame.cs     the save text and its checksum
 homepage/server/src/app.js                the API, the order of the middleware
 homepage/server/src/game.js, hub.js       the game server and its messages
 homepage/server/src/lib/                  passwords, tokens, saves, chat rules
-homepage/server/src/db/                   tables, PostgreSQL, MongoDB
+homepage/server/src/db/                   tables, PostgreSQL
 homepage/client/src/                      the React website
 homepage/nginx/, docker-compose.yml       the door and the containers
 homepage/render/                          the live server
@@ -430,11 +429,11 @@ const JOURNEYS = [
   { from: 'api', to: 'db', msg: 'select ... from characters, character_items ...', note: 'The rows that the game server wrote at the last save.', file: 'db/postgres.js' },
   { from: 'api', to: 'door', msg: '200   JSON', note: 'Only data, no HTML.', file: 'routes/heroes.js' },
   { from: 'door', to: 'web', msg: '200   JSON', note: 'React draws it. Names and pictures of the items come from the wiki.', file: 'client/src/pages/Hero.jsx' }] },
-{ name: 'Chat: website to game', steps: [
-  { from: 'web', to: 'door', msg: 'POST /api/chat   X-CSRF-Token: ...   {"text":"hello"}', note: 'With a cookie, so with a CSRF text.', file: 'client/src/pages/Chat.jsx' },
-  { from: 'door', to: 'api', msg: 'cleanLine(), 200 letters, not too often', note: 'The same rules as for the game.', file: 'lib/talk.js' },
-  { from: 'api', to: 'db', msg: 'insert into chat ...', note: 'place = web', file: 'routes/chat.js' },
+{ name: 'Chat: from one player to the others', steps: [
+  { from: 'game', to: 'door', msg: '{"t":"talk","text":"hello"}', note: 'On the line that is already open.', file: 'Online.cs' },
+  { from: 'door', to: 'hub', msg: 'cleanLine(), 200 letters, not too often', note: 'The server checks every word.', file: 'lib/talk.js' },
+  { from: 'hub', to: 'db', msg: 'insert into chat ...', note: 'place = game', file: 'db/postgres.js' },
   { from: 'db', to: 'hub', msg: 'the newest 40 lines', note: 'The game server looks once a second, while somebody plays.', file: 'hub.js, listen' },
-  { from: 'hub', to: 'door', msg: '{"t":"talk","list":[{"Name":"...","Web":true,"Text":"hello"}],"gone":[]}', note: 'To every player.', file: 'hub.js, listen' },
+  { from: 'hub', to: 'door', msg: '{"t":"talk","list":[{"Name":"...","Web":false,"Text":"hello"}],"gone":[]}', note: 'To every player.', file: 'hub.js, listen' },
   { from: 'door', to: 'game', msg: 'the same message', note: 'The word stands in the chat of the game.', file: 'Online.cs, Hear' }] },
 ];

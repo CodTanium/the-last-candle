@@ -7,11 +7,11 @@ Masoud Dehdar · Systemutvecklare · Medieinstitutet · Instructor: Jenni Litore
 The Last Candle Online is a full stack website for my own 3D game. Players create an account, make a hero and see everything the hero carries. The website and the game use the same accounts and the same database, so a hero that finds a sword in the game shows it on the website. I build it with React, Node with Express, and nginx, and everything starts with one Docker command. The project is about the web part. The game is the client that makes the data real.
 
 ## Application flow
-![Flow from the home page to log in, heroes, chat, account and admin](diagrams/flow.png)
+![Flow from the home page to log in, heroes, account and admin](diagrams/flow.png)
 
-1. A visitor lands on the home page and can read the wiki, the news and the hall of heroes without an account.
+1. A visitor lands on the home page and can read the wiki and the hall of heroes without an account.
 2. The visitor creates an account or logs in, and comes to **My heroes**.
-3. From there they make a hero, open a hero page, chat, or change their account.
+3. From there they make a hero, open a hero page, or change their account.
 4. In the game they log in with the same name. The game saves, and the hero page shows the new state.
 5. An admin has one page more, for players, heroes and the log.
 
@@ -21,19 +21,19 @@ I want to show that I can build and run a whole web system, not only a page. The
 **The value:** players keep their heroes safe on a server and can look at them anywhere. For me it is a portfolio case with every layer: interface, API, database, proxy, containers, tests and hosting.
 
 ## Target audience
-- **Players of the game** who want to save online, compare heroes and talk with others.
+- **Players of the game** who want to save online, compare heroes.
 - **Admins** who must keep the place friendly and find cheated saves.
 - **Developers and employers** who want to read, start and judge the code in a few minutes.
 
 ## Goal
 After six weeks:
 - A visitor can register, log in, make a hero and see gear, quests and skills from the database.
-- Website and game share accounts, heroes and chat.
+- Website and game share accounts and heroes.
 - `docker compose up` starts the whole system on a new computer.
 - The API has automated tests that run on every push.
 - The website is online, can be used with only a keyboard, and has no known WCAG A or AA errors in an automatic check.
 
-**Not in scope:** payments, a mobile app, a filter for bad words, and shared monsters between players.
+**Not in scope:** payments, a mobile app, a chat page on the website, and shared monsters between players.
 
 ## Activity and time plan
 The scale from the course: 1 SP = half a day, 3 SP = one day, 5 SP = half a week. Each sprint is ten working days. The numbers are estimates.
@@ -42,7 +42,7 @@ The scale from the course: 1 SP = half a day, 3 SP = one day, 5 SP = half a week
 |---|---|---|---|
 | 1-2, sprint 1 | The foundation: Docker with nginx, API and database. A person can register and log in | 24 | 10 |
 | 3-4, sprint 2 | The heart: heroes are made, saved by the game and shown on the website. First user test | 24 | 10 |
-| 5-6, sprint 3 | Ready for others: chat, admin, security, accessibility, hosting, second user test, report | 27 | 10 |
+| 5-6, sprint 3 | Ready for others: chat in the game, admin, security, accessibility, hosting, second user test, report | 24 | 10 |
 
 ![Board with the backlog of the three sprints and story points](diagrams/board.png)
 
@@ -52,7 +52,7 @@ The scale from the course: 1 SP = half a day, 3 SP = one day, 5 SP = half a week
 |---|---|
 | The game sends broken or false data | Check every save on the server and mark strange ones for an admin |
 | Hosting takes too long | Run the same containers locally from sprint 1, so hosting is only a new place |
-| The scope grows | Chat and MongoDB come last and can be left out |
+| The scope grows | One database and few pages. Extra ideas wait until the rest is done |
 
 ## Site map and technical breakdown
 ![Site map with the API calls of each page](diagrams/sitemap.png)
@@ -62,7 +62,6 @@ The scale from the course: 1 SP = half a day, 3 SP = one day, 5 SP = half a week
 | Account | `Enter`, `Account` | `/api/auth`: register, login, logout, password, me |
 | Heroes | `Heroes`, `NewHero`, `Hero` | `/api/heroes`: list, create, read, bring a save, delete |
 | Hall of heroes | `Ladder` | `/api/heroes/ladder` |
-| Chat | `Chat` | `/api/chat`: read, write, remove |
 | Admin | `Admin` | `/api/admin`: numbers, users, heroes, log |
 | Playing | the game | `/api/game` for the login, `/ws` for the live line |
 
@@ -83,7 +82,7 @@ Elias plays in the evening and wants to show a friend his new hammer. On the bus
 *As a player I want to see my hero without starting the game, so that I can plan what to do next.*
 
 ### Persona 2: Sofia, 31, the admin
-Sofia looks after the community. Somebody floods the chat and one hero went from level 3 to 50 in a minute. She opens the admin page, silences the account and looks at the marked hero. The log shows what she did.
+Sofia looks after the community. Somebody floods the chat in the game and one hero went from level 3 to 50 in a minute. She opens the admin page, silences the account and looks at the marked hero. The log shows what she did.
 *As an admin I want to see strange saves and stop bad behaviour, so that the place stays fair.*
 
 ### Persona 3: Gun-Maj, 58, the recruiting manager
@@ -106,7 +105,7 @@ I check with axe-core, with only the keyboard, and with the checklist of the A11
 **User tests:** one round after week 4 and one in week 6, with three people each. They get these tasks and no help:
 1. Create an account and make a hero.
 2. Find out which weapon the hero carries and what it does.
-3. Write a line in the chat and remove it again.
+3. Find the hall of heroes and say who is in first place.
 
 After that I ask what was hard, what they expected but did not find, and what they would change first. The form is in [TESTING.md](TESTING.md).
 
@@ -117,7 +116,7 @@ I chose one language, JavaScript, for both the website and the server, because I
 |---|---|
 | Website | React 19, React Router 7, Vite 8 |
 | Server | Node 24, Express 5, WebSocket (`ws`) |
-| Data | PostgreSQL 18. MongoDB 8 as alternative, chosen with one setting |
+| Data | PostgreSQL 18 |
 | Security | Sessions in cookies, scrypt, CSRF token, rate limits, Helmet |
 | Tests | The test runner in Node, axe-core for accessibility |
 | Deployment | Docker Compose, nginx, GitHub Actions, Render |

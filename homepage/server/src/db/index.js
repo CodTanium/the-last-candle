@@ -1,27 +1,18 @@
 // Book ch. 22 (Using Databases in Modules)
-// THE SWITCH between the two databases. Both files export the same functions, so no other file knows which one runs.
-//   DB_TYPE=postgres -> db/postgres.js      DB_TYPE=mongo -> db/mongo.js
-import config from '../config.js';
+// Opens the PostgreSQL database. At the first start the database container may need some seconds, so we try again.
+import { open } from './postgres.js';
+
+const TRIES = 20;
+const WAIT = 1500; // milliseconds
 
 export async function openDb() {
-  const { open } = config.dbType === 'mongo' ? await import('./mongo.js') : await import('./postgres.js');
   for (let i = 1; ; i++) {
     try {
       return await open();
     } catch (err) {
-      if (i >= 20) throw err; // the database container may need some seconds at the first start
-      console.log(`Waiting for ${config.dbType} (${i}): ${err.code ?? err.name}`);
-      await new Promise((ok) => setTimeout(ok, 1500));
+      if (i >= TRIES) throw err;
+      console.log(`Waiting for the database (${i}): ${err.code ?? err.name}`);
+      await new Promise((resolve) => setTimeout(resolve, WAIT));
     }
-  }
-}
-
-/** Both databases say "this name is taken" in their own way. This is the one way the rest of the code sees. */
-export class Taken extends Error {
-  constructor(field) {
-    super(`This ${field} is taken`);
-    this.status = 409;
-    this.expose = true;
-    this.fields = { [field]: `This ${field} is taken` };
   }
 }

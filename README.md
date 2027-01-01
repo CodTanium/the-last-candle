@@ -25,7 +25,7 @@ The live website is on a free host and sleeps when nobody uses it. The first vis
 
 | | |
 |---|---|
-| **What** | Accounts, heroes, chat, a hall of heroes, an admin page and a wiki. The website and the game share one database |
+| **What** | Accounts, heroes, a hall of heroes, an admin page and a wiki. The website and the game share one database |
 | **Why** | To build and run a whole web system with data from a real program |
 | **My part** | Interface, API, database, proxy, containers, tests and hosting, with Claude Code as AI assistant |
 | **Result** | Online, with automated tests on two databases and no findings in the automatic accessibility check |
@@ -37,8 +37,8 @@ The live website is on a free host and sleeps when nobody uses it. The first vis
 | <img src="docs/exam/images/home.jpg" alt="The home page with a picture of the village and a button to create an account"> | <img src="docs/exam/images/register-errors.jpg" alt="The form with an error text under each field"> |
 | **New hero** | **My heroes** |
 | <img src="docs/exam/images/new-hero.jpg" alt="Choose name, class and look"> | <img src="docs/exam/images/heroes.jpg" alt="Two heroes as cards"> |
-| **Chat, shared with the game** | **Admin** |
-| <img src="docs/exam/images/chat.jpg" alt="Four people write in the chat"> | <img src="docs/exam/images/admin.jpg" alt="Players with role, silence, close and delete"> |
+| **Hall of heroes** | **Admin** |
+| <img src="docs/exam/images/ladder.jpg" alt="Table with the best heroes"> | <img src="docs/exam/images/admin.jpg" alt="Players with role, silence, close and delete"> |
 
 <details>
 <summary>On a phone, and the hall of heroes</summary>
@@ -62,7 +62,7 @@ nginx is the only open door. It gives out the React website and sends API calls 
 | Components | `Field`, `Form`, `Item`, hook `useLoad` | [`components`](homepage/client/src/components), [`lib`](homepage/client/src/lib) |
 | API | Node, Express 5 | [`homepage/server`](homepage/server/src) |
 | Game server | Node, WebSocket | [`hub.js`](homepage/server/src/hub.js) |
-| Database | PostgreSQL, or MongoDB with one setting | [`db`](homepage/server/src/db) |
+| Database | PostgreSQL | [`db`](homepage/server/src/db) |
 | Proxy | nginx | [`homepage/nginx`](homepage/nginx) |
 | Containers | Docker Compose | [`docker-compose.yml`](homepage/docker-compose.yml) |
 | Pipeline | GitHub Actions | [`web.yml`](.github/workflows/web.yml) |
@@ -81,7 +81,36 @@ node setup.mjs                  # makes .env with new random secrets
 docker compose up -d --build    # website, API, game server, database
 ```
 
-Open **http://localhost:8090**. More commands, MongoDB and hosting: [homepage/README.md](homepage/README.md).
+Open **http://localhost:8090**. More commands and hosting: [homepage/README.md](homepage/README.md).
+
+## Where is what
+```
+the-last-candle/
+├─ README.md              you are here
+├─ homepage/              THE EXAM PROJECT
+│  ├─ client/             website (React)
+│  │  └─ src/
+│  │     ├─ App.jsx       which address shows which page
+│  │     ├─ pages/        one file for each page
+│  │     ├─ components/   Field, Form, Item
+│  │     └─ lib/          talk to the API, who is logged in, game texts
+│  ├─ server/             API and game server (Node, Express)
+│  │  ├─ src/
+│  │  │  ├─ app.js        the order of everything in the API
+│  │  │  ├─ routes/       auth, heroes, admin, game, chat
+│  │  │  ├─ middleware/   login check, limits, errors
+│  │  │  ├─ db/           postgres.js (all SQL), schema.sql (all tables)
+│  │  │  └─ hub.js        the live line of the game
+│  │  └─ test/            automated tests
+│  ├─ nginx/              the front door
+│  └─ docker-compose.yml  starts everything
+├─ website/               the wiki (finished HTML pages)
+├─ docs/
+│  ├─ exam/               plan, report, tests, PDF, diagrams, screenshots
+│  └─ study/              a course about this project
+├─ src/game/              the 3D game (Unity)
+└─ tools/                 scripts that make 3D models and sounds
+```
 
 ## Documents and assets
 

@@ -1,4 +1,4 @@
-# The exam project: tests on both databases, the website build, and the whole Docker stack.
+# The exam project: tests on PostgreSQL, the website build, and the whole Docker stack.
 # The three parts do not need each other, so they run at the same time.
 name: web
 on:
@@ -11,15 +11,14 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy: { fail-fast: false, matrix: { db: [postgres, mongo] } }
     steps:
       - &checkout # only the web part: the game has gigabytes of 3D files
         uses: actions/checkout@v4
         with: { filter: "blob:none", sparse-checkout: "homepage\nwebsite" }
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: homepage/server/package-lock.json }
-      - run: node setup.mjs --db ${{ matrix.db }}
-      - run: docker compose up -d --wait ${{ matrix.db }}
+      - run: node setup.mjs
+      - run: docker compose up -d --wait postgres
       - run: npm ci --ignore-scripts && npm test
         working-directory: homepage/server
 

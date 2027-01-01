@@ -11,7 +11,7 @@ const server = createServer((req, res) => { res.writeHead(req.url === '/health' 
 // Behind nginx every line comes from nginx; nginx writes the real address into this header.
 const address = (req) => (config.production && req.headers['x-real-ip']) || req.socket.remoteAddress;
 const hub = createHub(server, db, { items, address });
-server.listen(config.gamePort, () => console.log(`Game server ready on port ${config.gamePort}, database: ${db.type}, ${items.size} known items`));
+server.listen(config.gamePort, () => console.log(`Game server ready on port ${config.gamePort}, ${items.size} known items`));
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => {
   setTimeout(() => process.exit(0), 8000).unref();
