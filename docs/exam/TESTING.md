@@ -30,7 +30,7 @@ axe-core with the rules for WCAG 2.0, 2.1 and 2.2, A and AA, and best practice, 
 
 **Second run:** 0 findings on all 17 views. **Online, 2026-12-31:** 0 findings on the 6 public pages of the live website, in the version of that day.
 
-**After the website was made simpler, 2027-01-01:** 19 views, 0 findings, on my computer. The same run also made and deleted a hero, changed a password, silenced a player and searched in the admin page.
+**After the website was made simpler, 2027-01-01:** 19 views, 0 findings, on my computer. The new version is online since the same day: 0 findings on its 5 public pages. The same run also made and deleted a hero, changed a password, silenced a player and searched in the admin page.
 
 **Keyboard:** the first Tab stop is "To the page", and login works without a mouse. **Not tested yet:** a screen reader.
 

@@ -34,7 +34,7 @@ I have built The Last Candle Online, a full stack website for my own 3D game. Pl
 | Website and game share accounts and heroes | Done | Test `game.test.js` |
 | One Docker command starts everything | Done | [docker-compose.yml](../../homepage/docker-compose.yml) |
 | Automated tests on every push | Done | [GitHub Actions](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml) |
-| Online, keyboard, no WCAG A or AA errors in the automatic check | Done. 19 views checked on my computer. The 6 public pages were also checked online, before the last changes | [TESTING.md](TESTING.md) |
+| Online, keyboard, no WCAG A or AA errors in the automatic check | Done. 19 views checked on my computer. The 5 public pages were also checked online | [TESTING.md](TESTING.md) |
 | Two rounds of user tests | **Not done yet** | The form is ready in [TESTING.md](TESTING.md) |
 
 ## Time
