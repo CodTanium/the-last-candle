@@ -1,6 +1,6 @@
 # The Last Candle: website and game server
 
-**What it is:** accounts, heroes, news, chat, the hall of heroes, the wiki and the line between two players.
+**What it is:** accounts, heroes, the hall of heroes, the wiki and the line between two players.
 **Where it runs:** on your own PC, in Docker. Nothing is online until you host it.
 
 ## Start (2 commands)
@@ -15,7 +15,6 @@ Open **http://localhost:8090**. You see the home page with the emblem. The wiki 
 
 | You want | Command |
 |---|---|
-| MongoDB in place of PostgreSQL (each keeps its own data) | `node setup.mjs --db mongo`, then the second command again |
 | Yourself as admin (register on the website first) | `cd server && npm run make-admin -- YourName` |
 | See what happens | `docker compose logs -f api game` |
 | Stop (the data stays) | `docker compose stop` |
@@ -27,7 +26,7 @@ Open **http://localhost:8090**. You see the home page with the emblem. The wiki 
            ├──> web (nginx) :8090 ─┤                                   │
  the game ─┘    pages, wiki        └─> game  (WebSocket)   heroes, other players
                                                                        │
-                                              postgres  OR  mongo  <───┘
+                                                      postgres  <────┘
 ```
 
 | Folder | What is in it |
@@ -35,7 +34,7 @@ Open **http://localhost:8090**. You see the home page with the emblem. The wiki 
 | `client/` | The website: React 19 + Vite. One file per page in `src/pages/` |
 | `server/src/routes/` | The API: `auth`, `heroes`, `chat`, `admin`, `game` |
 | `server/src/hub.js` | The game line: play, save, see each other |
-| `server/src/db/` | The two databases behind one door: `postgres.js`, `mongo.js` |
+| `server/src/db/` | The database: all SQL is in `postgres.js`, the tables are in `schema.sql` |
 | `nginx/` | The front door: pages, wiki, headers, limits |
 | `setup.mjs` | Makes `.env` |
 | `pack.mjs` | Packs all a server needs into one file |
@@ -46,13 +45,12 @@ Open **http://localhost:8090**. You see the home page with the emblem. The wiki 
 
 | Page | What |
 |---|---|
-| News | What is new in the game. It is read from `CHANGELOG.md` when the wiki is built (`cd website && dotnet run Build.cs`) |
 | My heroes > New hero | Name, class and look. The hero waits in the game under Play online |
 | My heroes > Bring your hero | Choose `save.json` of the offline game: level, gear, bag, quests, skills and homes come along. The hero gets the mark "brought from an offline game", so an admin can look at it |
-| Chat | One room for the website and the game (Enter in the game). 200 letters a line, 5 lines at once and then one every 4 seconds |
-| Admin | Look at accounts, roles, marks; silence or close an account; remove chat lines |
+| Hall of heroes | The 50 best heroes, open for everybody |
+| Admin | Look at accounts, roles, marks; silence or close an account |
 
-**Not there:** a filter for bad words. An admin removes lines by hand.
+**The chat is only in the game** (Enter): 200 letters a line, 5 lines at once and then one every 4 seconds. There is no filter for bad words; an admin can silence a player.
 
 ## Where every piece of a hero is kept
 
@@ -67,8 +65,6 @@ The game writes one save text. `server/src/lib/save.js` reads it, checks it and 
 | Rented homes | `readSave` | `character_homes` | Hero page |
 | Accounts, roles, what the admin did | `routes/auth.js`, `routes/admin.js` | `users`, `admin_log` | Account, Admin |
 
-In MongoDB a hero is one document with the same pieces inside.
-
 ## Which chapter of the Express book stands where
 
 | File | Chapter |
@@ -78,7 +74,6 @@ In MongoDB a hero is one document with the same pieces inside.
 | `server/src/config.js` | 8 (Configuration), 10 (Environments), 23 (Keys and Passwords) |
 | `server/src/hub.js` | 31 (Socket.IO: talking in both directions). We use `ws`: the plain WebSocket that Unity speaks too. |
 | `server/src/db/index.js` | 22 (Using Databases in Modules) |
-| `server/src/db/mongo.js` | 22 (Using Databases in Modules) |
 | `server/src/db/postgres.js` | 22 (Using Databases in Modules) |
 | `server/src/lib/password.js` | 23 (Keys and Passwords), 26 (Authentication) |
 | `server/src/lib/token.js` | 26 (Authentication) |
@@ -106,8 +101,7 @@ Stop the containers `api`, `game` and `web` first when a port is taken.
 
 ```bash
 cd server
-npm test                             # the database from .env
-DB_TYPE=mongo npm test               # the other one (its container must run)
+npm test                             # the postgres container must run
 ```
 
 Every test file has its own database (`candle_test_chat`, `candle_test_game` ...), so the files run at the same time. Your accounts are never touched.
@@ -125,13 +119,13 @@ Every test file has its own database (`candle_test_chat`, `candle_test_game` ...
 | Reading the hero of somebody else | The server answers "does not exist" |
 | A changed save file | Checksum, limits, and a mark for the admin when a jump cannot be |
 | Secrets on GitHub | `.env` is ignored by git |
-| Code in a chat line | A line is shown as text only, in the browser and in the game |
+| Code in a chat line | A line is shown as text only |
 | Somebody floods the chat | A limit per account, and an admin can silence it |
 | Old chat lines | Lines older than 30 days are removed |
 
 ## Put it online with Render
 
-**What you get:** the website, the wiki, the chat and the game line at `https://<name>.onrender.com`, with a certificate, in Frankfurt.
+**What you get:** the website, the wiki and the game line at `https://<name>.onrender.com`, with a certificate, in Frankfurt.
 **What it costs:** `render.yaml` asks for the free plans.
 
 | | Free (now) | Paid ([prices](https://render.com/pricing), 2026-12-31) |
@@ -207,7 +201,7 @@ docker compose exec api npm run make-admin -- YourName
 |---|---|
 | `https://your-address.example/api/health` | `"ok":true` |
 | Log in, then in the browser: Application > Cookies | `candle.sid` has **Secure** |
-| Write in Chat, press Enter in the game | The line is in both |
+| Make a hero on the website, then "Play online" in the game | The hero is in the list |
 
 ## Backup
 

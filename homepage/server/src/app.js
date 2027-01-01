@@ -25,11 +25,17 @@ export async function createApp(db) {
   // 1. for everybody
   app.use(helmet()); // ch. 30.3: safe headers
   if (!config.test) app.use(log);
-  app.get('/api/health', async (_req, res) => { await db.ping(); res.json({ ok: true, database: db.type }); });
+  app.get('/api/health', async (_req, res) => {
+    await db.ping();
+    res.json({ ok: true, database: 'postgres' });
+  });
   app.use('/api', apiLimit());
   app.use('/api/heroes/:heroId/bring', express.json({ limit: '600kb' })); // a whole save file (routes/heroes.js)
   app.use(express.json({ limit: '20kb' })); // ch. 12.3: JSON text -> req.body
-  app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
 
   // 2. the game: no cookie, no session
   const names = nameLimit(); // one counter for the website and the game
@@ -40,7 +46,7 @@ export async function createApp(db) {
   app.use('/api', session({
     name: 'candle.sid',
     secret: config.sessionSecret,
-    store: await db.sessionStore(session),
+    store: db.sessionStore(session),
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: 'lax', secure, maxAge: 7 * 864e5 },

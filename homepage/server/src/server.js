@@ -14,7 +14,7 @@ if (config.adminName && !(await db.users.admins())) {
 }
 const server = (await createApp(db)).listen(config.apiPort, (err) => {
   if (err) throw err;
-  console.log(`API ready on port ${config.apiPort}, database: ${db.type}`);
+  console.log(`API ready on port ${config.apiPort}`);
 });
 const clean = setInterval(() => Promise.all([db.tokens.clean(), db.chat.clean(KEEP_DAYS)]).catch((err) => console.error(err.message)), 3600e3);
 

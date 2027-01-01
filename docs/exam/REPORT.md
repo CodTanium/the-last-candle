@@ -31,10 +31,10 @@ I have built The Last Candle Online, a full stack website for my own 3D game. Pl
 | Goal in the plan | Outcome | Evidence |
 |---|---|---|
 | Register, log in, make a hero, see gear, quests and skills | Done | [Pages](../../homepage/client/src/pages), [API](../../homepage/server/src/routes) |
-| Website and game share accounts, heroes and chat | Done | Tests `game.test.js` and `chat.test.js` |
+| Website and game share accounts and heroes | Done | Test `game.test.js` |
 | One Docker command starts everything | Done | [docker-compose.yml](../../homepage/docker-compose.yml) |
 | Automated tests on every push | Done | [GitHub Actions](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml) |
-| Online, keyboard, no WCAG A or AA errors in the automatic check | Done. 17 views checked on my computer, and the 6 public pages also online | [TESTING.md](TESTING.md) |
+| Online, keyboard, no WCAG A or AA errors in the automatic check | Done. 19 views checked on my computer. The 6 public pages were also checked online, before the last changes | [TESTING.md](TESTING.md) |
 | Two rounds of user tests | **Not done yet** | The form is ready in [TESTING.md](TESTING.md) |
 
 ## Time
@@ -43,20 +43,20 @@ I have built The Last Candle Online, a full stack website for my own 3D game. Pl
 |---|---|---|---|
 | 1, foundation | 24 SP, 10 days | Docker, nginx, Express, database, accounts | *(Masoud)* |
 | 2, heroes | 24 SP, 10 days | Heroes, save files, hero page, game server. No user test | *(Masoud)* |
-| 3, finish | 27 SP, 10 days | Chat, admin, security, MongoDB, accessibility, hosting, CI, report. No user test | *(Masoud)* |
+| 3, finish | 24 SP, 10 days | Chat in the game, admin, security, accessibility, hosting, CI, report. No user test | *(Masoud)* |
 
 The dates of all changes are in the [commit history](https://github.com/CodTanium/the-last-candle/commits/main/homepage).
 
 ## Application flow
-![Flow from the home page to log in, heroes, chat, account and admin](diagrams/flow.png)
+![Flow from the home page to log in, heroes, account and admin](diagrams/flow.png)
 
-A visitor can read the wiki, the news and the hall of heroes without an account. After the login they come to **My heroes**, and from there to every other page. The game saves to the same database, so the hero page shows the newest state.
+A visitor can read the wiki and the hall of heroes without an account. After the login they come to **My heroes**, and from there to every other page. The game saves to the same database, so the hero page shows the newest state.
 
 | Create account, with errors | New hero |
 |---|---|
 | ![The form shows a text under each wrong field](images/register-errors.jpg) | ![Class and look of a new hero](images/new-hero.jpg) |
-| **Chat** | **Admin** |
-| ![Chat between four people](images/chat.jpg) | ![Admin page with players and actions](images/admin.jpg) |
+| **Hall of heroes** | **Admin** |
+| ![Table with the best heroes](images/ladder.jpg) | ![Admin page with players and actions](images/admin.jpg) |
 
 ## Purpose and target audience
 I wanted to show that I can build and run a whole web system. The data comes from a real program and not from a made-up list, so I had to handle wrong, late and false data. The project is for players, for the admins who look after them, and for developers and employers who want to read the code.
@@ -78,7 +78,10 @@ I wanted to show that I can build and run a whole web system. The data comes fro
 ### Database
 ![Database diagram: users own characters, characters own items, quests, skills and homes](diagrams/database.png)
 
-The server keeps the save file of the game word for word, and also cuts it into tables. The game loads the file and the website reads the tables. PostgreSQL is the main database. One setting changes it to MongoDB, because all database code is behind the same functions.
+The server keeps the save file of the game word for word, and also cuts it into tables. The game loads the file and the website reads the tables. The database is PostgreSQL, and all SQL is in one file, [`postgres.js`](../../homepage/server/src/db/postgres.js).
+
+### What I took away
+I first also built MongoDB as a second database, a chat page and a news page. They worked, but they made the project bigger without helping the goal. On 2027-01-01 I removed them, so the code is easier to read, test and explain. The chat is still in the game.
 
 ### Security
 
@@ -98,17 +101,17 @@ The server keeps the save file of the game word for word, and also cuts it into 
 These are invented personas that guided the design. They are not test persons.
 
 ## Accessibility
-I have checked 17 views with axe-core against WCAG 2.2 A and AA. The first run found problems in the gear slots, the chat list and a table header. I have fixed them, and the second run found none. I have also given every page its own title and moved the focus when the page changes. Logging in works with only the keyboard. An automatic check cannot find every problem, so a test with a screen reader is still left to do.
+I have checked the website with axe-core against WCAG 2.2 A and AA. The first run found problems in the gear slots, the chat list and a table header. I have fixed them, and the second run found none. After the last changes I checked 19 views again, with no findings. I have also given every page its own title and moved the focus when the page changes. Logging in works with only the keyboard. An automatic check cannot find every problem, so a test with a screen reader is still left to do.
 
 ## Tests
-- **30 automated tests** pass against PostgreSQL. One more test is skipped, because it needs a real save file from a computer with the game. GitHub Actions also runs them against MongoDB.
+- **30 automated tests** pass against PostgreSQL. One more test is skipped, because it needs a real save file from a computer with the game. GitHub Actions runs them on every push.
 - **The test files run at the same time**, each with its own database. That cut the run from 29 to 14 seconds.
 - **User tests** are not done yet.
 
 Details and commands are in [TESTING.md](TESTING.md).
 
 ## Tech stack
-React 19, React Router 7, Vite 8, Node 24, Express 5, WebSocket, PostgreSQL 18, MongoDB 8, nginx, Docker Compose, GitHub Actions and Render.
+React 19, React Router 7, Vite 8, Node 24, Express 5, WebSocket, PostgreSQL 18, nginx, Docker Compose, GitHub Actions and Render.
 
 I have used Claude Code as an AI assistant for code, tests and texts. Commits made with it say so in the commit message.
 

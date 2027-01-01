@@ -2,21 +2,30 @@
 // we only add the CSRF text that GET /api/auth/me gave us (server: middleware/auth.js).
 let csrf = '';
 
-export async function api(path, { method = 'GET', body, signal, again } = {}) {
-  if (method !== 'GET' && !csrf) await api('/auth/me'); // somebody types faster than the page loads
-  const res = await fetch(`/api${path}`, {
-    method,
-    signal,
-    headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(method !== 'GET' && { 'X-CSRF-Token': csrf }) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (res.status === 403 && !again && method !== 'GET') { // the text is old (new login in another tab): get a new one, try once more
+export async function api(path, { method = 'GET', body, signal, isRetry } = {}) {
+  const isChange = method !== 'GET';
+  if (isChange && !csrf) await api('/auth/me'); // somebody types faster than the page loads
+
+  const headers = {};
+  if (isChange) headers['X-CSRF-Token'] = csrf;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`/api${path}`, { method, signal, headers, body: JSON.stringify(body) });
+
+  // The CSRF text is old (new login in another tab): get a new one and try once more.
+  if (res.status === 403 && isChange && !isRetry) {
     const old = csrf;
     await api('/auth/me');
-    if (csrf !== old) return api(path, { method, body, signal, again: true });
+    if (csrf !== old) return api(path, { method, body, signal, isRetry: true });
   }
-  const data = res.status === 204 ? null : await res.json().catch(() => ({}));
-  if (data?.csrf) csrf = data.csrf;
-  if (!res.ok) throw Object.assign(new Error(data?.error ?? 'The server does not answer.'), { status: res.status, fields: data?.fields ?? {} });
+
+  if (res.status === 204) return null; // 204 = done, nothing to say
+  const data = await res.json().catch(() => ({}));
+  if (data.csrf) csrf = data.csrf;
+  if (!res.ok) {
+    const error = new Error(data.error ?? 'The server does not answer.');
+    error.status = res.status;
+    error.fields = data.fields ?? {};
+    throw error;
+  }
   return data;
 }

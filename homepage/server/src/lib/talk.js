@@ -1,5 +1,5 @@
-// Book ch. 30 (Security) - the chat. One set of rules for the website (routes/chat.js) and for the game line (hub.js).
-// Both programs write into the same table, so a word from the website arrives in the game and the other way round.
+// Book ch. 30 (Security) - the chat. One set of rules for the API (routes/chat.js) and for the game line (hub.js).
+// Both programs write into the same table, so a word from the API arrives in the game and the other way round.
 const LONGEST = 200, BUCKET = 5, REFILL = 4000; // five lines at once, then one line every 4 seconds
 export const KEEP_DAYS = 30; // older lines are thrown away (server.js, once an hour)
 

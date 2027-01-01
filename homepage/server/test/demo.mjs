@@ -30,11 +30,9 @@ function save(level, look, share) {
   return `${body}checksum=${checksum(body)}\n`;
 }
 const people = [['Masoud', 'Runa Ember', 'Mason', '1,1,2,3', 34, 12], ['Gunmaj', 'Old Oswin', 'Pilgrim', '0,0,0,4', 12, 7], ['Elias', 'Nightfoot', 'Shade', '3,0,1,0', 21, 9], ['Sofia', 'Isolde', 'Lancer', '7,1,3,2', 27, 11]];
-const lines = ['Good evening from the website!', 'Is anybody going to the second floor tonight?', 'I am. Bring potions, the frost halls are cold.', 'See you at the great candle in ten minutes.'];
 for (const [i, [name, hero, calling, look, level, share]] of people.entries()) {
   const ask = await visitor(name), { hero: h } = await ask('POST', '/api/heroes', { name: hero, calling, look });
   await ask('POST', `/api/heroes/${h.id}/bring`, { text: save(level, look, share) });
   if (i === 0) await ask('POST', '/api/heroes', { name: 'Young Bram', calling: 'Pilgrim', look: '6,0,1,1' });
-  await ask('POST', '/api/chat', { text: lines[i] });
   console.log(name, hero, level);
 }

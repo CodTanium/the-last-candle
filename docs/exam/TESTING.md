@@ -13,10 +13,10 @@ cd server && npm ci && npm test        # needs Node 22 or newer
 |---|---|
 | [`website.test.js`](../../homepage/server/test/website.test.js) | Accounts, sessions, CSRF, rights, limits |
 | [`game.test.js`](../../homepage/server/test/game.test.js) | Login of the game, saving, broken and impossible saves, two players |
-| [`chat.test.js`](../../homepage/server/test/chat.test.js) | Chat between website and game, removing, silencing |
+| [`chat.test.js`](../../homepage/server/test/chat.test.js) | The chat of the game, heroes made on the website, bringing an old save, silencing |
 | [`guard.test.js`](../../homepage/server/test/guard.test.js) | Password guessing, many logins at once, a lost connection |
 
-**Result 2026-12-31, PostgreSQL:** 31 tests, 30 passed, 0 failed, 1 skipped (it needs a real save file). MongoDB and the Docker start are tested in [GitHub Actions](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml).
+**Result 2027-01-01:** 31 tests, 30 passed, 0 failed, 1 skipped (it needs a real save file). The Docker start is tested in [GitHub Actions](https://github.com/CodTanium/the-last-candle/actions/workflows/web.yml).
 
 ## Accessibility
 axe-core with the rules for WCAG 2.0, 2.1 and 2.2, A and AA, and best practice, in Chromium, 2026-12-31. 17 views, among them two at 390 pixels width.
@@ -28,7 +28,11 @@ axe-core with the rules for WCAG 2.0, 2.1 and 2.2, A and AA, and best practice, 
 | An empty table header on the admin page | The header says "Actions" |
 | Every page had the same title (found by hand) | Own title and moved focus at every page change |
 
-**Second run:** 0 findings on all 17 views. **Online, 2026-12-31:** 0 findings on the 6 public pages of the live website. **Keyboard:** the first Tab stop is "To the page", and login works without a mouse. **Not tested yet:** a screen reader.
+**Second run:** 0 findings on all 17 views. **Online, 2026-12-31:** 0 findings on the 6 public pages of the live website, in the version of that day.
+
+**After the website was made simpler, 2027-01-01:** 19 views, 0 findings, on my computer. The same run also made and deleted a hero, changed a password, silenced a player and searched in the admin page.
+
+**Keyboard:** the first Tab stop is "To the page", and login works without a mouse. **Not tested yet:** a screen reader.
 
 ## Demo with example data
 The screenshots use example accounts in their own database `candle_demo`. [`demo.mjs`](../../homepage/server/test/demo.mjs) makes them through the real API, and it only runs against port 5180.
@@ -46,7 +50,7 @@ The screenshots use example accounts in their own database `candle_demo`. [`demo
 | Age, and how used to computers | | | |
 | Task 1: create an account and make a hero (minutes, done?) | | | |
 | Task 2: which weapon does the hero carry, and what does it do? | | | |
-| Task 3: write a line in the chat and remove it | | | |
+| Task 3: who is in first place in the hall of heroes? | | | |
 | What was hard? | | | |
 | What did you expect but not find? | | | |
 | What would you change first? | | | |

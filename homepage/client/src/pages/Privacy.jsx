@@ -10,7 +10,7 @@ export default function Privacy() {
         <ul>
           <li><b>Your account:</b> name, email address, the day you made it and the last time you were here. Your password is stored only as a scrambled value that cannot be turned back.</li>
           <li><b>Your heroes:</b> everything in their save, such as level, gear and quests. Name and level of a hero can stand in the Hall of heroes.</li>
-          <li><b>Chat:</b> your lines, for 30 days. Everybody who is logged in can read them.</li>
+          <li><b>Chat:</b> what you write in the game, for 30 days. Everybody who plays online can read it.</li>
           <li><b>Your network address:</b> only for a short time in the memory of the server, to stop floods and guessed passwords.</li>
         </ul>
       </section>

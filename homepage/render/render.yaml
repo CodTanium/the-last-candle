@@ -13,8 +13,6 @@ services:
     healthCheckPath: /api/health
     autoDeployTrigger: commit
     envVars:
-      - key: DB_TYPE
-        value: postgres
       - key: POSTGRES_URL
         fromDatabase: { name: the-last-candle-db, property: connectionString }
       - key: SESSION_SECRET

@@ -1,5 +1,5 @@
 // Book ch. 14 (Extracting Parameters), 15 (Routing), 30.2 (Permissions) - /api/chat
-// The page asks again every 3 seconds and always gets the newest lines. So a line that an admin removed is gone for everybody.
+// The chat lives in the game. The website has no chat page: this API is for tests and for an admin who must remove a line.
 import { Router } from 'express';
 import { csrf, needLogin } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';

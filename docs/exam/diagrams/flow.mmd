@@ -1,6 +1,6 @@
 flowchart LR
   A([Visitor opens the website]) --> B[Home]
-  B --> W[Wiki, News, Hall of heroes<br/>open for everybody]
+  B --> W[Wiki, Hall of heroes<br/>open for everybody]
   B --> C{Has an account?}
   C -- no --> D[Create account]
   C -- yes --> E[Log in]
@@ -11,7 +11,6 @@ flowchart LR
   F --> G[New hero<br/>name, class, look]
   G --> H[Hero page<br/>gear, bag, quests, skills]
   F --> H
-  F --> I[Chat]
   F --> J[Account<br/>new password, delete]
   H --> K([Play online in the game])
   K -- the game saves --> H

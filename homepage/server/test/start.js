@@ -1,26 +1,21 @@
 // Starts the real app and the real game server on free ports with a TEST database. Never the real one.
 import path from 'node:path';
+import pg from 'pg';
 
 process.env.NODE_ENV = 'test';
 process.env.LOGIN_TRIES = '6';
 process.env.NAME_TRIES = '9';
-const type = process.env.DB_TYPE ?? 'postgres';
 // Every test file has its own database (candle_test_chat, candle_test_game ...), so the files can run at the same time.
 const testDb = `candle_test_${path.basename(process.argv[1] ?? 'x').split('.')[0].replace(/\W/g, '')}`;
-if (type === 'postgres') {
-  const url = new URL(process.env.POSTGRES_URL);
-  const { default: pg } = await import('pg');
-  const c = new pg.Client({ connectionString: url.href });
-  await c.connect();
-  if (!(await c.query("select 1 from pg_database where datname = $1", [testDb])).rowCount) await c.query(`create database ${testDb}`);
-  await c.end();
-  url.pathname = `/${testDb}`;
-  process.env.POSTGRES_URL = url.href;
-} else {
-  const url = new URL(process.env.MONGO_URL);
-  url.pathname = `/${testDb}`;
-  process.env.MONGO_URL = url.href;
-}
+const url = new URL(process.env.POSTGRES_URL);
+const client = new pg.Client({ connectionString: url.href });
+await client.connect();
+const found = await client.query('select 1 from pg_database where datname = $1', [testDb]);
+if (found.rowCount === 0) await client.query(`create database ${testDb}`);
+await client.end();
+url.pathname = `/${testDb}`;
+process.env.POSTGRES_URL = url.href;
+
 const { createServer } = await import('node:http');
 const { openDb } = await import('../src/db/index.js');
 const { createApp } = await import('../src/app.js');
